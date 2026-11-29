@@ -1,0 +1,3 @@
+-- Applied 2026-11-29 via Supabase MCP:
+-- table vt_diary (doctor_id, day, slot 1|2, link, topic, notes, status planned|prepared|recorded, kind, video_id)
+-- RLS: the doctor sees/edits only own diary; admin all; editor/uploader none (vt_diary_ok)

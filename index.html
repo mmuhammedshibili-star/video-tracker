@@ -120,6 +120,30 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 .thb{display:flex;gap:6px;margin-top:8px}.thb .btn{width:auto;flex:1;padding:9px 8px;font-size:13.5px;text-align:center;cursor:pointer}
 .sech{font-weight:800;margin:6px 0 8px}
 .cp{border:1.5px solid var(--line);border-radius:12px;padding:9px 10px;margin-bottom:8px}.cpl{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--mut);margin-bottom:4px}.fld .cpl span{margin:0}.cbtn{background:var(--gl);color:var(--g);border:1.5px solid #cfe3d8;border-radius:9px;padding:5px 10px;font-size:12.5px;font-weight:800;flex:none}.cbtn.ok{background:var(--g);color:#fff;border-color:var(--g)}
+#diary{position:fixed;inset:0;z-index:40;background:var(--bg,#f3f6f4);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.dy-wrap{max-width:640px;margin:0 auto;padding:0 14px 40px}
+.dy-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;background:var(--g);color:#fff;padding:12px 14px;margin:0 -14px 12px}
+.dy-head b{font-size:17px;flex:1}.dy-head button{background:transparent;color:#fff;font-size:22px;padding:2px 8px}
+.dy-head select{border-radius:9px;padding:6px 8px;border:0;font-weight:700;max-width:46%}
+.dy-month{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.dy-month b{font-size:16px}
+.dy-month button{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:6px 14px;font-weight:800}
+.dy-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:14px}
+.dy-wd{text-align:center;font-size:11px;font-weight:700;color:var(--mut);padding:2px 0}
+.dy-c{background:#fff;border:1.5px solid var(--line);border-radius:10px;min-height:46px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:700;font-size:14px;color:var(--ink)}
+.dy-c.out{visibility:hidden}.dy-c.today{border-color:var(--g3,#2e8b62)}.dy-c.sel{background:var(--g);color:#fff;border-color:var(--g)}
+.dy-dots{display:flex;gap:3px;height:7px}.dy-dots i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.dy-day h3{margin:4px 0 10px;font-size:16px}
+.dy-empty{width:100%;border:2px dashed #cfd9d4;background:transparent;border-radius:14px;padding:18px;font-weight:800;color:var(--mut);margin-bottom:12px;font-size:14.5px}
+.dy-slot{background:#fff;border:1.5px solid var(--line);border-left:5px solid var(--c);border-radius:14px;padding:12px;margin-bottom:14px}
+.dy-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.dy-pl{font-weight:800;color:var(--c);font-size:13.5px}.dy-kind{font-size:12px;font-weight:700;color:var(--mut);margin-right:auto}
+.dy-topic{font-weight:800;font-size:16px;margin-bottom:10px;word-break:break-word}
+.dy-open{display:block;text-align:center;text-decoration:none;background:var(--c);color:#fff;border-radius:11px;padding:12px;font-weight:800;margin-bottom:10px}
+.dy-st{display:flex;gap:6px;margin-bottom:10px}.dy-st button{flex:1;background:#f1f4f2;border:1.5px solid var(--line);border-radius:10px;padding:8px 2px;font-size:12.5px;font-weight:700;color:var(--mut)}
+.dy-st button.on{background:var(--g);border-color:var(--g);color:#fff}
+.dy-row{display:flex;gap:8px}.dy-row .btn{flex:1}
+.dy-done{background:var(--gl);color:var(--g);border-radius:10px;padding:10px;text-align:center;font-weight:800;font-size:13.5px}
+.dybtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#fff;color:var(--g);border:1.5px solid #cfe3d8;border-radius:12px;padding:12px;font-weight:800;margin-bottom:12px}
+.dybtn small{background:var(--gl);border-radius:10px;padding:2px 8px;font-size:12px}
 .cpt{white-space:pre-wrap;font-size:14px;word-break:break-word}
 .kseg{display:flex;gap:6px;margin-bottom:12px}.kseg button{flex:1;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:8px 4px;font-size:13.5px;font-weight:700;color:var(--mut)}.kseg button.on{background:var(--g);border-color:var(--g);color:#fff}
 .up input{flex:1;min-width:0;padding:9px 10px;border:1.5px solid var(--line);border-radius:9px;outline:none;font-size:13.5px}
@@ -177,6 +201,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   </form>
 </section>
 
+<div id="diary" class="hide"></div>
 <section id="app" class="hide">
   <header>
     <button class="ib" id="menuBtn" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
@@ -190,6 +215,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 <div class="scrim hide" id="scrim"></div>
 <nav class="drawer" id="drawer">
   <div class="dhead"><b id="dname"></b><small id="drole"></small></div>
+  <button class="ditem hide" data-go="diary" id="diaryItem">📔 ഡയറി</button>
   <button class="ditem" data-go="bell">🔔 Notification</button>
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
@@ -265,11 +291,13 @@ async function start(){
   const roleTxt=ROLE_ML[me.role]+(me.is_admin?" · Admin":"");
   $("#hname").textContent=me.display_name;$("#dname").textContent=me.display_name;$("#drole").textContent=roleTxt;
   $("#teamItem").classList.toggle("hide",!me.is_admin);
+  $("#diaryItem").classList.toggle("hide",!canDiary());
   if(isUploader()) view={mode:"pending",doctor:null,tab:"pending"};
   else if(me.role==="doctor"&&!isAdmin()) view={mode:"doctor",doctor:me.user_id,tab:"pending"};
   const v=new URLSearchParams(location.search).get("v"); if(v) openId=v;
   await load();
   initPush();
+  diaryTodayCount();
 }
 function showLogin(msg){$("#app").classList.add("hide");$("#login").classList.remove("hide");$("#lerr").textContent=msg||"";}
 function showSetup(){
@@ -344,6 +372,7 @@ function render(){
   let h="";
   if(pushState==="off") h+=`<div class="nbar">🔔 പുതിയ പണി ഫോണിൽ അറിയാൻ<button data-bell>ഓൺ ആക്കുക</button></div>`;
   if(!isUploader()) h+=`<button class="addbtn" data-add>+ പുതിയ വീഡിയോ / റീൽ</button>`;
+  if(canDiary())h+=`<button class="dybtn" data-diary>📔 ഡയറി${dyToday?` <small>ഇന്ന് ${dyToday} റഫറൻസ്</small>`:""}</button>`;
   const nR=videos.filter(v=>isReel(v)&&v.stage!=="done").length;
   h+=`<div class="kseg"><button data-kind="all" class="${kindF==="all"?"on":""}">എല്ലാം</button><button data-kind="video" class="${kindF==="video"?"on":""}">🎬 വീഡിയോ</button><button data-kind="reel" class="${kindF==="reel"?"on":""}">🎞️ റീൽസ്${nR?` (${nR})`:""}</button></div>`;
   const all=videos;videos=kindF==="all"?all:all.filter(v=>(v.kind||"video")===kindF);
@@ -515,6 +544,7 @@ $("#main").addEventListener("click",async e=>{
     const {error}=await sb.rpc("vt_set_upload",{p_id:id,p_platform:p,p_done:false,p_link:null});if(error)toast(errMsg(error),true);return load(true);}
   if(d.menu)return videoMenu(videos.find(v=>v.id===d.menu));
   if(d.assets)return assetsForm(videos.find(v=>v.id===d.assets));
+  if(d.diary!==undefined)return openDiary();
 });
 
 /* ---------- THUMBNAILS & SEO ---------- */
@@ -601,19 +631,130 @@ function assetsForm(v){
   };
 }
 
+/* ---------- DOCTOR DIARY ---------- */
+const canDiary=()=>!!me&&(me.role==="doctor"||isAdmin());
+const ymd=d=>d.toLocaleDateString("en-CA");
+const platOf=u=>/youtu\.?be/i.test(u)?"yt":/instagram\.com/i.test(u)?"ig":/(facebook\.com|fb\.watch|fb\.com)/i.test(u)?"fb":"web";
+const PL={yt:["▶","YouTube","#e02b2b"],ig:["◎","Instagram","#c13584"],fb:["f","Facebook","#1877f2"],web:["🔗","Link","#5b6b64"]};
+const DST={planned:["📝","പ്ലാൻ","#9aa8a1"],prepared:["✅","പ്രിപ്പയർ ആയി","#2f6fd6"],recorded:["🎥","റെക്കോർഡ് ചെയ്തു","#1f7a55"]};
+let dy={doc:null,month:null,sel:null,rows:{},key:null},dyToday=0;
+async function diaryTodayCount(){
+  if(!canDiary())return;
+  const doc=me.role==="doctor"?me.user_id:null;if(!doc)return;
+  const {count}=await sb.from("vt_diary").select("id",{count:"exact",head:true}).eq("doctor_id",doc).eq("day",ymd(new Date()));
+  const n=count||0;if(n!==dyToday){dyToday=n;render();}
+}
+function openDiary(){
+  const t=new Date();
+  dy.doc=dy.doc||(me.role==="doctor"?me.user_id:doctors()[0]?.user_id);
+  dy.month=dy.month||new Date(t.getFullYear(),t.getMonth(),1);dy.sel=dy.sel||ymd(t);
+  $("#diary").classList.remove("hide");document.body.style.overflow="hidden";
+  history.pushState({diary:1},"");loadDiary();
+}
+function closeDiary(){$("#diary").classList.add("hide");document.body.style.overflow="";diaryTodayCount();}
+window.addEventListener("popstate",()=>{if(!$("#diary").classList.contains("hide"))closeDiary();});
+async function loadDiary(force){
+  const y=dy.month.getFullYear(),m=dy.month.getMonth(),from=ymd(new Date(y,m,1)),to=ymd(new Date(y,m+1,0)),key=`${dy.doc}|${from}`;
+  if(!force&&dy.key===key)return renderDiary();
+  renderDiary(true);
+  const {data,error}=await sb.from("vt_diary").select("id,day,slot,link,topic,notes,status,kind,video_id").eq("doctor_id",dy.doc).gte("day",from).lte("day",to);
+  if(error)return toast(errMsg(error),true);
+  dy.rows={};data.forEach(r=>dy.rows[`${r.day}|${r.slot}`]=r);dy.key=key;renderDiary();
+}
+function renderDiary(loading){
+  const y=dy.month.getFullYear(),m=dy.month.getMonth(),first=new Date(y,m,1),days=new Date(y,m+1,0).getDate(),today=ymd(new Date());
+  const lead=(first.getDay()+6)%7; // Monday first
+  let g=["തി","ചൊ","ബു","വ്യാ","വെ","ശ","ഞാ"].map(w=>`<div class="dy-wd">${w}</div>`).join("");
+  for(let i=0;i<lead;i++)g+=`<div class="dy-c out"></div>`;
+  for(let d=1;d<=days;d++){const k=ymd(new Date(y,m,d));
+    const dots=[1,2].map(sl=>dy.rows[`${k}|${sl}`]).filter(Boolean).map(r=>`<i style="--c:${DST[r.status][2]}"></i>`).join("");
+    g+=`<button class="dy-c ${k===today?"today":""} ${k===dy.sel?"sel":""}" data-dyday="${k}">${d}<span class="dy-dots">${dots}</span></button>`;}
+  const selD=new Date(dy.sel+"T00:00:00");
+  const docSel=isAdmin()&&doctors().length>1?`<select id="dydoc">${doctors().map(d=>`<option value="${d.user_id}" ${d.user_id===dy.doc?"selected":""}>${esc(d.display_name)}</option>`).join("")}</select>`:"";
+  $("#diary").innerHTML=`<div class="dy-wrap"><div class="dy-head"><button data-dyback aria-label="Back">←</button><b>📔 ഡയറി</b>${docSel}</div>
+    <div class="dy-month"><button data-dym="-1">◀</button><b>${first.toLocaleDateString("ml-IN",{month:"long",year:"numeric"})}</b><button data-dym="1">▶</button></div>
+    <div class="dy-grid">${g}</div>
+    <div class="dy-day"><h3>${selD.toLocaleDateString("ml-IN",{weekday:"long",day:"numeric",month:"long"})}${dy.sel===today?" · ഇന്ന്":""}</h3>
+    ${loading?`<div class="empty">⏳</div>`:[1,2].map(slotHtml).join("")}</div></div>`;
+}
+function slotHtml(sl){
+  const r=dy.rows[`${dy.sel}|${sl}`];
+  if(!r)return `<button class="dy-empty" data-dyedit="${sl}">+ റഫറൻസ് ${sl} ചേർക്കുക</button>`;
+  const [ic,name,col]=PL[r.link?platOf(r.link):"web"];
+  return `<div class="dy-slot" style="--c:${col}">
+    <div class="dy-top"><span class="dy-pl">${ic} ${r.link?name:"ലിങ്ക് ഇല്ല"}</span><span class="dy-kind">${r.kind==="reel"?"🎞️ റീൽ":"🎬 വീഡിയോ"}</span><button class="lnk" data-dyedit="${sl}">✏️ മാറ്റുക</button></div>
+    ${r.topic?`<div class="dy-topic">${esc(r.topic)}</div>`:""}
+    ${r.link?`<a class="dy-open" href="${esc(r.link)}" target="_blank" rel="noopener">▶ റഫറൻസ് വീഡിയോ കാണുക</a>`:""}
+    <div class="dy-st">${Object.entries(DST).map(([k,[i,l]])=>`<button class="${r.status===k?"on":""}" data-dyst="${sl}:${k}">${i} ${l}</button>`).join("")}</div>
+    <div class="fld"><div class="cpl"><span>📝 പ്രിപ്പറേഷൻ നോട്ട്സ് / സ്ക്രിപ്റ്റ് പോയിന്റുകൾ</span><button class="cbtn" data-dycopy="${sl}">📋 Copy</button></div>
+      <textarea id="dyn-${sl}" rows="6" placeholder="ഹുക്ക്, പറയേണ്ട പോയിന്റുകൾ, റഫറൻസിൽ നിന്ന് എടുക്കേണ്ട ഐഡിയ...">${esc(r.notes||"")}</textarea></div>
+    <div class="dy-row"><button class="btn sec" data-dynote="${sl}">💾 നോട്ട്സ് സേവ്</button>${r.link?`<button class="btn sec" data-dylink="${sl}">🔗 ലിങ്ക് Copy</button>`:""}</div>
+    <div style="margin-top:10px">${r.video_id?`<div class="dy-done">✓ ട്രാക്കറിൽ ചേർത്തു</div>`:`<button class="btn" data-dytrack="${sl}">🎬 റെക്കോർഡ് ചെയ്തു → ട്രാക്കറിൽ ചേർക്കുക</button>`}</div>
+  </div>`;
+}
+async function dySave(sl,patch,quiet){
+  const r=dy.rows[`${dy.sel}|${sl}`]||{};
+  const row={doctor_id:dy.doc,day:dy.sel,slot:sl,link:r.link??null,topic:r.topic??null,notes:r.notes??null,status:r.status||"planned",kind:r.kind||"video",video_id:r.video_id??null,...patch,updated_at:new Date().toISOString()};
+  const {data,error}=await sb.from("vt_diary").upsert(row,{onConflict:"doctor_id,day,slot"}).select("id,day,slot,link,topic,notes,status,kind,video_id").single();
+  if(error){toast(errMsg(error),true);return false;}
+  dy.rows[`${data.day}|${data.slot}`]=data;if(!quiet)toast("✔ സേവ് ചെയ്തു");return true;
+}
+function dyEdit(sl){
+  const r=dy.rows[`${dy.sel}|${sl}`]||{};let kind=r.kind||"video";
+  modal(`<h3>റഫറൻസ് ${sl}</h3>
+    <label class="fld"><span>വീഡിയോ ലിങ്ക് (YouTube / Instagram / Facebook)</span><input id="dyl" inputmode="url" autocapitalize="none" placeholder="ലിങ്ക് paste ചെയ്യൂ" value="${esc(r.link||"")}"></label>
+    <label class="fld"><span>വിഷയം / ടൈറ്റിൽ</span><input id="dyt" maxlength="200" placeholder="ഉദാ: രാവിലെ ചെയ്യേണ്ട 3 ശീലങ്ങൾ" value="${esc(r.topic||"")}"></label>
+    <div class="fld"><span>ഇനം</span><div class="pick"><button data-dk="video" class="${kind==="video"?"on":""}">🎬 വീഡിയോ</button><button data-dk="reel" class="${kind==="reel"?"on":""}">🎞️ റീൽ</button></div></div>
+    <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="dysave">സേവ്</button></div>
+    ${r.id?`<button class="btn" id="dydel" style="background:var(--red);margin-top:12px">🗑 ഇത് കളയുക</button>`:""}`);
+  const box=$("#mbox");
+  box.querySelectorAll("[data-dk]").forEach(b=>b.onclick=()=>{kind=b.dataset.dk;box.querySelectorAll("[data-dk]").forEach(x=>x.classList.toggle("on",x.dataset.dk===kind));});
+  $("#dyl").addEventListener("paste",()=>setTimeout(()=>{const v=$("#dyl").value.match(/https?:\/\/\S+/);if(v)$("#dyl").value=v[0];},0));
+  $("#dysave").onclick=async()=>{
+    let l=$("#dyl").value.trim();const m=l.match(/https?:\/\/\S+/);if(m)l=m[0];else if(l&&!/^https?:\/\//i.test(l))l="https://"+l;
+    const t=$("#dyt").value.trim();if(!l&&!t)return toast("ലിങ്കോ വിഷയമോ ഇടൂ",true);
+    $("#dysave").disabled=true;if(await dySave(sl,{link:l||null,topic:t||null,kind})){closeModal();renderDiary();}else $("#dysave").disabled=false;};
+  if($("#dydel"))$("#dydel").onclick=async()=>{if(!confirm("ഈ റഫറൻസ് കളയണോ?"))return;
+    const {error}=await sb.from("vt_diary").delete().eq("id",r.id);if(error)return toast(errMsg(error),true);
+    delete dy.rows[`${dy.sel}|${sl}`];closeModal();renderDiary();};
+}
+$("#diary").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.dyback!==undefined){history.back();return;}
+  if(d.dym){dy.month=new Date(dy.month.getFullYear(),dy.month.getMonth()+(+d.dym),1);
+    const t=new Date();dy.sel=dy.month.getMonth()===t.getMonth()&&dy.month.getFullYear()===t.getFullYear()?ymd(t):ymd(dy.month);return loadDiary();}
+  if(d.dyday){dy.sel=d.dyday;return renderDiary();}
+  if(d.dyedit)return dyEdit(+d.dyedit);
+  if(d.dyst){const [sl,st]=d.dyst.split(":");await dySave(+sl,{status:st,notes:$("#dyn-"+sl)?.value??null},true);return renderDiary();}
+  if(d.dynote){b.disabled=true;await dySave(+d.dynote,{notes:$("#dyn-"+d.dynote).value});return renderDiary();}
+  if(d.dycopy){const t=$("#dyn-"+d.dycopy).value.trim();if(!t)return toast("ഒന്നും എഴുതിയിട്ടില്ല",true);if(await copyText(t))toast("📋 Copied");return;}
+  if(d.dylink){const r=dy.rows[`${dy.sel}|${d.dylink}`];if(r?.link&&await copyText(r.link))toast("📋 ലിങ്ക് Copied");return;}
+  if(d.dytrack){const sl=+d.dytrack,r=dy.rows[`${dy.sel}|${sl}`],day=dy.sel,doc=dy.doc;
+    const notes=$("#dyn-"+sl)?.value??null;if(notes!==(r.notes||""))await dySave(sl,{notes},true);
+    addForm({title:r.topic||"",kind:r.kind,doctor:doc,onDone:async vid=>{
+      await sb.from("vt_diary").update({video_id:vid,status:"recorded",updated_at:new Date().toISOString()}).eq("doctor_id",doc).eq("day",day).eq("slot",sl);
+      dy.key=null;loadDiary(true);}});
+    return;}
+});
+$("#diary").addEventListener("change",e=>{if(e.target.id==="dydoc"){dy.doc=e.target.value;dy.key=null;loadDiary();}});
+$("#diary").addEventListener("focusout",e=>{ // notes autosave when leaving the box
+  const m=e.target.id?.match(/^dyn-(\d)$/);if(!m)return;const sl=+m[1],r=dy.rows[`${dy.sel}|${sl}`];
+  if(r&&e.target.value!==(r.notes||""))dySave(sl,{notes:e.target.value},true);
+});
+
 /* ---------- MODALS ---------- */
 function modal(html){$("#mbox").innerHTML=html;$("#modal").classList.remove("hide");}
 function closeModal(){$("#modal").classList.add("hide");$("#mbox").innerHTML="";}
 $("#modal").addEventListener("click",e=>{if(e.target.hasAttribute("data-close"))closeModal();});
 
-function addForm(){
+function addForm(pre={}){
   const docs=doctors(),pick=isAdmin()||isEditor();
-  const def=(view.mode==="doctor"&&view.doctor)||(me.role==="doctor"?me.user_id:docs[0]?.user_id);
+  const def=pre.doctor||(view.mode==="doctor"&&view.doctor)||(me.role==="doctor"?me.user_id:docs[0]?.user_id);
   const sel={telegram:true,system:false};
-  let kind=kindF==="reel"?"reel":"video";
+  let kind=pre.kind||(kindF==="reel"?"reel":"video");
   modal(`<h3>പുതിയത് ചേർക്കുക</h3>
     <div class="fld"><span>ഇനം</span><div class="pick"><button data-kd="video" class="${kind==="video"?"on":""}">🎬 വീഡിയോ</button><button data-kd="reel" class="${kind==="reel"?"on":""}">🎞️ റീൽ</button></div></div>
-    <label class="fld"><span>പേര്</span><input id="vt" maxlength="140" placeholder="ഉദാ: പ്രോസ്റ്റേറ്റ് വീക്കം"></label>
+    <label class="fld"><span>പേര്</span><input id="vt" maxlength="140" placeholder="ഉദാ: പ്രോസ്റ്റേറ്റ് വീക്കം" value="${esc(pre.title||"")}"></label>
     <div class="fld"><span>ഫയൽ എവിടെ? (രണ്ടും തിരഞ്ഞെടുക്കാം)</span><div class="pick"><button data-src="telegram" class="on">📨 Telegram</button><button data-src="system">💻 System</button></div></div>
     ${me.role==="doctor"||isAdmin()?`<div class="pick"><button data-direct>⏩ എഡിറ്റർ വേണ്ട, നേരിട്ട് അപ്‌ലോഡർക്ക്</button></div>`:""}
     ${pick?`<label class="fld"><span>ഡോക്ടർ</span><select id="vd">${docs.map(d=>`<option value="${d.user_id}" ${d.user_id===def?"selected":""}>${esc(d.display_name)}</option>`).join("")}</select></label>`:""}
@@ -630,7 +771,7 @@ function addForm(){
     $("#vsave").disabled=true;
     const {data,error}=await sb.rpc("vt_add_video",{p_title:title,p_doctor:$("#vd")?.value||def,p_source:sel.telegram&&sel.system?"both":sel.system?"system":"telegram",p_direct:direct,p_kind:kind});
     if(error){toast(errMsg(error),true);$("#vsave").disabled=false;return;}
-    closeModal();toast(direct?"⏩ അപ്‌ലോഡർക്ക് അയച്ചു":"✔ എഡിറ്റർക്ക് അയച്ചു");notify(data,direct?"ready":"new");load(true);
+    closeModal();toast(direct?"⏩ അപ്‌ലോഡർക്ക് അയച്ചു":"✔ എഡിറ്റർക്ക് അയച്ചു");notify(data,direct?"ready":"new");if(pre.onDone)pre.onDone(data);load(true);
   };
 }
 function videoMenu(v){
@@ -709,7 +850,7 @@ const drawer=$("#drawer"),scrim=$("#scrim");
 const toggleDrawer=o=>{drawer.classList.toggle("open",o);scrim.classList.toggle("hide",!o);};
 $("#menuBtn").onclick=()=>toggleDrawer(true);scrim.onclick=()=>toggleDrawer(false);
 drawer.addEventListener("click",async e=>{const g=e.target.closest("[data-go]")?.dataset.go;if(!g)return;toggleDrawer(false);
-  if(g==="bell")enablePush();if(g==="team")teamForm();
+  if(g==="bell")enablePush();if(g==="diary")openDiary();if(g==="team")teamForm();
   if(g==="logout"){if(!confirm("Logout ചെയ്യണോ?"))return;
     try{const reg=await navigator.serviceWorker?.getRegistration();const sub=await reg?.pushManager.getSubscription();if(sub){await api("vt-push",{action:"unsubscribe",endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe();}}catch{}
     await sb.auth.signOut();location.reload();}});
