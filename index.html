@@ -143,6 +143,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 .dy-row{display:flex;gap:8px}.dy-row .btn{flex:1}
 .dy-done{background:var(--gl);color:var(--g);border-radius:10px;padding:10px;text-align:center;font-weight:800;font-size:13.5px}
 .dybtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#fff;color:var(--g);border:1.5px solid #cfe3d8;border-radius:12px;padding:12px;font-weight:800;margin-bottom:12px}
+.dy-home{display:flex;gap:8px}.dy-home .dybtn:first-child{flex:1.4}.dy-home .dybtn{flex:1}.dybtn.idea{color:#a86f00;border-color:#f0d9a8;background:#fffaf0}
 .dybtn small{background:var(--gl);border-radius:10px;padding:2px 8px;font-size:12px}
 .cpt{white-space:pre-wrap;font-size:14px;word-break:break-word}
 .kseg{display:flex;gap:6px;margin-bottom:12px}.kseg button{flex:1;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:8px 4px;font-size:13.5px;font-weight:700;color:var(--mut)}.kseg button.on{background:var(--g);border-color:var(--g);color:#fff}
@@ -374,7 +375,7 @@ function render(){
   let h="";
   if(pushState==="off") h+=`<div class="nbar">🔔 പുതിയ പണി ഫോണിൽ അറിയാൻ<button data-bell>ഓൺ ആക്കുക</button></div>`;
   if(!isUploader()) h+=`<button class="addbtn" data-add>+ പുതിയ വീഡിയോ / റീൽ</button>`;
-  if(canDiary())h+=`<button class="dybtn" data-diary>📔 ഡയറി${dyToday?` <small>ഇന്ന് ${dyToday} റഫറൻസ്</small>`:""}</button>`;
+  if(canDiary())h+=`<div class="dy-home"><button class="dybtn" data-diary>📔 ഡയറി${dyToday?` <small>ഇന്ന് ${dyToday}</small>`:""}</button><button class="dybtn idea" data-idea>💡 ഐഡിയ</button></div>`;
   const nR=videos.filter(v=>isReel(v)&&v.stage!=="done").length;
   h+=`<div class="kseg"><button data-kind="all" class="${kindF==="all"?"on":""}">എല്ലാം</button><button data-kind="video" class="${kindF==="video"?"on":""}">🎬 വീഡിയോ</button><button data-kind="reel" class="${kindF==="reel"?"on":""}">🎞️ റീൽസ്${nR?` (${nR})`:""}</button></div>`;
   const all=videos;videos=kindF==="all"?all:all.filter(v=>(v.kind||"video")===kindF);
@@ -547,6 +548,7 @@ $("#main").addEventListener("click",async e=>{
   if(d.menu)return videoMenu(videos.find(v=>v.id===d.menu));
   if(d.assets)return assetsForm(videos.find(v=>v.id===d.assets));
   if(d.diary!==undefined)return openDiary();
+  if(d.idea!==undefined)return quickIdea();
 });
 
 /* ---------- THUMBNAILS & SEO ---------- */
@@ -641,6 +643,18 @@ const PL={yt:["▶","YouTube","#e02b2b"],ig:["◎","Instagram","#c13584"],fb:["f
 const DST={planned:["📝","പ്ലാൻ","#9aa8a1"],prepared:["✅","പ്രിപ്പയർ ആയി","#2f6fd6"],recorded:["🎥","റെക്കോർഡ് ചെയ്തു","#1f7a55"]};
 let dy={doc:null,month:null,sel:null,rows:{},key:null},dyToday=0;
 const DYCOLS="id,day,slot,link,topic,notes,status,kind,video_id,is_idea";
+// nearest day from tomorrow that has nothing planned yet
+async function nextFreeDay(){
+  const t=new Date(),from=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1),to=new Date(from.getFullYear(),from.getMonth(),from.getDate()+180);
+  const {data}=await sb.from("vt_diary").select("day").eq("doctor_id",dy.doc).gte("day",ymd(from)).lte("day",ymd(to));
+  const used=new Set((data||[]).map(x=>x.day));
+  for(let d=new Date(from);d<=to;d.setDate(d.getDate()+1))if(!used.has(ymd(d)))return ymd(d);
+  return ymd(from);
+}
+async function quickIdea(){
+  dy.doc=dy.doc||(me.role==="doctor"?me.user_id:doctors()[0]?.user_id);if(!dy.doc)return;
+  const day=await nextFreeDay();dyEdit(0,"idea",day);
+}
 const freeSlot=day=>[1,2,3,4].find(sl=>!dy.rows[`${day}|${sl}`]);
 async function diaryTodayCount(){
   if(!canDiary())return;
@@ -675,7 +689,7 @@ function renderDiary(loading){
     g+=`<button class="dy-c ${k===today?"today":""} ${k===dy.sel?"sel":""}" data-dyday="${k}">${d}<span class="dy-dots">${dots}</span></button>`;}
   const selD=new Date(dy.sel+"T00:00:00");
   const docSel=isAdmin()&&doctors().length>1?`<select id="dydoc">${doctors().map(d=>`<option value="${d.user_id}" ${d.user_id===dy.doc?"selected":""}>${esc(d.display_name)}</option>`).join("")}</select>`:"";
-  $("#diary").innerHTML=`<div class="dy-wrap"><div class="dy-head"><button data-dyback aria-label="Back">←</button><b>📔 ഡയറി</b>${docSel}<button data-dynew="idea" aria-label="New idea" style="font-size:20px">💡</button></div>
+  $("#diary").innerHTML=`<div class="dy-wrap"><div class="dy-head"><button data-dyback aria-label="Back">←</button><b>📔 ഡയറി</b>${docSel}<button data-dyquick aria-label="New idea" style="font-size:20px">💡</button></div>
     <div class="dy-month"><button data-dym="-1">◀</button><b>${first.toLocaleDateString("ml-IN",{month:"long",year:"numeric"})}</b><button data-dym="1">▶</button></div>
     <div class="dy-grid">${g}</div>
     <div class="dy-day"><h3>${selD.toLocaleDateString("ml-IN",{weekday:"long",day:"numeric",month:"long"})}${dy.sel===today?" · ഇന്ന്":""}</h3>
@@ -708,7 +722,7 @@ async function dyPut(sl,day,patch){
     const {data,error}=await sb.from("vt_diary").insert(row).select(DYCOLS).single();
     if(error){toast(errMsg(error),true);return false;}
     if(old){await sb.from("vt_diary").delete().eq("id",old.id);delete dy.rows[`${dy.sel}|${sl}`];}
-    if(day.slice(0,7)===dy.sel.slice(0,7))dy.rows[`${day}|${free}`]=data;
+    if(dy.key&&dy.key.endsWith("|"+day.slice(0,7)+"-01"))dy.rows[`${day}|${free}`]=data;
     toast(day===dy.sel?"✔ സേവ് ചെയ്തു":`✔ ${new Date(day+"T00:00:00").toLocaleDateString("ml-IN",{day:"numeric",month:"short"})}-ലേക്ക് ചേർത്തു`);
     diaryTodayCount();return true;
   }
@@ -721,10 +735,10 @@ async function dySave(sl,patch,quiet){
   if(error){toast(errMsg(error),true);return false;}
   dy.rows[`${data.day}|${data.slot}`]=data;if(!quiet)toast("✔ സേവ് ചെയ്തു");return true;
 }
-function dyEdit(sl,newType){
+function dyEdit(sl,newType,atDay){
   const r=sl?dy.rows[`${dy.sel}|${sl}`]||{}:{};let kind=r.kind||"video";const idea=sl?!!r.is_idea:newType==="idea";
   modal(`<h3>${idea?"💡 ഐഡിയ":"🔗 റഫറൻസ് ലിങ്ക്"}</h3>
-    <label class="fld"><span>ഏത് ദിവസത്തേക്ക്</span><input id="dyd" type="date" value="${dy.sel}"></label>
+    <label class="fld"><span>ഏത് ദിവസത്തേക്ക്</span><input id="dyd" type="date" value="${atDay||dy.sel}"></label>
     ${idea?`<label class="fld"><span>ഐഡിയ / വിഷയം</span><input id="dyt" maxlength="200" placeholder="ഉദാ: ഉറക്കക്കുറവ് മാറ്റാൻ 3 കാര്യങ്ങൾ" value="${esc(r.topic||"")}"></label>
       <label class="fld"><span>വിശദമായി (മനസ്സിൽ വന്നത്)</span><textarea id="dyx" rows="5" placeholder="ഹുക്ക്, പോയിന്റുകൾ...">${esc(r.notes||"")}</textarea></label>
       <label class="fld"><span>ലിങ്ക് (ഉണ്ടെങ്കിൽ മാത്രം)</span><input id="dyl" inputmode="url" autocapitalize="none" value="${esc(r.link||"")}"></label>`
@@ -738,11 +752,11 @@ function dyEdit(sl,newType){
   $("#dyl").addEventListener("paste",()=>setTimeout(()=>{const v=$("#dyl").value.match(/https?:\/\/\S+/);if(v)$("#dyl").value=v[0];},0));
   $("#dysave").onclick=async()=>{
     let l=$("#dyl").value.trim();const m=l.match(/https?:\/\/\S+/);if(m)l=m[0];else if(l&&!/^https?:\/\//i.test(l))l="https://"+l;
-    const t=$("#dyt").value.trim(),day=$("#dyd").value||dy.sel;if(!l&&!t)return toast(idea?"ഐഡിയ എഴുതൂ":"ലിങ്കോ വിഷയമോ ഇടൂ",true);
+    const t=$("#dyt").value.trim(),day=$("#dyd").value||atDay||dy.sel;if(!l&&!t)return toast(idea?"ഐഡിയ എഴുതൂ":"ലിങ്കോ വിഷയമോ ഇടൂ",true);
     const patch={link:l||null,topic:t||null,kind,is_idea:idea};if($("#dyx"))patch.notes=$("#dyx").value.trim()||null;
     $("#dysave").disabled=true;
     const ok=await dyPut(sl,day,patch);
-    if(ok){closeModal();renderDiary();}else $("#dysave").disabled=false;};
+    if(ok){closeModal();if(!$("#diary").classList.contains("hide"))renderDiary();}else $("#dysave").disabled=false;};
   if($("#dydel"))$("#dydel").onclick=async()=>{if(!confirm("ഈ റഫറൻസ് കളയണോ?"))return;
     const {error}=await sb.from("vt_diary").delete().eq("id",r.id);if(error)return toast(errMsg(error),true);
     delete dy.rows[`${dy.sel}|${sl}`];closeModal();renderDiary();};
@@ -755,6 +769,7 @@ $("#diary").addEventListener("click",async e=>{
   if(d.dyday){dy.sel=d.dyday;return renderDiary();}
   if(d.dyedit)return dyEdit(+d.dyedit);
   if(d.dynew)return dyEdit(0,d.dynew);
+  if(d.dyquick!==undefined)return quickIdea();
   if(d.dyst){const [sl,st]=d.dyst.split(":");await dySave(+sl,{status:st,notes:$("#dyn-"+sl)?.value??null},true);return renderDiary();}
   if(d.dynote){b.disabled=true;await dySave(+d.dynote,{notes:$("#dyn-"+d.dynote).value});return renderDiary();}
   if(d.dycopy){const t=$("#dyn-"+d.dycopy).value.trim();if(!t)return toast("ഒന്നും എഴുതിയിട്ടില്ല",true);if(await copyText(t))toast("📋 Copied");return;}
