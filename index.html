@@ -140,6 +140,17 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 .dy-open{display:block;text-align:center;text-decoration:none;background:var(--c);color:#fff;border-radius:11px;padding:12px;font-weight:800;margin-bottom:10px}
 .dy-st{display:flex;gap:6px;margin-bottom:10px}.dy-st button{flex:1;background:#f1f4f2;border:1.5px solid var(--line);border-radius:10px;padding:8px 2px;font-size:12.5px;font-weight:700;color:var(--mut)}
 .dy-st button.on{background:var(--g);border-color:var(--g);color:#fff}
+#pad{position:fixed;inset:0;z-index:45;background:#fffdf6;display:flex;flex-direction:column}
+.pad-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #eee3c8;background:#fff8e6}
+.pad-head>button{background:transparent;font-size:22px;padding:2px 8px;color:var(--ink)}
+.pad-date{position:relative;flex:1;font-weight:800;font-size:15px;color:#7a5a00}
+.pad-date input{position:absolute;inset:0;opacity:0;width:100%}
+.pad-save{background:var(--g);color:#fff;border-radius:10px;padding:9px 18px;font-weight:800}
+.pad-hint{font-size:12.5px;font-weight:700;color:var(--mut);padding:6px 16px 0;min-height:18px}
+#padt{flex:1;border:0;outline:none;resize:none;background:transparent;padding:10px 16px;font:inherit;font-size:17px;line-height:1.6;color:var(--ink)}
+.pad-foot{display:flex;gap:10px;justify-content:flex-end;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #eee3c8}
+.pad-foot button{background:transparent;font-weight:700;padding:8px 10px}
+.dy-tap{cursor:pointer}.dy-notes{white-space:pre-wrap;color:var(--mut);font-size:14px;margin:-4px 0 10px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .dy-row{display:flex;gap:8px}.dy-row .btn{flex:1}
 .dy-done{background:var(--gl);color:var(--g);border-radius:10px;padding:10px;text-align:center;font-weight:800;font-size:13.5px}
 .dybtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#fff;color:var(--g);border:1.5px solid #cfe3d8;border-radius:12px;padding:12px;font-weight:800;margin-bottom:12px}
@@ -203,6 +214,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 </section>
 
 <div id="diary" class="hide"></div>
+<div id="pad" class="hide"></div>
 <section id="app" class="hide">
   <header>
     <button class="ib" id="menuBtn" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
@@ -261,7 +273,8 @@ const isDoctorOf=v=>me?.role==="doctor"&&(v.doctor_id===me.user_id||isAdmin());
 
 function toast(m,bad){const t=document.createElement("div");t.className="toast"+(bad?" bad":"");t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),bad?3800:2000);}
 function ago(ts){const m=Math.max(0,(Date.now()-new Date(ts))/6e4);if(m<60)return Math.round(m)+" മിനിറ്റ്";const h=m/60;if(h<24)return Math.round(h)+" മണിക്കൂർ";return Math.round(h/24)+" ദിവസം";}
-function fmt(ts){const d=new Date(ts);return d.toLocaleDateString("en-IN",{day:"numeric",month:"short"});}
+function fmt(ts){return new Date(ts).toLocaleDateString("en-GB");} // dd/mm/yyyy
+const dmy=k=>{const [y,m,d]=k.split("-");return `${d}/${m}/${y}`;};
 function errMsg(e){const m=(e&&(e.message||e.error))||String(e);
   if(/not confirmed/.test(m))return "ഡോക്ടർ ഇതുവരെ കൺഫേം ചെയ്തിട്ടില്ല";
   if(/upload already/.test(m))return "അപ്‌ലോഡ് തുടങ്ങിക്കഴിഞ്ഞു";
@@ -415,7 +428,7 @@ function bar(v){
   const showDoc=!(me.role==="doctor"&&!isAdmin());
   let h=`<div class="bar ${open?"open":""} ${needsMe(v)?"mine":""}" style="--c:${s.c}" id="bar-${v.id}">
     <button class="bhead" data-open="${v.id}"><div class="bmain"><div class="btitle">${esc(v.title)}</div>
-      <div class="bmeta">${isReel(v)?`<span class="chip" style="--c:#c13584">🎞️ റീൽ</span>`:""}<span class="chip">${s.ml}</span>${v.direct?`<span class="chip" style="--c:#b26a00">⏩ ഡയറക്ട്</span>`:""}${pc?`<span class="cnt">${pc} മാറ്റം</span>`:""}${showDoc?`<span>${esc(nameOf(v.doctor_id))}</span>`:""}
+      <div class="bmeta">${isReel(v)?`<span class="chip" style="--c:#c13584">🎞️ റീൽ</span>`:""}<span class="chip">${s.ml}${v.stage==="ready"&&(v.yt_at||v.fb_at||v.ig_at)?` · ${[v.yt_at&&"YT",v.fb_at&&"FB",v.ig_at&&"Insta"].filter(Boolean).join(" ")} ✓`:""}</span>${v.direct?`<span class="chip" style="--c:#b26a00">⏩ ഡയറക്ട്</span>`:""}${pc?`<span class="cnt">${pc} മാറ്റം</span>`:""}${showDoc?`<span>${esc(nameOf(v.doctor_id))}</span>`:""}
       <span class="${isLate(v)?"late":""}">${v.stage==="done"?fmt(v.posted_at||v.updated_at):ago(v.stage_at)}</span></div></div>
       <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>`;
   if(open){
@@ -670,7 +683,7 @@ function openDiary(){
   history.pushState({diary:1},"");loadDiary();
 }
 function closeDiary(){$("#diary").classList.add("hide");document.body.style.overflow="";diaryTodayCount();}
-window.addEventListener("popstate",()=>{if(!$("#diary").classList.contains("hide"))closeDiary();});
+window.addEventListener("popstate",()=>{if(pad){savePad().then(ok=>{if(!ok)history.pushState({pad:1},"");});return;}if(!$("#diary").classList.contains("hide"))closeDiary();});
 async function loadDiary(force){
   const y=dy.month.getFullYear(),m=dy.month.getMonth(),from=ymd(new Date(y,m,1)),to=ymd(new Date(y,m+1,0)),key=`${dy.doc}|${from}`;
   if(!force&&dy.key===key)return renderDiary();
@@ -690,24 +703,25 @@ function renderDiary(loading){
   const selD=new Date(dy.sel+"T00:00:00");
   const docSel=isAdmin()&&doctors().length>1?`<select id="dydoc">${doctors().map(d=>`<option value="${d.user_id}" ${d.user_id===dy.doc?"selected":""}>${esc(d.display_name)}</option>`).join("")}</select>`:"";
   $("#diary").innerHTML=`<div class="dy-wrap"><div class="dy-head"><button data-dyback aria-label="Back">←</button><b>📔 ഡയറി</b>${docSel}<button data-dyquick aria-label="New idea" style="font-size:20px">💡</button></div>
-    <div class="dy-month"><button data-dym="-1">◀</button><b>${first.toLocaleDateString("ml-IN",{month:"long",year:"numeric"})}</b><button data-dym="1">▶</button></div>
+    <div class="dy-month"><button data-dym="-1">◀</button><b>${first.toLocaleDateString("ml-IN",{month:"long"})} ${y}</b><button data-dym="1">▶</button></div>
     <div class="dy-grid">${g}</div>
-    <div class="dy-day"><h3>${selD.toLocaleDateString("ml-IN",{weekday:"long",day:"numeric",month:"long"})}${dy.sel===today?" · ഇന്ന്":""}</h3>
-    ${loading?`<div class="empty">⏳</div>`:[1,2,3,4].map(slotHtml).join("")+(freeSlot(dy.sel)?`<div class="dy-row"><button class="dy-empty" data-dynew="link">+ 🔗 റഫറൻസ് ലിങ്ക്</button><button class="dy-empty" data-dynew="idea">+ 💡 ഐഡിയ</button></div>`:"")}</div></div>`;
+    <div class="dy-day"><h3>${selD.toLocaleDateString("ml-IN",{weekday:"long"})} · ${dmy(dy.sel)}${dy.sel===today?" · ഇന്ന്":""}</h3>
+    ${loading?`<div class="empty">⏳</div>`:[1,2,3,4].map(slotHtml).join("")+(freeSlot(dy.sel)?`<button class="dy-empty" data-dynew>+ ചേർക്കുക (ഐഡിയ / ലിങ്ക്)</button>`:"")}</div></div>`;
 }
 function slotHtml(sl){
   const r=dy.rows[`${dy.sel}|${sl}`];
   if(!r)return "";
-  const [ic,name,col]=r.is_idea?["💡","ഐഡിയ","#d08a00"]:PL[r.link?platOf(r.link):"web"];
+  const [ic,name,col]=r.link?PL[platOf(r.link)]:["💡","ഐഡിയ","#d08a00"];
+  const lv=r.video_id&&videos.find(x=>x.id===r.video_id);
+  const track=r.video_id
+    ?(lv?`<button class="dy-done" data-dyvid="${lv.id}" style="width:100%;border:0">🎬 ട്രാക്കറിൽ: <b style="color:${STAGES[lv.stage].c}">${STAGES[lv.stage].ml}</b> ›</button>`:`<div class="dy-done">✓ ട്രാക്കറിൽ ചേർത്തു</div>`)
+    :`<button class="btn" data-dytrack="${sl}">🎬 റെക്കോർഡ് ചെയ്തു → ട്രാക്കറിൽ ചേർക്കുക</button>`;
   return `<div class="dy-slot" style="--c:${col}">
-    <div class="dy-top"><span class="dy-pl">${ic} ${r.link||r.is_idea?name:"ലിങ്ക് ഇല്ല"}</span><span class="dy-kind">${r.kind==="reel"?"🎞️ റീൽ":"🎬 വീഡിയോ"}</span><button class="lnk" data-dyedit="${sl}">✏️ മാറ്റുക</button></div>
-    ${r.topic?`<div class="dy-topic">${esc(r.topic)}</div>`:""}
-    ${r.link?`<a class="dy-open" href="${esc(r.link)}" target="_blank" rel="noopener">▶ ${r.is_idea?"ലിങ്ക് തുറക്കുക":"റഫറൻസ് വീഡിയോ കാണുക"}</a>`:""}
+    <div class="dy-top"><span class="dy-pl">${ic} ${name}</span><span class="dy-kind"></span><button class="lnk" data-dyedit="${sl}">✏️ തുറക്കുക</button></div>
+    <div class="dy-tap" data-dyedit="${sl}">${r.topic?`<div class="dy-topic">${esc(r.topic)}</div>`:""}${r.notes?`<div class="dy-notes">${esc(r.notes)}</div>`:""}</div>
+    ${r.link?`<a class="dy-open" href="${esc(r.link)}" target="_blank" rel="noopener">▶ വീഡിയോ കാണുക</a>`:""}
     <div class="dy-st">${Object.entries(DST).map(([k,[i,l]])=>`<button class="${r.status===k?"on":""}" data-dyst="${sl}:${k}">${i} ${l}</button>`).join("")}</div>
-    <div class="fld"><div class="cpl"><span>📝 പ്രിപ്പറേഷൻ നോട്ട്സ് / സ്ക്രിപ്റ്റ് പോയിന്റുകൾ</span><button class="cbtn" data-dycopy="${sl}">📋 Copy</button></div>
-      <textarea id="dyn-${sl}" rows="6" placeholder="ഹുക്ക്, പറയേണ്ട പോയിന്റുകൾ, റഫറൻസിൽ നിന്ന് എടുക്കേണ്ട ഐഡിയ...">${esc(r.notes||"")}</textarea></div>
-    <div class="dy-row"><button class="btn sec" data-dynote="${sl}">💾 നോട്ട്സ് സേവ്</button>${r.link?`<button class="btn sec" data-dylink="${sl}">🔗 ലിങ്ക് Copy</button>`:""}</div>
-    <div style="margin-top:10px">${r.video_id?`<div class="dy-done">✓ ട്രാക്കറിൽ ചേർത്തു</div>`:`<button class="btn" data-dytrack="${sl}">🎬 റെക്കോർഡ് ചെയ്തു → ട്രാക്കറിൽ ചേർക്കുക</button>`}</div>
+    ${track}
   </div>`;
 }
 // save to a day (possibly another day/month); moves the entry if the date changed
@@ -718,12 +732,12 @@ async function dyPut(sl,day,patch){
     if(e1){toast(errMsg(e1),true);return false;}
     const used=new Set(taken.map(x=>x.slot)),free=[1,2,3,4].find(n=>!used.has(n));
     if(!free){toast("ആ ദിവസം 4 എണ്ണം ആയി. വേറെ ദിവസം തിരഞ്ഞെടുക്കൂ",true);return false;}
-    const row={doctor_id:dy.doc,day,slot:free,link:null,topic:null,notes:null,status:"planned",kind:"video",video_id:null,is_idea:false,...(old?{link:old.link,topic:old.topic,notes:old.notes,status:old.status,kind:old.kind,video_id:old.video_id,is_idea:old.is_idea}:{}),...patch,updated_at:new Date().toISOString()};
+    const row={doctor_id:dy.doc,day,slot:free,link:null,topic:null,notes:null,status:"planned",kind:"video",video_id:null,is_idea:false,...(old?{status:old.status,kind:old.kind,video_id:old.video_id}:{}),...patch,updated_at:new Date().toISOString()};
     const {data,error}=await sb.from("vt_diary").insert(row).select(DYCOLS).single();
     if(error){toast(errMsg(error),true);return false;}
     if(old){await sb.from("vt_diary").delete().eq("id",old.id);delete dy.rows[`${dy.sel}|${sl}`];}
     if(dy.key&&dy.key.endsWith("|"+day.slice(0,7)+"-01"))dy.rows[`${day}|${free}`]=data;
-    toast(day===dy.sel?"✔ സേവ് ചെയ്തു":`✔ ${new Date(day+"T00:00:00").toLocaleDateString("ml-IN",{day:"numeric",month:"short"})}-ലേക്ക് ചേർത്തു`);
+    toast(day===dy.sel?"✔ സേവ് ചെയ്തു":`✔ ${dmy(day)}-ലേക്ക് ചേർത്തു`);
     diaryTodayCount();return true;
   }
   return dySave(sl,patch);
@@ -735,57 +749,76 @@ async function dySave(sl,patch,quiet){
   if(error){toast(errMsg(error),true);return false;}
   dy.rows[`${data.day}|${data.slot}`]=data;if(!quiet)toast("✔ സേവ് ചെയ്തു");return true;
 }
-function dyEdit(sl,newType,atDay){
-  const r=sl?dy.rows[`${dy.sel}|${sl}`]||{}:{};let kind=r.kind||"video";const idea=sl?!!r.is_idea:newType==="idea";
-  modal(`<h3>${idea?"💡 ഐഡിയ":"🔗 റഫറൻസ് ലിങ്ക്"}</h3>
-    <label class="fld"><span>ഏത് ദിവസത്തേക്ക്</span><input id="dyd" type="date" value="${atDay||dy.sel}"></label>
-    ${idea?`<label class="fld"><span>ഐഡിയ / വിഷയം</span><input id="dyt" maxlength="200" placeholder="ഉദാ: ഉറക്കക്കുറവ് മാറ്റാൻ 3 കാര്യങ്ങൾ" value="${esc(r.topic||"")}"></label>
-      <label class="fld"><span>വിശദമായി (മനസ്സിൽ വന്നത്)</span><textarea id="dyx" rows="5" placeholder="ഹുക്ക്, പോയിന്റുകൾ...">${esc(r.notes||"")}</textarea></label>
-      <label class="fld"><span>ലിങ്ക് (ഉണ്ടെങ്കിൽ മാത്രം)</span><input id="dyl" inputmode="url" autocapitalize="none" value="${esc(r.link||"")}"></label>`
-    :`<label class="fld"><span>വീഡിയോ ലിങ്ക് (YouTube / Instagram / Facebook)</span><input id="dyl" inputmode="url" autocapitalize="none" placeholder="ലിങ്ക് paste ചെയ്യൂ" value="${esc(r.link||"")}"></label>
-      <label class="fld"><span>വിഷയം / ടൈറ്റിൽ</span><input id="dyt" maxlength="200" placeholder="ഉദാ: രാവിലെ ചെയ്യേണ്ട 3 ശീലങ്ങൾ" value="${esc(r.topic||"")}"></label>`}
-    <div class="fld"><span>ഇനം</span><div class="pick"><button data-dk="video" class="${kind==="video"?"on":""}">🎬 വീഡിയോ</button><button data-dk="reel" class="${kind==="reel"?"on":""}">🎞️ റീൽ</button></div></div>
-    <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="dysave">സേവ്</button></div>
-    ${r.id?`<button class="btn" id="dydel" style="background:var(--red);margin-top:12px">🗑 ഇത് കളയുക</button>`:""}`);
-  const box=$("#mbox");
-  box.querySelectorAll("[data-dk]").forEach(b=>b.onclick=()=>{kind=b.dataset.dk;box.querySelectorAll("[data-dk]").forEach(x=>x.classList.toggle("on",x.dataset.dk===kind));});
-  $("#dyl").addEventListener("paste",()=>setTimeout(()=>{const v=$("#dyl").value.match(/https?:\/\/\S+/);if(v)$("#dyl").value=v[0];},0));
-  $("#dysave").onclick=async()=>{
-    let l=$("#dyl").value.trim();const m=l.match(/https?:\/\/\S+/);if(m)l=m[0];else if(l&&!/^https?:\/\//i.test(l))l="https://"+l;
-    const t=$("#dyt").value.trim(),day=$("#dyd").value||atDay||dy.sel;if(!l&&!t)return toast(idea?"ഐഡിയ എഴുതൂ":"ലിങ്കോ വിഷയമോ ഇടൂ",true);
-    const patch={link:l||null,topic:t||null,kind,is_idea:idea};if($("#dyx"))patch.notes=$("#dyx").value.trim()||null;
-    $("#dysave").disabled=true;
-    const ok=await dyPut(sl,day,patch);
-    if(ok){closeModal();if(!$("#diary").classList.contains("hide"))renderDiary();}else $("#dysave").disabled=false;};
-  if($("#dydel"))$("#dydel").onclick=async()=>{if(!confirm("ഈ റഫറൻസ് കളയണോ?"))return;
-    const {error}=await sb.from("vt_diary").delete().eq("id",r.id);if(error)return toast(errMsg(error),true);
-    delete dy.rows[`${dy.sel}|${sl}`];closeModal();renderDiary();};
+
+/* ---- notepad: one plain text box. 1st line = topic, any link = link, rest = notes ---- */
+function parsePad(txt){
+  const m=txt.match(/https?:\/\/[^\s<>"']+/i);
+  const link=m?m[0].replace(/[).,]+$/,""):null;
+  let rest=link?txt.replace(m[0],""):txt;
+  const lines=rest.split("\n").map(s=>s.replace(/\s+$/,""));
+  while(lines.length&&!lines[0].trim())lines.shift();
+  const topic=(lines.shift()||"").trim().slice(0,200)||null;
+  const notes=lines.join("\n").replace(/^\s*\n+/,"").replace(/\n{3,}/g,"\n\n").trim()||null;
+  return {link,topic,notes};
 }
-$("#diary").addEventListener("click",async e=>{
+function padText(r){return [r.topic,r.link,r.notes].filter(Boolean).join("\n");}
+let pad=null;
+function dyEdit(sl,_t,atDay){
+  const r=sl?dy.rows[`${dy.sel}|${sl}`]||{}:{};
+  pad={sl,day:atDay||dy.sel||ymd(new Date())};
+  const el=$("#pad");
+  el.innerHTML=`<div class="pad-head"><button data-padx aria-label="Back">←</button>
+      <label class="pad-date">📅 <span id="padd">${dmy(pad.day)}</span><input type="date" id="padi" value="${pad.day}"></label>
+      <button class="pad-save" data-pads>സേവ്</button></div>
+    <div class="pad-hint" id="padh"></div>
+    <textarea id="padt" placeholder="ഇവിടെ എഴുതൂ...&#10;&#10;ആദ്യ വരി വിഷയം ആകും.&#10;ലിങ്ക് paste ചെയ്താൽ അത് ലിങ്ക് ആയി എടുക്കും.&#10;ബാക്കി എല്ലാം നോട്ട്സ്.">${esc(padText(r))}</textarea>
+    <div class="pad-foot"><button data-padc>📋 Copy</button>${r.id?`<button data-padd style="color:var(--red)">🗑 കളയുക</button>`:""}</div>`;
+  el.classList.remove("hide");history.pushState({pad:1},"");
+  const ta=$("#padt");padHint();ta.addEventListener("input",padHint);
+  setTimeout(()=>{ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);},80);
+}
+function padHint(){const p=parsePad($("#padt").value);
+  $("#padh").innerHTML=p.link?`${PL[platOf(p.link)][0]} ${PL[platOf(p.link)][1]} ലിങ്ക് കിട്ടി`:(p.topic?"💡 ഐഡിയ":"");}
+function closePad(){$("#pad").classList.add("hide");$("#pad").innerHTML="";pad=null;}
+// back button / സേവ് both save; returns false (pad stays open) if saving failed
+async function savePad(){
+  if(!pad)return true;if(pad.deleted){closePad();return true;}
+  const p=parsePad($("#padt").value);
+  if(!p.link&&!p.topic){closePad();return true;} // empty: nothing to save
+  const b=$("#pad [data-pads]");if(b)b.disabled=true;
+  const ok=await dyPut(pad.sl,pad.day,{link:p.link,topic:p.topic,notes:p.notes,is_idea:!p.link});
+  if(!ok){if(b)b.disabled=false;return false;}
+  closePad();if(!$("#diary").classList.contains("hide"))renderDiary();return true;
+}
+$("#pad").addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.pads!==undefined){history.back();return;}
+  if(d.padx!==undefined){history.back();return;}
+  if(d.padc!==undefined){const t=$("#padt").value.trim();if(t&&await copyText(t))toast("📋 Copied");return;}
+  if(d.padd!==undefined){if(!confirm("ഇത് കളയണോ?"))return;const r=dy.rows[`${dy.sel}|${pad.sl}`];
+    const {error}=await sb.from("vt_diary").delete().eq("id",r.id);if(error)return toast(errMsg(error),true);
+    delete dy.rows[`${dy.sel}|${pad.sl}`];pad.deleted=true;renderDiary();diaryTodayCount();history.back();}
+});
+$("#pad").addEventListener("change",e=>{if(e.target.id==="padi"&&e.target.value){pad.day=e.target.value;$("#padd").textContent=dmy(pad.day);}});
+
+$("#diary").addEventListener("click",async e=>{
+  const b=e.target.closest("button,[data-dyedit]");if(!b)return;const d=b.dataset;
   if(d.dyback!==undefined){history.back();return;}
   if(d.dym){dy.month=new Date(dy.month.getFullYear(),dy.month.getMonth()+(+d.dym),1);
     const t=new Date();dy.sel=dy.month.getMonth()===t.getMonth()&&dy.month.getFullYear()===t.getFullYear()?ymd(t):ymd(dy.month);return loadDiary();}
   if(d.dyday){dy.sel=d.dyday;return renderDiary();}
   if(d.dyedit)return dyEdit(+d.dyedit);
-  if(d.dynew)return dyEdit(0,d.dynew);
+  if(d.dynew!==undefined)return dyEdit(0);
   if(d.dyquick!==undefined)return quickIdea();
-  if(d.dyst){const [sl,st]=d.dyst.split(":");await dySave(+sl,{status:st,notes:$("#dyn-"+sl)?.value??null},true);return renderDiary();}
-  if(d.dynote){b.disabled=true;await dySave(+d.dynote,{notes:$("#dyn-"+d.dynote).value});return renderDiary();}
-  if(d.dycopy){const t=$("#dyn-"+d.dycopy).value.trim();if(!t)return toast("ഒന്നും എഴുതിയിട്ടില്ല",true);if(await copyText(t))toast("📋 Copied");return;}
-  if(d.dylink){const r=dy.rows[`${dy.sel}|${d.dylink}`];if(r?.link&&await copyText(r.link))toast("📋 ലിങ്ക് Copied");return;}
+  if(d.dyst){const [sl,st]=d.dyst.split(":");await dySave(+sl,{status:st},true);return renderDiary();}
+  if(d.dyvid){openId=d.dyvid;history.back();setTimeout(()=>{render();document.getElementById("bar-"+openId)?.scrollIntoView({block:"center"});},120);return;}
   if(d.dytrack){const sl=+d.dytrack,r=dy.rows[`${dy.sel}|${sl}`],day=dy.sel,doc=dy.doc;
-    const notes=$("#dyn-"+sl)?.value??null;if(notes!==(r.notes||""))await dySave(sl,{notes},true);
     addForm({title:r.topic||"",kind:r.kind,doctor:doc,onDone:async vid=>{
       await sb.from("vt_diary").update({video_id:vid,status:"recorded",updated_at:new Date().toISOString()}).eq("doctor_id",doc).eq("day",day).eq("slot",sl);
       dy.key=null;loadDiary(true);}});
     return;}
 });
 $("#diary").addEventListener("change",e=>{if(e.target.id==="dydoc"){dy.doc=e.target.value;dy.key=null;loadDiary();}});
-$("#diary").addEventListener("focusout",e=>{ // notes autosave when leaving the box
-  const m=e.target.id?.match(/^dyn-(\d)$/);if(!m)return;const sl=+m[1],r=dy.rows[`${dy.sel}|${sl}`];
-  if(r&&e.target.value!==(r.notes||""))dySave(sl,{notes:e.target.value},true);
-});
 
 /* ---------- MODALS ---------- */
 function modal(html){$("#mbox").innerHTML=html;$("#modal").classList.remove("hide");}
