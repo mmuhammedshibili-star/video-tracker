@@ -30,6 +30,33 @@ Deno.serve(async (req: Request) => {
 
     if (body.action === "public_key") return j({ ok: true, publicKey: cfg.vapid_public });
 
+    // 7 PM daily reminder (called by pg_cron with a shared secret)
+    if (body.action === "daily") {
+      if (!cfg.cron_secret || req.headers.get("x-cron-secret") !== cfg.cron_secret) return j({ ok: false, error: "Forbidden" }, 403);
+      webpush.setVapidDetails(cfg.subject, cfg.vapid_public, cfg.vapid_private);
+      const today = new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10); // IST date
+      const { data: rows } = await admin.from("vt_diary").select("doctor_id,slot,topic,link,is_idea,status").eq("day", today).neq("status", "recorded").order("slot");
+      const byDoc: Record<string, any[]> = {};
+      (rows || []).forEach((r: any) => (byDoc[r.doctor_id] ||= []).push(r));
+      const plat = (u: string) => /youtu\.?be/i.test(u) ? "YouTube" : /instagram/i.test(u) ? "Instagram" : /facebook|fb\.watch/i.test(u) ? "Facebook" : "ലിങ്ക്";
+      let sent = 0;
+      for (const [doc, list] of Object.entries(byDoc)) {
+        const lines = list.map((r: any, i: number) => `${i + 1}. ${r.is_idea ? "💡 " : ""}${r.topic || (r.link ? plat(r.link) + " റഫറൻസ്" : "ഐഡിയ")}`);
+        const { data: subs } = await admin.from("push_subs").select("id,endpoint,p256dh,auth").eq("user_id", doc);
+        const dead: number[] = [];
+        await Promise.all((subs || []).map(async (s: any) => {
+          try {
+            await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
+              JSON.stringify({ title: "📔 ഇന്നത്തെ ടോപ്പിക്", body: lines.join("\n"), tag: `diary-${today}`, url: `./?diary=${today}` }),
+              { TTL: 4 * 3600, urgency: "high" });
+            sent++;
+          } catch (e: any) { if (e?.statusCode === 404 || e?.statusCode === 410) dead.push(s.id); }
+        }));
+        if (dead.length) await admin.from("push_subs").delete().in("id", dead);
+      }
+      return j({ ok: true, doctors: Object.keys(byDoc).length, sent });
+    }
+
     const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
     const { data: u } = await admin.auth.getUser(token);
     if (!u?.user) return j({ ok: false, error: "Login again" }, 401);

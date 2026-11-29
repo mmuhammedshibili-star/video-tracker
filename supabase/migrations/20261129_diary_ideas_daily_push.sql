@@ -1,0 +1,4 @@
+-- Applied 2026-11-29 via Supabase MCP:
+-- vt_diary: up to 4 entries/day, is_idea flag
+-- pg_net + pg_cron; push_config.cron_secret; cron job 'vt-diary-7pm' (13:30 UTC = 19:00 IST)
+--   -> vt-push {action:"daily"} sends each doctor "📔 ഇന്നത്തെ ടോപ്പിക്" with today's unrecorded entries
