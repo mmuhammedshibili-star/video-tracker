@@ -890,6 +890,7 @@ async function tickTask(id,el){
   if(error){t.done=!to;render();return toast(errMsg(error),true);}
   streak=data.streak;render();
   if(to)celebrate(dutyOf(t),data);
+  if(to&&data.done===data.total)api("vt-push",{action:"tasks_done"}).catch(()=>{});
 }
 function chime(big){try{const a=new (window.AudioContext||window.webkitAudioContext)();
   (big?[523,659,784,1047]:[659,988]).forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type="triangle";o.frequency.value=f;o.connect(g);g.connect(a.destination);

@@ -57,6 +57,31 @@ Deno.serve(async (req: Request) => {
       return j({ ok: true, doctors: Object.keys(byDoc).length, sent });
     }
 
+    // 9 AM: build today's editor tasks and send the list to editors (pg_cron, shared secret)
+    if (body.action === "morning") {
+      if (!cfg.cron_secret || req.headers.get("x-cron-secret") !== cfg.cron_secret) return j({ ok: false, error: "Forbidden" }, 403);
+      webpush.setVapidDetails(cfg.subject, cfg.vapid_public, cfg.vapid_private);
+      const today = new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10);
+      await admin.rpc("vt__sync", { d: today });
+      const { data: tk } = await admin.from("vt_tasks").select("title,done,vt_duties(name,emoji,sort)").eq("day", today);
+      const open = (tk || []).filter((x: any) => !x.done).sort((a: any, b: any) => (a.vt_duties?.sort || 0) - (b.vt_duties?.sort || 0));
+      if (!open.length) return j({ ok: true, tasks: 0 });
+      const lines = open.map((x: any) => `${x.vt_duties?.emoji || "📌"} ${x.vt_duties?.name || ""}${x.title ? " – " + x.title : ""}`);
+      const { data: eds } = await admin.from("video_team").select("user_id").eq("role", "editor").eq("is_active", true);
+      const { data: subs } = await admin.from("push_subs").select("id,endpoint,p256dh,auth").in("user_id", (eds || []).map((e: any) => e.user_id));
+      let sent = 0; const dead: number[] = [];
+      await Promise.all((subs || []).map(async (s: any) => {
+        try {
+          await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
+            JSON.stringify({ title: `📋 ഇന്നത്തെ ജോലി: ${open.length} എണ്ണം`, body: lines.join("\n"), tag: `tasks-${today}`, url: "./" }),
+            { TTL: 6 * 3600, urgency: "high" });
+          sent++;
+        } catch (e: any) { if (e?.statusCode === 404 || e?.statusCode === 410) dead.push(s.id); }
+      }));
+      if (dead.length) await admin.from("push_subs").delete().in("id", dead);
+      return j({ ok: true, tasks: open.length, sent });
+    }
+
     const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
     const { data: u } = await admin.auth.getUser(token);
     if (!u?.user) return j({ ok: false, error: "Login again" }, 401);
@@ -105,6 +130,18 @@ Deno.serve(async (req: Request) => {
 
     if (body.action === "test") {
       const r = await send([me.user_id], { title: "🔔 Notification ഓൺ ആണ്", body: "Misriyya Video Tracker", tag: "test" });
+      return j({ ok: true, ...r });
+    }
+
+    // editor finished every task today -> tell the doctors
+    if (body.action === "tasks_done") {
+      const today = new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10);
+      const { data: tk } = await admin.from("vt_tasks").select("done").eq("day", today);
+      const tot = (tk || []).length, dn = (tk || []).filter((x: any) => x.done).length;
+      if (!tot || dn < tot) return j({ ok: true, skipped: "not all done" });
+      const { data: docs } = await admin.from("video_team").select("user_id").eq("is_active", true).or("role.eq.doctor,is_admin.eq.true");
+      const ids = (docs || []).map((x: any) => x.user_id).filter((id: string) => id !== me.user_id);
+      const r = await send(ids, { title: "🏆 എഡിറ്റർ ഇന്നത്തെ ജോലി മുഴുവൻ തീർത്തു", body: `${me.display_name} · ${dn}/${tot} ✓`, tag: `tasks-done-${today}`, url: "./" });
       return j({ ok: true, ...r });
     }
 

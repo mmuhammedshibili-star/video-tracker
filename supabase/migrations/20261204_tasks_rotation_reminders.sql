@@ -1,0 +1,7 @@
+-- Applied 2026-12-04 via Supabase MCP:
+-- vt__sync(d) core task builder (service_role only) with doctor rotation:
+--   preferred doctor = doctors[(days since 2026-01-01 + shift + task index) % n]; reels shift 0, long videos shift 1
+--   -> reel and long video go to different doctors and swap every day; falls back to the other doctor if none pending
+-- vt_sync_tasks() now wraps vt__sync
+-- cron 'vt-tasks-9am' (03:30 UTC) -> vt-push {action:"morning"}: builds today's tasks, pushes list to editors
+-- vt-push {action:"tasks_done"}: when every task is ticked, pushes "🏆" to doctors/admin
