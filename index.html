@@ -155,6 +155,33 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 .pad-foot{display:flex;gap:10px;justify-content:flex-end;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #eee3c8}
 .pad-foot button{background:transparent;font-weight:700;padding:8px 10px}
 .dy-tap{cursor:pointer}.dy-notes{white-space:pre-wrap;color:var(--mut);font-size:14px;margin:-4px 0 10px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.tk-card{background:#fff;border-radius:16px;padding:12px;margin-bottom:12px;box-shadow:0 2px 10px rgba(11,61,43,.10);border:1.5px solid #d9ebe2}
+.tk-head{display:flex;align-items:center;gap:8px;width:100%;background:transparent;text-align:left;color:var(--ink);padding:0}
+.tk-head b{flex:1;font-size:15.5px}.tk-head .tk-n{font-weight:900;color:var(--g);font-size:15px}
+.tk-bar{height:9px;background:#e6ece9;border-radius:9px;overflow:hidden;margin:9px 0 4px}.tk-bar i{display:block;height:100%;background:linear-gradient(90deg,#1f9d63,#7ed957);border-radius:9px;transition:width .5s}
+.tk-sub{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);font-weight:700;margin-bottom:6px}
+.tk{display:flex;align-items:center;gap:10px;width:100%;background:#f7faf8;border:1.5px solid var(--line);border-radius:12px;padding:10px;margin-top:7px;text-align:left;color:var(--ink)}
+.tk .bx{width:26px;height:26px;border-radius:8px;border:2.5px solid #b9c9c1;flex:none;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;transition:all .2s}
+.tk.done{background:#eef8f2;border-color:#bfe3cf}.tk.done .bx{background:#1f9d63;border-color:#1f9d63}.tk.done .tt b{text-decoration:line-through;color:var(--mut)}
+.tk .tt{flex:1;min-width:0}.tk .tt b{display:block;font-size:14px}.tk .tt small{display:block;color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk .go{color:var(--mut);font-size:20px;padding:0 4px;background:transparent}
+.tk-foot{display:flex;gap:8px;margin-top:10px}.tk-foot .btn{flex:1;padding:10px;font-size:13.5px}
+.tk-ro .bx{opacity:.8}
+#cele{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(6,37,26,.55);animation:cfade .2s}
+#cele .cbox{position:relative;background:#fff;border-radius:22px;padding:26px 22px 20px;width:min(86vw,340px);text-align:center;animation:cpop .45s cubic-bezier(.2,1.6,.4,1)}
+#cele .cbig{font-size:64px;line-height:1;animation:cbounce 1s ease-in-out infinite alternate}
+#cele h2{margin:10px 0 4px;font-size:24px;color:var(--g)}#cele p{margin:4px 0;color:var(--ink);font-size:15px}
+#cele .cpts{display:inline-block;margin-top:10px;background:#fff4d6;color:#a86f00;font-weight:900;border-radius:20px;padding:5px 14px}
+#cele .cprog{height:10px;background:#e6ece9;border-radius:10px;overflow:hidden;margin:12px 0 4px}#cele .cprog i{display:block;height:100%;background:linear-gradient(90deg,#1f9d63,#7ed957);transition:width .8s .2s}
+#cele .cf{position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;animation:cfall linear forwards}
+@keyframes cfall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes cpop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes cbounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-8px) scale(1.08)}}
+@keyframes cfade{from{opacity:0}}
+.du-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.du-row .nm{flex:1;min-width:0;font-weight:700;font-size:14px}.du-row .nm small{display:block;font-weight:600;color:var(--mut);font-size:11.5px}
+.du-row.off{opacity:.45}
+.step{display:flex;align-items:center;gap:4px}.step button{width:32px;height:32px;border-radius:9px;background:#eef2f0;font-weight:900;font-size:17px}.step b{min-width:22px;text-align:center;font-size:16px}
 .dy-row{display:flex;gap:8px}.dy-row .btn{flex:1}
 .dy-done{background:var(--gl);color:var(--g);border-radius:10px;padding:10px;text-align:center;font-weight:800;font-size:13.5px}
 .dybtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#fff;color:var(--g);border:1.5px solid #cfe3d8;border-radius:12px;padding:12px;font-weight:800;margin-bottom:12px}
@@ -345,6 +372,10 @@ async function load(silent){
   if(busy)return;busy=true;
   try{
     const since=new Date(Date.now()-120*864e5).toISOString();
+    if(!isUploader()){ // editor's daily tasks (created/topped-up on the server before we read the change stamp)
+      const [tk,du,st]=await Promise.all([sb.rpc("vt_sync_tasks"),sb.from("vt_duties").select("id,name,emoji,source,per_day,sort,active").order("sort"),sb.rpc("vt_streak")]);
+      if(!tk.error)tasks=tk.data;if(!du.error)duties=du.data;if(!st.error)streak=st.data||0;
+    }
     const [s,t,v]=await Promise.all([
       sb.rpc("vt_last_change"),
       sb.from("video_team").select("user_id,username,display_name,role,is_admin,is_active,sort_order"),
@@ -392,6 +423,7 @@ function render(){
   let h="";
   if(pushState==="off") h+=`<div class="nbar">🔔 പുതിയ പണി ഫോണിൽ അറിയാൻ<button data-bell>ഓൺ ആക്കുക</button></div>`;
   if(!isUploader()) h+=`<button class="addbtn" data-add>+ പുതിയ വീഡിയോ / റീൽ</button>`;
+  if(!isUploader()&&tasks.length)h+=tasksCard();
   if(canDiary())h+=`<div class="dy-home"><button class="dybtn" data-diary>📔 ഡയറി${dyToday?` <small>ഇന്ന് ${dyToday}</small>`:""}</button><button class="dybtn idea" data-idea>💡 ഐഡിയ</button></div>`;
   const nR=videos.filter(v=>isReel(v)&&v.stage!=="done").length;
   h+=`<div class="kseg"><button data-kind="all" class="${kindF==="all"?"on":""}">എല്ലാം</button><button data-kind="video" class="${kindF==="video"?"on":""}">🎬 വീഡിയോ</button><button data-kind="reel" class="${kindF==="reel"?"on":""}">🎞️ റീൽസ്${nR?` (${nR})`:""}</button></div>`;
@@ -512,7 +544,7 @@ async function setStage(id,stage){
   await load(true);
 }
 $("#main").addEventListener("click",async e=>{
-  const b=e.target.closest("button,input[type=checkbox]");if(!b)return;const d=b.dataset;
+  const b=e.target.closest("button,input[type=checkbox],[data-tk]");if(!b)return;const d=b.dataset;
   if(d.bell!==undefined)return enablePush();
   if(d.add!==undefined)return addForm();
   if(d.doc){view={mode:"doctor",doctor:d.doc,tab:"pending"};openId=null;return render();}
@@ -567,6 +599,10 @@ $("#main").addEventListener("click",async e=>{
   if(d.assets)return assetsForm(videos.find(v=>v.id===d.assets));
   if(d.diary!==undefined)return openDiary();
   if(d.idea!==undefined)return quickIdea();
+  if(d.tk)return tickTask(d.tk,b);
+  if(d.tkopen){openId=d.tkopen;render();setTimeout(()=>document.getElementById("bar-"+openId)?.scrollIntoView({block:"center",behavior:"smooth"}),60);return;}
+  if(d.tkfold!==undefined){tkOpen=!tkOpen;return render();}
+  if(d.duties!==undefined)return dutiesForm();
 });
 
 /* ---------- THUMBNAILS & SEO ---------- */
@@ -824,6 +860,84 @@ $("#diary").addEventListener("click",async e=>{
     return;}
 });
 $("#diary").addEventListener("change",e=>{if(e.target.id==="dydoc"){dy.doc=e.target.value;dy.key=null;loadDiary();}});
+
+/* ---------- EDITOR DAILY TASKS ---------- */
+let tasks=[],duties=[],streak=0,tkOpen=true;
+const SRC_ML={none:"പൊതുവായത് (വീഡിയോ ഇല്ല)",reel_edit:"പെൻഡിങ് റീൽ എഡിറ്റ്",long_edit:"പെൻഡിങ് ലോങ് വീഡിയോ എഡിറ്റ്",reel_assets:"റീൽ തമ്പ്നെയിൽ & SEO",long_assets:"ലോങ് വീഡിയോ തമ്പ്നെയിൽ & SEO"};
+const dutyOf=t=>duties.find(d=>d.id===t.duty_id)||{name:"ജോലി",emoji:"📌"};
+function tasksCard(){
+  const dn=tasks.filter(t=>t.done).length,tot=tasks.length,pct=Math.round(dn*100/tot),can=isEditor()||isAdmin();
+  const title=isEditor()?"📋 ഇന്നത്തെ ജോലി":"📋 എഡിറ്ററുടെ ഇന്നത്തെ ജോലി";
+  let h=`<div class="tk-card"><button class="tk-head" data-tkfold><b>${title}</b><span class="tk-n">${dn}/${tot}${dn===tot?" 🏆":""}</span></button>
+    <div class="tk-bar"><i style="width:${pct}%"></i></div>
+    <div class="tk-sub"><span>${dn===tot?"എല്ലാം കഴിഞ്ഞു! 🎉":`${tot-dn} എണ്ണം കൂടി`}</span><span>${streak?`🔥 ${streak} ദിവസം തുടർച്ചയായി`:""}</span></div>`;
+  if(tkOpen){
+    h+=tasks.map(t=>{const du=dutyOf(t);
+      return `<div class="tk ${t.done?"done":""} ${can?"":"tk-ro"}" ${can?`data-tk="${t.id}" role="button"`:""}><span class="bx">${t.done?"✓":""}</span>
+        <span class="tt"><b>${du.emoji} ${esc(du.name)}</b>${t.title?`<small>${esc(t.title)}</small>`:""}</span>
+        ${t.video_id&&videos.some(v=>v.id===t.video_id)?`<button class="go" data-tkopen="${t.video_id}" aria-label="Open">›</button>`:""}</div>`;}).join("");
+    if(vt_canPlan())h+=`<div class="tk-foot"><button class="btn sec" data-duties>⚙️ ഡ്യൂട്ടികൾ & എണ്ണം</button></div>`;
+  }
+  return h+`</div>`;
+}
+const vt_canPlan=()=>!!me&&(isAdmin()||me.role==="doctor");
+const CHEERS=["അടിപൊളി! 👏","സൂപ്പർ വർക്ക്! 💪","കിടിലൻ! 🔥","നന്നായി ചെയ്തു! ⭐","ഒരെണ്ണം കൂടി കഴിഞ്ഞു! 🚀","ഗംഭീരം! 🙌"];
+async function tickTask(id,el){
+  const t=tasks.find(x=>x.id===id);if(!t||!(isEditor()||isAdmin()))return;
+  const to=!t.done;if(!to&&!confirm("ഈ ടിക്ക് മാറ്റണോ?"))return;
+  t.done=to;render(); // instant feedback
+  const {data,error}=await sb.rpc("vt_task_done",{p_id:id,p_done:to});
+  if(error){t.done=!to;render();return toast(errMsg(error),true);}
+  streak=data.streak;render();
+  if(to)celebrate(dutyOf(t),data);
+}
+function chime(big){try{const a=new (window.AudioContext||window.webkitAudioContext)();
+  (big?[523,659,784,1047]:[659,988]).forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type="triangle";o.frequency.value=f;o.connect(g);g.connect(a.destination);
+    const t0=a.currentTime+i*0.11;g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.25,t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+0.35);o.start(t0);o.stop(t0+0.4);});}catch{}}
+function celebrate(du,r){
+  const all=r.done===r.total;
+  document.getElementById("cele")?.remove();
+  const el=document.createElement("div");el.id="cele";
+  const cols=["#1f9d63","#7ed957","#ffcc33","#ff6b6b","#4d9de0","#c13584","#ff9f1c"];
+  let conf="";for(let i=0;i<(all?90:45);i++)conf+=`<i class="cf" style="left:${Math.random()*100}vw;background:${cols[i%cols.length]};animation-duration:${1.6+Math.random()*1.8}s;animation-delay:${Math.random()*.5}s;transform:rotate(${Math.random()*360}deg)"></i>`;
+  el.innerHTML=conf+`<div class="cbox"><div class="cbig">${all?"🏆":"🎉"}</div>
+    <h2>${all?"ഇന്നത്തെ ജോലി മുഴുവൻ തീർത്തു!":"Congratulations!"}</h2>
+    <p>${all?"നിങ്ങൾ ഒരു ചാമ്പ്യൻ ആണ് 👑":CHEERS[Math.floor(Math.random()*CHEERS.length)]}</p>
+    <p style="color:var(--mut);font-size:13.5px">${du.emoji} ${esc(du.name)} ✓</p>
+    <div class="cprog"><i style="width:${Math.round((r.done-1)*100/r.total)}%"></i></div>
+    <p style="font-weight:800">${r.done}/${r.total} കഴിഞ്ഞു</p>
+    <span class="cpts">+10 ⭐ · ഈ ആഴ്ച ${r.week*10} ⭐</span>
+    ${r.streak?`<p style="margin-top:10px;font-weight:800">🔥 ${r.streak} ദിവസം തുടർച്ചയായി എല്ലാം തീർത്തു</p>`:""}
+    <p style="color:var(--mut);font-size:12px;margin-top:12px">തൊട്ടാൽ അടയും</p></div>`;
+  document.body.appendChild(el);
+  requestAnimationFrame(()=>{const b=el.querySelector(".cprog i");if(b)b.style.width=Math.round(r.done*100/r.total)+"%";});
+  chime(all);try{navigator.vibrate&&navigator.vibrate(all?[80,60,80,60,200]:[60,40,90]);}catch{}
+  const close=()=>el.remove();el.onclick=close;setTimeout(close,all?6000:3200);
+}
+function dutiesForm(){
+  const row=d=>`<div class="du-row ${d.active?"":"off"}"><div class="nm">${d.emoji} ${esc(d.name)}<small>${SRC_ML[d.source]||""}</small></div>
+    <div class="step"><button data-dstep="${d.id}:-1">−</button><b>${d.active?d.per_day:0}</b><button data-dstep="${d.id}:1">+</button></div>
+    <button class="lnk" data-doff="${d.id}">${d.active?"🗑":"↩"}</button></div>`;
+  modal(`<h3>⚙️ എഡിറ്ററുടെ ഡ്യൂട്ടികൾ</h3><div class="note">ഓരോ ഡ്യൂട്ടിയും ഒരു ദിവസം എത്ര എണ്ണം എന്ന് സെറ്റ് ചെയ്യൂ. പെൻഡിങ് വർക്കിൽ നിന്ന് പഴയത് ആദ്യം എന്ന ക്രമത്തിൽ ആപ്പ് തനിയെ എടുത്ത് ടാസ്ക് ആക്കും.</div>
+    <div id="dulist">${duties.map(row).join("")}</div>
+    <div class="sech" style="margin-top:14px">+ പുതിയ ഡ്യൂട്ടി</div>
+    <div class="dy-row"><input id="dne" maxlength="4" value="📌" style="width:52px;text-align:center;padding:10px;border:1.5px solid var(--line);border-radius:10px"><input id="dnn" maxlength="80" placeholder="ഉദാ: സ്റ്റോറി പോസ്റ്റർ" style="flex:1;padding:10px;border:1.5px solid var(--line);border-radius:10px"></div>
+    <label class="fld" style="margin-top:8px"><span>പെൻഡിങ് വർക്കിൽ നിന്ന് എടുക്കേണ്ടത്</span><select id="dns">${Object.entries(SRC_ML).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label>
+    <div class="mrow"><button class="btn sec" data-close>അടയ്ക്കുക</button><button class="btn" id="dnadd">ചേർക്കുക</button></div>`);
+  const box=$("#mbox");
+  const upd=async(id,patch)=>{const {error}=await sb.from("vt_duties").update({...patch,updated_at:new Date().toISOString()}).eq("id",id);if(error){toast(errMsg(error),true);return false;}
+    Object.assign(duties.find(x=>x.id===id),patch);$("#dulist").innerHTML=duties.map(row).join("");return true;};
+  box.onclick=async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+    if(d.dstep){const [id,dl]=d.dstep.split(":"),du=duties.find(x=>x.id===id);const n=Math.max(0,Math.min(20,(du.active?du.per_day:0)+(+dl)));await upd(id,{per_day:n,active:true});}
+    if(d.doff){const du=duties.find(x=>x.id===d.doff);if(du.active&&!confirm(`"${du.name}" ഒഴിവാക്കണോ?`))return;await upd(du.id,{active:!du.active});}
+  };
+  $("#dnadd").onclick=async()=>{const name=$("#dnn").value.trim();if(!name)return toast("പേര് എഴുതൂ",true);
+    const {data,error}=await sb.from("vt_duties").insert({name,emoji:$("#dne").value.trim()||"📌",source:$("#dns").value,per_day:1,sort:Math.max(0,...duties.map(x=>x.sort))+1}).select("id,name,emoji,source,per_day,sort,active").single();
+    if(error)return toast(errMsg(error),true);duties.push(data);$("#dulist").innerHTML=duties.map(row).join("");$("#dnn").value="";toast("✔ ചേർത്തു");};
+  // when the sheet closes, rebuild today's tasks from the new counts
+  const mo=new MutationObserver(()=>{if($("#modal").classList.contains("hide")){mo.disconnect();box.onclick=null;load(true);}});
+  mo.observe($("#modal"),{attributes:true,attributeFilter:["class"]});
+}
 
 /* ---------- MODALS ---------- */
 function modal(html){$("#mbox").innerHTML=html;$("#modal").classList.remove("hide");}

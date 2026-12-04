@@ -1,0 +1,6 @@
+-- Applied 2026-12-04 via Supabase MCP:
+-- vt_duties (name, emoji, source none|reel_edit|long_edit|reel_assets|long_assets, per_day, active) seeded with 5 duties
+-- vt_tasks (day IST, duty_id, video_id, title, done...) read-only to members; written only via RPCs
+-- vt_sync_tasks(): tops up/trims today's tasks per duty from pending work (oldest first; assets: furthest stage first)
+-- vt_task_done(id, done) editor/admin; returns {done,total,streak,week}; vt_streak(); vt_can_plan() (doctor/admin edit duties)
+-- vt_last_change also watches vt_tasks and vt_duties
