@@ -182,6 +182,8 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 .du-row .nm{flex:1;min-width:0;font-weight:700;font-size:14px}.du-row .nm small{display:block;font-weight:600;color:var(--mut);font-size:11.5px}
 .du-row.off{opacity:.45}
 .step{display:flex;align-items:center;gap:4px}.step button{width:32px;height:32px;border-radius:9px;background:#eef2f0;font-weight:900;font-size:17px}.step b{min-width:22px;text-align:center;font-size:16px}
+.brief{background:#fffaf0;border:1.5px solid #f0d9a8;border-radius:12px;padding:10px;margin-bottom:10px}.brh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.brh b{font-size:14px;color:#7a5a00}
+.bri{border-top:1px dashed #f0d9a8;padding-top:7px;margin-top:7px}
 .dy-row{display:flex;gap:8px}.dy-row .btn{flex:1}
 .dy-done{background:var(--gl);color:var(--g);border-radius:10px;padding:10px;text-align:center;font-weight:800;font-size:13.5px}
 .dybtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#fff;color:var(--g);border:1.5px solid #cfe3d8;border-radius:12px;padding:12px;font-weight:800;margin-bottom:12px}
@@ -492,7 +494,7 @@ function linksRow(v){
 
 function body(v){
   if(isUploader()&&!['ready','done'].includes(v.stage))return bodyCore(v);
-  return assetChip(v)+bodyCore(v);
+  return briefHtml(v)+assetChip(v)+bodyCore(v);
 }
 function bodyCore(v){
   const st=v.stage;
@@ -597,6 +599,8 @@ $("#main").addEventListener("click",async e=>{
     const {error}=await sb.rpc("vt_set_upload",{p_id:id,p_platform:p,p_done:false,p_link:null});if(error)toast(errMsg(error),true);return load(true);}
   if(d.menu)return videoMenu(videos.find(v=>v.id===d.menu));
   if(d.assets)return assetsForm(videos.find(v=>v.id===d.assets));
+  if(d.brief)return briefForm(videos.find(v=>v.id===d.brief));
+  if(d.bcopy){const [id,f]=d.bcopy.split(":"),v=videos.find(x=>x.id===id);if(v?.[f]&&await copyText(v[f])){b.textContent="✓ Copied";b.classList.add("ok");setTimeout(()=>{b.textContent="📋 Copy";b.classList.remove("ok");},1800);}return;}
   if(d.diary!==undefined)return openDiary();
   if(d.idea!==undefined)return quickIdea();
   if(d.tk)return tickTask(d.tk,b);
@@ -940,6 +944,29 @@ function dutiesForm(){
   mo.observe($("#modal"),{attributes:true,attributeFilter:["class"]});
 }
 
+/* ---------- DOCTOR'S BRIEF FOR THE EDITOR ---------- */
+const canBrief=v=>v.stage!=="done"&&(isAdmin()||v.doctor_id===me.user_id||v.created_by===me.user_id);
+const briefDefs=v=>[["brief_thumb",isReel(v)?"🖼️ തമ്പ്നെയിൽ കണ്ടന്റ്":"▶ YouTube തമ്പ്നെയിൽ കണ്ടന്റ്"],["brief_caption","✍️ ക്യാപ്ഷൻ"],
+  ...(isReel(v)?[]:[["brief_fb","f FB വീഡിയോ കണ്ടന്റ്"],["brief_fb_thumb","f FB തമ്പ്നെയിൽ കണ്ടന്റ്"]])];
+function briefHtml(v){
+  const items=briefDefs(v).filter(([f])=>v[f]);
+  if(!items.length)return canBrief(v)?`<button class="asset" data-brief="${v.id}" style="border-color:#f0d9a8;background:#fffaf0"><span class="al">📝 എഡിറ്റർക്കുള്ള നിർദ്ദേശം ചേർക്കുക</span></button>`:"";
+  return `<div class="brief"><div class="brh"><b>📝 ഡോക്ടറുടെ നിർദ്ദേശം</b>${canBrief(v)?`<button class="lnk" data-brief="${v.id}">✏️ മാറ്റുക</button>`:""}</div>
+    ${items.map(([f,l])=>`<div class="bri"><div class="cpl"><span>${l}</span><button class="cbtn" data-bcopy="${v.id}:${f}">📋 Copy</button></div><div class="cpt">${esc(v[f])}</div></div>`).join("")}</div>`;
+}
+function briefForm(v){
+  if(!v)return;
+  modal(`<h3>📝 എഡിറ്റർക്കുള്ള നിർദ്ദേശം</h3><div class="note">${esc(v.title)}</div>
+    ${briefDefs(v).map(([f,l])=>`<label class="fld"><span>${l}</span><textarea id="bf-${f}" rows="${f.endsWith("thumb")?2:3}">${esc(v[f]||"")}</textarea></label>`).join("")}
+    <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="bfsave">സേവ്</button></div>`);
+  $("#bfsave").onclick=async()=>{
+    const g=f=>$("#bf-"+f)?.value||"";$("#bfsave").disabled=true;
+    const {error}=await sb.rpc("vt_set_brief",{p_id:v.id,p_thumb:g("brief_thumb"),p_caption:g("brief_caption"),p_fb:g("brief_fb"),p_fb_thumb:g("brief_fb_thumb")});
+    if(error){$("#bfsave").disabled=false;return toast(errMsg(error),true);}
+    closeModal();toast("✔ സേവ് ചെയ്തു");load(true);
+  };
+}
+
 /* ---------- MODALS ---------- */
 function modal(html){$("#mbox").innerHTML=html;$("#modal").classList.remove("hide");}
 function closeModal(){$("#modal").classList.add("hide");$("#mbox").innerHTML="";}
@@ -953,12 +980,20 @@ function addForm(pre={}){
   modal(`<h3>പുതിയത് ചേർക്കുക</h3>
     <div class="fld"><span>ഇനം</span><div class="pick"><button data-kd="video" class="${kind==="video"?"on":""}">🎬 വീഡിയോ</button><button data-kd="reel" class="${kind==="reel"?"on":""}">🎞️ റീൽ</button></div></div>
     <label class="fld"><span>പേര്</span><input id="vt" maxlength="140" placeholder="ഉദാ: പ്രോസ്റ്റേറ്റ് വീക്കം" value="${esc(pre.title||"")}"></label>
+    <div class="sech" style="margin-top:6px">📝 എഡിറ്റർക്കുള്ള വിവരങ്ങൾ <small style="color:var(--mut);font-weight:600">(വേണമെങ്കിൽ)</small></div>
+    <label class="fld"><span id="b1l">${kind==="reel"?"🖼️ തമ്പ്നെയിലിൽ വരേണ്ട കണ്ടന്റ്":"▶ YouTube തമ്പ്നെയിലിൽ വരേണ്ട കണ്ടന്റ്"}</span><textarea id="b1" rows="2" placeholder="ഉദാ: വലിയ അക്ഷരത്തിൽ: ഈ 3 ലക്ഷണങ്ങൾ ശ്രദ്ധിക്കൂ"></textarea></label>
+    <label class="fld"><span>✍️ ക്യാപ്ഷൻ</span><textarea id="b2" rows="3"></textarea></label>
+    <div id="bfb" style="${kind==="reel"?"display:none":""}">
+      <label class="fld"><span>f FB വീഡിയോക്കുള്ള കണ്ടന്റ്</span><textarea id="b3" rows="3"></textarea></label>
+      <label class="fld"><span>f FB തമ്പ്നെയിൽ കണ്ടന്റ്</span><textarea id="b4" rows="2"></textarea></label>
+    </div>
     <div class="fld"><span>ഫയൽ എവിടെ? (രണ്ടും തിരഞ്ഞെടുക്കാം)</span><div class="pick"><button data-src="telegram" class="on">📨 Telegram</button><button data-src="system">💻 System</button></div></div>
     ${me.role==="doctor"||isAdmin()?`<div class="pick"><button data-direct>⏩ എഡിറ്റർ വേണ്ട, നേരിട്ട് അപ്‌ലോഡർക്ക്</button></div>`:""}
     ${pick?`<label class="fld"><span>ഡോക്ടർ</span><select id="vd">${docs.map(d=>`<option value="${d.user_id}" ${d.user_id===def?"selected":""}>${esc(d.display_name)}</option>`).join("")}</select></label>`:""}
     <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="vsave">ചേർക്കുക</button></div>`);
   $("#mbox").querySelectorAll("[data-src]").forEach(b=>b.onclick=()=>{const k=b.dataset.src;sel[k]=!sel[k];if(!sel.telegram&&!sel.system)sel[k]=true;b.classList.toggle("on",sel[k]);});
-  $("#mbox").querySelectorAll("[data-kd]").forEach(b=>b.onclick=()=>{kind=b.dataset.kd;$("#mbox").querySelectorAll("[data-kd]").forEach(x=>x.classList.toggle("on",x.dataset.kd===kind));});
+  $("#mbox").querySelectorAll("[data-kd]").forEach(b=>b.onclick=()=>{kind=b.dataset.kd;$("#mbox").querySelectorAll("[data-kd]").forEach(x=>x.classList.toggle("on",x.dataset.kd===kind));
+    $("#bfb").style.display=kind==="reel"?"none":"";$("#b1l").textContent=kind==="reel"?"🖼️ തമ്പ്നെയിലിൽ വരേണ്ട കണ്ടന്റ്":"▶ YouTube തമ്പ്നെയിലിൽ വരേണ്ട കണ്ടന്റ്";});
   let direct=false;
   const dBtn=$("#mbox").querySelector("[data-direct]");
   if(dBtn)dBtn.onclick=()=>{direct=!direct;dBtn.classList.toggle("on",direct);};
@@ -969,6 +1004,8 @@ function addForm(pre={}){
     $("#vsave").disabled=true;
     const {data,error}=await sb.rpc("vt_add_video",{p_title:title,p_doctor:$("#vd")?.value||def,p_source:sel.telegram&&sel.system?"both":sel.system?"system":"telegram",p_direct:direct,p_kind:kind});
     if(error){toast(errMsg(error),true);$("#vsave").disabled=false;return;}
+    const br=["b1","b2","b3","b4"].map(id=>$("#"+id).value.trim());
+    if(br.some(Boolean)){const r2=await sb.rpc("vt_set_brief",{p_id:data,p_thumb:br[0],p_caption:br[1],p_fb:kind==="reel"?"":br[2],p_fb_thumb:kind==="reel"?"":br[3]});if(r2.error)toast("നിർദ്ദേശം സേവ് ആയില്ല: "+errMsg(r2.error),true);}
     closeModal();toast(direct?"⏩ അപ്‌ലോഡർക്ക് അയച്ചു":"✔ എഡിറ്റർക്ക് അയച്ചു");notify(data,direct?"ready":"new");if(pre.onDone)pre.onDone(data);load(true);
   };
 }

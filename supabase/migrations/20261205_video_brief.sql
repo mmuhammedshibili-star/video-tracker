@@ -1,0 +1,3 @@
+-- Applied 2026-12-05 via Supabase MCP:
+-- videos.brief_thumb, brief_caption, brief_fb, brief_fb_thumb (doctor's instructions for the editor; FB fields long videos only)
+-- vt_set_brief(id, thumb, caption, fb, fb_thumb): admin, the video's doctor or its creator; editor/uploader read-only
