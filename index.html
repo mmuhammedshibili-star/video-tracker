@@ -71,6 +71,8 @@ main{padding:12px 12px 120px;max-width:760px;margin:0 auto}
 .detail{margin-bottom:12px}.detail .bar{scroll-margin-top:70px}
 .fab{position:fixed;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:15;width:58px;height:58px;border-radius:50%;background:var(--g);color:#fff;font-size:32px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.28)}
 main{padding-bottom:90px}
+.tk-chev{flex:0 0 auto;margin-left:8px;color:var(--mut);transition:transform .2s;transform:rotate(180deg)}
+.tk-card.fold .tk-chev{transform:none}.tk-card.fold .tk-sub{display:none}.tk-card.fold .tk-bar{margin-bottom:0}
 .allbtn{width:100%;background:var(--gl);color:var(--g);border:1.5px solid #cfe3d8;border-radius:12px;padding:11px;font-weight:700;margin-bottom:14px}
 .allbtn.on{background:var(--g);color:#fff;border-color:var(--g)}
 
@@ -394,7 +396,7 @@ async function load(silent){
   if(busy)return;busy=true;
   try{
     const since=new Date(Date.now()-120*864e5).toISOString();
-    if(!isUploader()){ // editor's daily tasks (created/topped-up on the server before we read the change stamp)
+    { // editor's daily tasks (created/topped-up on the server before we read the change stamp)
       const [tk,du,st]=await Promise.all([sb.rpc("vt_sync_tasks"),sb.from("vt_duties").select("id,name,emoji,source,per_day,sort,active").order("sort"),sb.rpc("vt_streak")]);
       if(!tk.error)tasks=tk.data;if(!du.error)duties=du.data;if(!st.error)streak=st.data||0;
     }
@@ -453,7 +455,7 @@ function render(){
   const base=videos.filter(v=>!view.doctor||v.doctor_id===view.doctor);
   const nP=base.filter(pend).length,nD=base.filter(v=>v.stage==="done").length;
   h+=`<div class="seg pu"><button data-tab="pending" class="${view.tab==="pending"?"on":""}">⏳ Pending <span>${nP}</span></button><button data-tab="done" class="${view.tab==="done"?"on":""}">✅ Uploaded <span>${nD}</span></button></div>`;
-  if(!isUploader()&&tasks.length)h+=tasksCard();
+  if(tasks.length)h+=tasksCard();
   let list=base.filter(v=>view.tab==="pending"?pend(v):v.stage==="done");
   list=view.tab==="done"?list.sort((a,b)=>new Date(b.posted_at||b.updated_at)-new Date(a.posted_at||a.updated_at)):sortList(list);
   const ov=openId&&videos.find(v=>v.id===openId);
@@ -486,7 +488,7 @@ function bar(v){
   }
   return h+`</div>`;
 }
-const confirmBtn=(key,label,cls="")=>`<button class="big ${cls} ${armed===key?"armed":""}" data-arm="${key}">${armed===key?"✔ ഉറപ്പാണ്":label}</button>`;
+const confirmBtn=(key,label,cls="")=>`<button class="big ${cls} ${armed===key?"armed":""}" data-arm="${key}">${armed===key?"✔ ഉറപ്പാണോ? ഒന്നുകൂടി അമർത്തുക":label}</button>`;
 const waitLine=t=>`<div class="wait">⏳ ${t}</div>`;
 const SRC={telegram:"📨 Telegram",system:"💻 System",both:"📨 Telegram + 💻 System"};
 const src=v=>`<div class="wait" style="padding-top:0">${SRC[v.source]||SRC.telegram}</div>`;
@@ -508,9 +510,9 @@ function bodyCore(v){
   const st=v.stage;
   /* EDITOR */
   if(isEditor()){
-    if(st==="new")return src(v)+confirmBtn(`${v.id}:editing`,"▶ എഡിറ്റിംഗ് തുടങ്ങി");
-    if(st==="editing")return confirmBtn(`${v.id}:discussion`,"📤 ഡിസ്കഷനിൽ ഇട്ടു")+changesList(v,true,false)+`<button class="undo" data-mv="${v.id}:new">↩ തിരിച്ച്</button>`;
-    if(st==="discussion")return changesList(v,true,false)+confirmBtn(`${v.id}:confirmed`,isReel(v)?"✅ കൺഫേം → അപ്‌ലോഡർക്ക്":"✅ കൺഫേം (ഡോക്ടർ പറഞ്ഞു)")+`<button class="undo" data-mv="${v.id}:editing">↩ എഡിറ്റിംഗിലേക്ക്</button>`;
+    if(st==="new")return src(v)+confirmBtn(`${v.id}:editing`,"▶ എഡിറ്റിംഗ് തുടങ്ങുക");
+    if(st==="editing")return confirmBtn(`${v.id}:discussion`,"📤 ഡിസ്കഷനിലേക്ക് അയക്കുക")+changesList(v,true,false)+`<button class="undo" data-mv="${v.id}:new">↩ "പുതിയത്" ആക്കി മാറ്റുക</button>`;
+    if(st==="discussion")return changesList(v,true,false)+confirmBtn(`${v.id}:confirmed`,isReel(v)?"✅ കൺഫേം ചെയ്ത് അപ്‌ലോഡർക്ക് അയക്കുക":"✅ കൺഫേം ചെയ്യുക (ഡോക്ടർ ഓക്കെ പറഞ്ഞാൽ)")+`<button class="undo" data-mv="${v.id}:editing">↩ എഡിറ്റിംഗിലേക്ക് തിരിച്ചയക്കുക</button>`;
     if(st==="confirmed"&&!(v.t_yt_thumb||v.t_fb_thumb||v.t_seo||v.t_fb_video))return tilesHtml(v)+`<button class="undo" data-mv="${v.id}:discussion">↩ കൺഫേം തിരിച്ചെടുക്കുക</button>`;
     if(isReel(v)&&st==="ready")return waitLine("അപ്‌ലോഡർ");
     if(st==="confirmed"||st==="ready")return tilesHtml(v)+(st==="ready"?waitLine("അപ്‌ലോഡർ"):"");
@@ -523,13 +525,13 @@ function bodyCore(v){
   }
   /* DOCTOR (incl. admin) */
   const mine=isDoctorOf(v);
-  const direct=(mine&&["new","editing","discussion","confirmed"].includes(st)&&writingFor!==v.id)?confirmBtn(`${v.id}:direct`,"⏩ നേരിട്ട് അപ്‌ലോഡർക്ക്","skip"):"";
+  const direct=(mine&&["new","editing","discussion","confirmed"].includes(st)&&writingFor!==v.id)?confirmBtn(`${v.id}:direct`,"⏩ നേരിട്ട് അപ്‌ലോഡർക്ക് അയക്കുക","skip"):"";
   return doctorBody(v,st,mine)+direct;
 }
 function doctorBody(v,st,mine){
   if(st==="discussion"&&mine){
     if(writingFor===v.id)return changesList(v,false,true)+`<textarea class="cin" id="cin" placeholder="ഓരോ മാറ്റവും ഓരോ വരിയിൽ"></textarea><div class="row2"><button class="big warn" data-savechg="${v.id}">എഡിറ്റർക്ക് അയക്കുക</button><button class="big" style="background:#eef2f0;color:var(--ink);flex:0 0 90px" data-cancel>✕</button></div>`;
-    return changesList(v,false,true)+`<div class="row2">${confirmBtn(`${v.id}:confirmed`,isReel(v)?"✅ കൺഫേം → അപ്‌ലോഡർക്ക്":"✅ കൺഫേം")}<button class="big warn" data-write="${v.id}">✍️ മാറ്റം</button></div>`;
+    return changesList(v,false,true)+`<div class="row2">${confirmBtn(`${v.id}:confirmed`,isReel(v)?"✅ കൺഫേം ചെയ്ത് അപ്‌ലോഡർക്ക് അയക്കുക":"✅ കൺഫേം ചെയ്യുക")}<button class="big warn" data-write="${v.id}">✍️ മാറ്റം പറയുക</button></div>`;
   }
   if(st==="confirmed"&&mine&&!(v.t_yt_thumb||v.t_fb_thumb||v.t_seo||v.t_fb_video))return waitLine("എഡിറ്റർ: തമ്പ്നെയിൽ, SEO, FB വീഡിയോ")+`<button class="undo" data-mv="${v.id}:discussion">↩ കൺഫേം തിരിച്ചെടുക്കുക</button>`;
   const who={new:"എഡിറ്റിംഗ് തുടങ്ങിയിട്ടില്ല",editing:"എഡിറ്റർ എഡിറ്റ് ചെയ്യുന്നു",discussion:"ഡിസ്കഷനിൽ",confirmed:`എഡിറ്റർ: ${TASKS.filter(t=>v[t[1]]).length}/4`,ready:`അപ്‌ലോഡർ: ${v.yt_at?"YouTube ✓ ":""}${v.fb_at?"FB ✓ ":""}${v.ig_at?"Insta ✓":""}`,done:"കഴിഞ്ഞു"}[st];
@@ -539,7 +541,7 @@ function tilesHtml(v){return `<div class="tiles">${TASKS.map(([k,col,i,l])=>`<bu
 function upRow(v,p,name){
   const at=v[p+"_at"],link=v[p+"_link"];
   if(at)return `<div class="up ${p} done"><span class="pl">${name}</span><span class="st">✓</span>${link?`<a href="${esc(link)}" target="_blank" rel="noopener">ലിങ്ക്</a>`:""}<button class="lnk" data-unup="${v.id}:${p}">↩</button></div>`;
-  return `<div class="up ${p}"><span class="pl">${name}</span><input id="ln-${p}-${v.id}" placeholder="ലിങ്ക്" inputmode="url" autocapitalize="none"><button class="ok" data-up="${v.id}:${p}">ഇട്ടു</button></div>`;
+  return `<div class="up ${p}"><span class="pl">${name}</span><input id="ln-${p}-${v.id}" placeholder="ലിങ്ക്" inputmode="url" autocapitalize="none"><button class="ok" data-up="${v.id}:${p}">സേവ് ചെയ്യുക</button></div>`;
 }
 
 /* ---------- ACTIONS ---------- */
@@ -663,7 +665,7 @@ function assetsForm(v){
     ${fld("s1","YouTube Title",v.seo_title)}${fld("s2","Description",v.seo_desc,5)}${fld("s3","Tags",v.seo_tags,2)}${fld("s4","Facebook Caption",v.fb_caption,3)}
     ${!edit&&!(v.seo_title||v.seo_desc||v.seo_tags||v.fb_caption)?`<div class="note">SEO ഇട്ടിട്ടില്ല</div>`:""}
     ${v.stage==="done"?`<div class="note">അപ്‌ലോഡ് കഴിഞ്ഞ് 7 ദിവസം കഴിഞ്ഞാൽ ഇവ ഓട്ടോമാറ്റിക് ആയി മായും</div>`:""}
-    <div class="mrow"><button class="btn sec" data-close>${edit?"Cancel":"Close"}</button>${edit?`<button class="btn" id="seosave">SEO സേവ്</button>`:""}</div>`);
+    <div class="mrow"><button class="btn sec" data-close>${edit?"Cancel":"Close"}</button>${edit?`<button class="btn" id="seosave">SEO സേവ് ചെയ്യുക</button>`:""}</div>`);
   const box=$("#mbox");
   box.querySelectorAll("[data-thf]").forEach(inp=>inp.onchange=async()=>{
     const f=inp.files[0],w=inp.dataset.thf;if(!f)return;
@@ -766,7 +768,7 @@ function slotHtml(sl){
   const lv=r.video_id&&videos.find(x=>x.id===r.video_id);
   const track=r.video_id
     ?(lv?`<button class="dy-done" data-dyvid="${lv.id}" style="width:100%;border:0">🎬 ട്രാക്കറിൽ: <b style="color:${STAGES[lv.stage].c}">${STAGES[lv.stage].ml}</b> ›</button>`:`<div class="dy-done">✓ ട്രാക്കറിൽ ചേർത്തു</div>`)
-    :`<button class="btn" data-dytrack="${sl}">🎬 റെക്കോർഡ് ചെയ്തു → ട്രാക്കറിൽ ചേർക്കുക</button>`;
+    :`<button class="btn" data-dytrack="${sl}">🎬 ട്രാക്കറിൽ ചേർക്കുക (റെക്കോർഡ് ചെയ്താൽ)</button>`;
   return `<div class="dy-slot" style="--c:${col}">
     <div class="dy-top"><span class="dy-pl">${ic} ${name}</span><span class="dy-kind"></span><button class="lnk" data-dyedit="${sl}">✏️ തുറക്കുക</button></div>
     <div class="dy-tap" data-dyedit="${sl}">${r.topic?`<div class="dy-topic">${esc(r.topic)}</div>`:""}${r.notes?`<div class="dy-notes">${esc(r.notes)}</div>`:""}</div>
@@ -872,13 +874,14 @@ $("#diary").addEventListener("click",async e=>{
 $("#diary").addEventListener("change",e=>{if(e.target.id==="dydoc"){dy.doc=e.target.value;dy.key=null;loadDiary();}});
 
 /* ---------- EDITOR DAILY TASKS ---------- */
-let tasks=[],duties=[],streak=0,tkOpen=true;
+let tasks=[],duties=[],streak=0,tkOpen=null;
 const SRC_ML={none:"പൊതുവായത് (വീഡിയോ ഇല്ല)",reel_edit:"പെൻഡിങ് റീൽ എഡിറ്റ്",long_edit:"പെൻഡിങ് ലോങ് വീഡിയോ എഡിറ്റ്",reel_assets:"റീൽ തമ്പ്നെയിൽ & SEO",long_assets:"ലോങ് വീഡിയോ തമ്പ്നെയിൽ & SEO"};
 const dutyOf=t=>duties.find(d=>d.id===t.duty_id)||{name:"ജോലി",emoji:"📌"};
 function tasksCard(){
+  if(tkOpen===null)tkOpen=isEditor();
   const dn=tasks.filter(t=>t.done).length,tot=tasks.length,pct=Math.round(dn*100/tot),can=isEditor()||isAdmin();
   const title=isEditor()?"📋 ഇന്നത്തെ ജോലി":"📋 എഡിറ്ററുടെ ഇന്നത്തെ ജോലി";
-  let h=`<div class="tk-card"><button class="tk-head" data-tkfold><b>${title}</b><span class="tk-n">${dn}/${tot}${dn===tot?" 🏆":""}</span></button>
+  let h=`<div class="tk-card ${tkOpen?"":"fold"}"><button class="tk-head" data-tkfold><b>${title}</b><span class="tk-n">${dn}/${tot}${dn===tot?" 🏆":""}</span><svg class="tk-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
     <div class="tk-bar"><i style="width:${pct}%"></i></div>
     <div class="tk-sub"><span>${dn===tot?"എല്ലാം കഴിഞ്ഞു! 🎉":`${tot-dn} എണ്ണം കൂടി`}</span><span>${streak?`🔥 ${streak} ദിവസം തുടർച്ചയായി`:""}</span></div>`;
   if(tkOpen){
@@ -962,7 +965,7 @@ function briefForm(v){
   if(!v)return;
   modal(`<h3>📝 എഡിറ്റർക്കുള്ള നിർദ്ദേശം</h3><div class="note">${esc(v.title)}</div>
     ${briefDefs(v).map(([f,l])=>`<label class="fld"><span>${l}</span><textarea id="bf-${f}" rows="${f.endsWith("thumb")?2:3}">${esc(v[f]||"")}</textarea></label>`).join("")}
-    <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="bfsave">സേവ്</button></div>`);
+    <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="bfsave">സേവ് ചെയ്യുക</button></div>`);
   $("#bfsave").onclick=async()=>{
     const g=f=>$("#bf-"+f)?.value||"";$("#bfsave").disabled=true;
     const {error}=await sb.rpc("vt_set_brief",{p_id:v.id,p_thumb:g("brief_thumb"),p_caption:g("brief_caption"),p_fb:g("brief_fb"),p_fb_thumb:g("brief_fb_thumb")});
@@ -992,7 +995,7 @@ function addForm(pre={}){
       <label class="fld"><span>f FB തമ്പ്നെയിൽ കണ്ടന്റ്</span><textarea id="b4" rows="2"></textarea></label>
     </div>
     <div class="fld"><span>ഫയൽ എവിടെ? (രണ്ടും തിരഞ്ഞെടുക്കാം)</span><div class="pick"><button data-src="telegram" class="on">📨 Telegram</button><button data-src="system">💻 System</button></div></div>
-    ${me.role==="doctor"||isAdmin()?`<div class="pick"><button data-direct>⏩ എഡിറ്റർ വേണ്ട, നേരിട്ട് അപ്‌ലോഡർക്ക്</button></div>`:""}
+    ${me.role==="doctor"||isAdmin()?`<div class="pick"><button data-direct>⏩ എഡിറ്റർ വേണ്ട, നേരിട്ട് അപ്‌ലോഡർക്ക് അയക്കുക</button></div>`:""}
     ${pick?`<label class="fld"><span>ഡോക്ടർ</span><select id="vd">${docs.map(d=>`<option value="${d.user_id}" ${d.user_id===def?"selected":""}>${esc(d.display_name)}</option>`).join("")}</select></label>`:""}
     <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="vsave">ചേർക്കുക</button></div>`);
   $("#mbox").querySelectorAll("[data-src]").forEach(b=>b.onclick=()=>{const k=b.dataset.src;sel[k]=!sel[k];if(!sel.telegram&&!sel.system)sel[k]=true;b.classList.toggle("on",sel[k]);});
@@ -1016,7 +1019,7 @@ function addForm(pre={}){
 function videoMenu(v){
   modal(`<h3>${esc(v.title)}</h3>
     <label class="fld"><span>പേര്</span><input id="et" value="${esc(v.title)}"></label>
-    <button class="btn" id="esave">പേര് സേവ്</button>
+    <button class="btn" id="esave">പേര് സേവ് ചെയ്യുക</button>
     ${isAdmin()?`<label class="fld" style="margin-top:14px"><span>Stage</span><select id="es">${ORDER.map(s=>`<option value="${s}" ${s===v.stage?"selected":""}>${STAGES[s].ml}</option>`).join("")}</select></label><button class="btn sec" id="estage">Stage മാറ്റുക</button>`:""}
     <button class="btn" id="edel" style="background:var(--red);margin-top:14px">🗑 Delete</button>`);
   $("#esave").onclick=async()=>{const {error}=await sb.rpc("vt_edit_video",{p_id:v.id,p_title:$("#et").value,p_note:v.note});if(error)return toast(errMsg(error),true);closeModal();toast("Saved");load(true);};
