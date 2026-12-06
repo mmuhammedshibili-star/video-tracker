@@ -133,15 +133,29 @@ Deno.serve(async (req: Request) => {
       return j({ ok: true, ...r });
     }
 
-    // editor finished every task today -> tell the doctors
+    // editor finished every task today -> tell the owner
     if (body.action === "tasks_done") {
       const today = new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10);
       const { data: tk } = await admin.from("vt_tasks").select("done").eq("day", today);
       const tot = (tk || []).length, dn = (tk || []).filter((x: any) => x.done).length;
       if (!tot || dn < tot) return j({ ok: true, skipped: "not all done" });
-      const { data: docs } = await admin.from("video_team").select("user_id").eq("is_active", true).or("role.eq.doctor,is_admin.eq.true");
+      const { data: docs } = await admin.from("video_team").select("user_id").eq("is_active", true).eq("is_admin", true);
       const ids = (docs || []).map((x: any) => x.user_id).filter((id: string) => id !== me.user_id);
       const r = await send(ids, { title: "🏆 എഡിറ്റർ ഇന്നത്തെ ജോലി മുഴുവൻ തീർത്തു", body: `${me.display_name} · ${dn}/${tot} ✓`, tag: `tasks-done-${today}`, url: "./" });
+      return j({ ok: true, ...r });
+    }
+
+    // a doctor asked the owner to write part of the editor brief
+    if (body.action === "ask_owner") {
+      const { data: v } = await admin.from("videos").select("id,title,kind,doctor_id,brief_ask").eq("id", String(body.video_id || "")).maybeSingle();
+      if (!v) return j({ ok: false, error: "Video not found" }, 404);
+      if (!(me.is_admin || v.doctor_id === me.user_id)) return j({ ok: false, error: "Not allowed" }, 403);
+      const L: Record<string, string> = { thumb: v.kind === "reel" ? "തമ്പ്നെയിൽ" : "YouTube തമ്പ്നെയിൽ", caption: "ക്യാപ്ഷൻ", fb: "FB വീഡിയോ കണ്ടന്റ്", fb_thumb: "FB തമ്പ്നെയിൽ" };
+      const want = (v.brief_ask || []).map((k: string) => L[k]).filter(Boolean);
+      if (!want.length) return j({ ok: true, skipped: "nothing asked" });
+      const { data: own } = await admin.from("video_team").select("user_id").eq("is_active", true).eq("is_admin", true);
+      const ids = (own || []).map((x: any) => x.user_id).filter((id: string) => id !== me.user_id);
+      const r = await send(ids, { title: `🙋 ${v.title}`, body: `${want.join(", ")} ചേർക്കാനുണ്ട് · ${me.display_name}`, tag: `ask-${v.id}`, url: `./?v=${v.id}` });
       return j({ ok: true, ...r });
     }
 

@@ -1,0 +1,6 @@
+-- Applied via Supabase MCP (migration owner_only_duties_and_ask_owner):
+-- * vt_is_owner(); vt_duties insert/update policies now owner (is_admin) only
+-- * videos.brief_ask text[] — brief fields a doctor asked the owner to write (thumb, caption, fb, fb_thumb)
+-- * vt_ask_owner(p_id, p_fields) — video's doctor/creator or owner sets the list
+-- * vt_set_brief now drops a field from brief_ask once it has content
+-- Edge function vt-push v8: action "ask_owner" pushes to the owner; "tasks_done" goes to the owner only.

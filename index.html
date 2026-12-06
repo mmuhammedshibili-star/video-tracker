@@ -73,6 +73,16 @@ main{padding:12px 12px 120px;max-width:760px;margin:0 auto}
 main{padding-bottom:90px}
 .tk-chev{flex:0 0 auto;margin-left:8px;color:var(--mut);transition:transform .2s;transform:rotate(180deg)}
 .tk-card.fold .tk-chev{transform:none}.tk-card.fold .tk-sub{display:none}.tk-card.fold .tk-bar{margin-bottom:0}
+.fld .fl{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.askb{margin-left:auto;font-size:11px;font-weight:700;padding:3px 9px;border-radius:14px;background:#f2f4f3;color:var(--mut);border:1px solid var(--line);line-height:1.4}
+.askb.on{background:#fff4dc;color:#a8650a;border-color:#f0d9a8}
+textarea.asked{background:#fffaf0;border-style:dashed}
+.askedtag{font-style:normal;font-size:11px;color:#a8650a;background:#fff4dc;padding:1px 7px;border-radius:10px}
+.askline{font-size:12.5px;color:#a8650a;background:#fffaf0;border:1px dashed #f0d9a8;border-radius:10px;padding:7px 10px;margin:-2px 0 10px}
+.askcard{background:#fffaf0;border:1.5px solid #f0d9a8;border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.askcard>b{display:block;font-size:14px;color:#8a560a;margin-bottom:6px}
+.askrow{display:block;width:100%;text-align:left;background:#fff;border:1px solid #f3e3c2;border-radius:10px;padding:8px 10px;margin-top:6px;color:var(--ink)}
+.askrow .t{display:block;font-weight:700;font-size:13.5px}.askrow small{color:var(--mut);font-size:11.5px}
 .allbtn{width:100%;background:var(--gl);color:var(--g);border:1.5px solid #cfe3d8;border-radius:12px;padding:11px;font-weight:700;margin-bottom:14px}
 .allbtn.on{background:var(--g);color:#fff;border-color:var(--g)}
 
@@ -456,6 +466,7 @@ function render(){
   const base=videos.filter(v=>!view.doctor||v.doctor_id===view.doctor);
   const nP=base.filter(pend).length,nD=base.filter(v=>v.stage==="done").length;
   h+=`<div class="seg pu"><button data-tab="pending" class="${view.tab==="pending"?"on":""}">⏳ Pending <span>${nP}</span></button><button data-tab="done" class="${view.tab==="done"?"on":""}">✅ Uploaded <span>${nD}</span></button></div>`;
+  if(isAdmin())h+=askCard();
   if(tasks.length&&(isAdmin()||isEditor()||isUploader()))h+=tasksCard();
   let list=base.filter(v=>view.tab==="pending"?pend(v):v.stage==="done");
   list=view.tab==="done"?list.sort((a,b)=>new Date(b.posted_at||b.updated_at)-new Date(a.posted_at||a.updated_at)):sortList(list);
@@ -956,7 +967,35 @@ function dutiesForm(){
 const canBrief=v=>v.stage!=="done"&&(isAdmin()||v.doctor_id===me.user_id||v.created_by===me.user_id);
 const briefDefs=v=>[["brief_thumb",isReel(v)?"🖼️ തമ്പ്നെയിൽ കണ്ടന്റ്":"▶ YouTube തമ്പ്നെയിൽ കണ്ടന്റ്"],["brief_caption","✍️ ക്യാപ്ഷൻ"],
   ...(isReel(v)?[]:[["brief_fb","f FB വീഡിയോ കണ്ടന്റ്"],["brief_fb_thumb","f FB തമ്പ്നെയിൽ കണ്ടന്റ്"]])];
+/* ask the owner to write a brief field (non-owner doctors) */
+const ASKF={brief_thumb:"thumb",brief_caption:"caption",brief_fb:"fb",brief_fb_thumb:"fb_thumb"};
+const askLabel=(k,reel)=>({thumb:reel?"തമ്പ്നെയിൽ":"YouTube തമ്പ്നെയിൽ",caption:"ക്യാപ്ഷൻ",fb:"FB വീഡിയോ കണ്ടന്റ്",fb_thumb:"FB തമ്പ്നെയിൽ"})[k];
+const canAsk=()=>!!me&&me.role==="doctor"&&!isAdmin();
+const askBtn=(k,on)=>canAsk()?`<button type="button" class="askb ${on?"on":""}" data-askk="${k}">🙋 ${on?"ഓണർ ചേർക്കും ✓":"ഓണറോട്"}</button>`:"";
+// wire the toggles inside the open modal; returns a getter for the chosen keys
+function wireAsk(start,fieldOf){
+  const set=new Set(start||[]);
+  const paint=b=>{const k=b.dataset.askk,on=set.has(k),ta=$("#"+fieldOf[k]);b.classList.toggle("on",on);b.textContent=on?"🙋 ഓണർ ചേർക്കും ✓":"🙋 ഓണറോട്";
+    if(ta){ta.disabled=on;ta.classList.toggle("asked",on);if(on)ta.value="";ta.placeholder=on?"ഓണർ ചേർക്കും":(ta.dataset.ph||"");}};
+  $("#mbox").querySelectorAll("[data-askk]").forEach(b=>{const ta=$("#"+fieldOf[b.dataset.askk]);if(ta)ta.dataset.ph=ta.placeholder||"";paint(b);
+    b.onclick=e=>{e.preventDefault();const k=b.dataset.askk;set.has(k)?set.delete(k):set.add(k);paint(b);};});
+  return ()=>[...set];
+}
+async function saveAsk(id,keys,before){
+  const {data,error}=await sb.rpc("vt_ask_owner",{p_id:id,p_fields:keys});
+  if(error)return toast(errMsg(error),true);
+  if((data||[]).some(k=>!(before||[]).includes(k)))api("vt-push",{action:"ask_owner",video_id:id}).catch(()=>{});
+}
+function askCard(){
+  const list=videos.filter(v=>v.stage!=="done"&&(v.brief_ask||[]).length);
+  if(!list.length)return "";
+  return `<div class="askcard"><b>🙋 നിങ്ങൾ ചേർക്കേണ്ടവ (${list.length})</b>${list.map(v=>`<button class="askrow" data-brief="${v.id}"><span class="t">${esc(v.title)}</span><small>${v.brief_ask.map(k=>askLabel(k,isReel(v))).join(", ")} · ${esc(nameOf(v.doctor_id))}</small></button>`).join("")}</div>`;
+}
 function briefHtml(v){
+  const ask=(v.brief_ask||[]).length?`<div class="askline">🙋 ഓണർ ചേർക്കും: ${v.brief_ask.map(k=>askLabel(k,isReel(v))).join(", ")}${isAdmin()&&v.stage!=="done"?` <button class="lnk" data-brief="${v.id}">✏️ ഇപ്പോൾ ചേർക്കുക</button>`:""}</div>`:"";
+  return briefCore(v)+ask;
+}
+function briefCore(v){
   const items=briefDefs(v).filter(([f])=>v[f]);
   if(!items.length)return canBrief(v)?`<button class="asset" data-brief="${v.id}" style="border-color:#f0d9a8;background:#fffaf0"><span class="al">📝 എഡിറ്റർക്കുള്ള നിർദ്ദേശം ചേർക്കുക</span></button>`:"";
   return `<div class="brief"><div class="brh"><b>📝 ഡോക്ടറുടെ നിർദ്ദേശം</b>${canBrief(v)?`<button class="lnk" data-brief="${v.id}">✏️ മാറ്റുക</button>`:""}</div>
@@ -965,12 +1004,14 @@ function briefHtml(v){
 function briefForm(v){
   if(!v)return;
   modal(`<h3>📝 എഡിറ്റർക്കുള്ള നിർദ്ദേശം</h3><div class="note">${esc(v.title)}</div>
-    ${briefDefs(v).map(([f,l])=>`<label class="fld"><span>${l}</span><textarea id="bf-${f}" rows="${f.endsWith("thumb")?2:3}">${esc(v[f]||"")}</textarea></label>`).join("")}
+    ${briefDefs(v).map(([f,l])=>{const asked=(v.brief_ask||[]).includes(ASKF[f]);return `<div class="fld"><span class="fl">${l}${isAdmin()&&asked?` <em class="askedtag">🙋 ചോദിച്ചത്</em>`:""}${askBtn(ASKF[f],asked)}</span><textarea id="bf-${f}" rows="${f.endsWith("thumb")?2:3}">${esc(v[f]||"")}</textarea></div>`;}).join("")}
     <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="bfsave">സേവ് ചെയ്യുക</button></div>`);
+  const getAsk=canAsk()?wireAsk(v.brief_ask,{thumb:"bf-brief_thumb",caption:"bf-brief_caption",fb:"bf-brief_fb",fb_thumb:"bf-brief_fb_thumb"}):null;
   $("#bfsave").onclick=async()=>{
     const g=f=>$("#bf-"+f)?.value||"";$("#bfsave").disabled=true;
     const {error}=await sb.rpc("vt_set_brief",{p_id:v.id,p_thumb:g("brief_thumb"),p_caption:g("brief_caption"),p_fb:g("brief_fb"),p_fb_thumb:g("brief_fb_thumb")});
     if(error){$("#bfsave").disabled=false;return toast(errMsg(error),true);}
+    if(getAsk)await saveAsk(v.id,getAsk(),v.brief_ask);
     closeModal();toast("✔ സേവ് ചെയ്തു");load(true);
   };
 }
@@ -989,11 +1030,11 @@ function addForm(pre={}){
     <div class="fld"><span>ഇനം</span><div class="pick"><button data-kd="video" class="${kind==="video"?"on":""}">🎬 വീഡിയോ</button><button data-kd="reel" class="${kind==="reel"?"on":""}">🎞️ റീൽ</button></div></div>
     <label class="fld"><span>പേര്</span><input id="vt" maxlength="140" placeholder="ഉദാ: പ്രോസ്റ്റേറ്റ് വീക്കം" value="${esc(pre.title||"")}"></label>
     <div class="sech" style="margin-top:6px">📝 എഡിറ്റർക്കുള്ള വിവരങ്ങൾ <small style="color:var(--mut);font-weight:600">(വേണമെങ്കിൽ)</small></div>
-    <label class="fld"><span id="b1l">${kind==="reel"?"🖼️ തമ്പ്നെയിലിൽ വരേണ്ട കണ്ടന്റ്":"▶ YouTube തമ്പ്നെയിലിൽ വരേണ്ട കണ്ടന്റ്"}</span><textarea id="b1" rows="2" placeholder="ഉദാ: വലിയ അക്ഷരത്തിൽ: ഈ 3 ലക്ഷണങ്ങൾ ശ്രദ്ധിക്കൂ"></textarea></label>
-    <label class="fld"><span>✍️ ക്യാപ്ഷൻ</span><textarea id="b2" rows="3"></textarea></label>
+    <div class="fld"><span class="fl"><i id="b1l" style="font-style:normal">${kind==="reel"?"🖼️ തമ്പ്നെയിലിൽ വരേണ്ട കണ്ടന്റ്":"▶ YouTube തമ്പ്നെയിലിൽ വരേണ്ട കണ്ടന്റ്"}</i>${askBtn("thumb")}</span><textarea id="b1" rows="2" placeholder="ഉദാ: വലിയ അക്ഷരത്തിൽ: ഈ 3 ലക്ഷണങ്ങൾ ശ്രദ്ധിക്കൂ"></textarea></div>
+    <div class="fld"><span class="fl">✍️ ക്യാപ്ഷൻ${askBtn("caption")}</span><textarea id="b2" rows="3"></textarea></div>
     <div id="bfb" style="${kind==="reel"?"display:none":""}">
-      <label class="fld"><span>f FB വീഡിയോക്കുള്ള കണ്ടന്റ്</span><textarea id="b3" rows="3"></textarea></label>
-      <label class="fld"><span>f FB തമ്പ്നെയിൽ കണ്ടന്റ്</span><textarea id="b4" rows="2"></textarea></label>
+      <div class="fld"><span class="fl">f FB വീഡിയോക്കുള്ള കണ്ടന്റ്${askBtn("fb")}</span><textarea id="b3" rows="3"></textarea></div>
+      <div class="fld"><span class="fl">f FB തമ്പ്നെയിൽ കണ്ടന്റ്${askBtn("fb_thumb")}</span><textarea id="b4" rows="2"></textarea></div>
     </div>
     <div class="fld"><span>ഫയൽ എവിടെ? (രണ്ടും തിരഞ്ഞെടുക്കാം)</span><div class="pick"><button data-src="telegram" class="on">📨 Telegram</button><button data-src="system">💻 System</button></div></div>
     ${me.role==="doctor"||isAdmin()?`<div class="pick"><button data-direct>⏩ എഡിറ്റർ വേണ്ട, നേരിട്ട് അപ്‌ലോഡർക്ക് അയക്കുക</button></div>`:""}
@@ -1002,6 +1043,7 @@ function addForm(pre={}){
   $("#mbox").querySelectorAll("[data-src]").forEach(b=>b.onclick=()=>{const k=b.dataset.src;sel[k]=!sel[k];if(!sel.telegram&&!sel.system)sel[k]=true;b.classList.toggle("on",sel[k]);});
   $("#mbox").querySelectorAll("[data-kd]").forEach(b=>b.onclick=()=>{kind=b.dataset.kd;$("#mbox").querySelectorAll("[data-kd]").forEach(x=>x.classList.toggle("on",x.dataset.kd===kind));
     $("#bfb").style.display=kind==="reel"?"none":"";$("#b1l").textContent=kind==="reel"?"🖼️ തമ്പ്നെയിലിൽ വരേണ്ട കണ്ടന്റ്":"▶ YouTube തമ്പ്നെയിലിൽ വരേണ്ട കണ്ടന്റ്";});
+  const getAsk=canAsk()?wireAsk([],{thumb:"b1",caption:"b2",fb:"b3",fb_thumb:"b4"}):null;
   let direct=false;
   const dBtn=$("#mbox").querySelector("[data-direct]");
   if(dBtn)dBtn.onclick=()=>{direct=!direct;dBtn.classList.toggle("on",direct);};
@@ -1014,6 +1056,8 @@ function addForm(pre={}){
     if(error){toast(errMsg(error),true);$("#vsave").disabled=false;return;}
     const br=["b1","b2","b3","b4"].map(id=>$("#"+id).value.trim());
     if(br.some(Boolean)){const r2=await sb.rpc("vt_set_brief",{p_id:data,p_thumb:br[0],p_caption:br[1],p_fb:kind==="reel"?"":br[2],p_fb_thumb:kind==="reel"?"":br[3]});if(r2.error)toast("നിർദ്ദേശം സേവ് ആയില്ല: "+errMsg(r2.error),true);}
+    const ak=getAsk?getAsk().filter(k=>kind!=="reel"||["thumb","caption"].includes(k)):[];
+    if(ak.length)await saveAsk(data,ak,[]);
     closeModal();toast(direct?"⏩ അപ്‌ലോഡർക്ക് അയച്ചു":"✔ എഡിറ്റർക്ക് അയച്ചു");notify(data,direct?"ready":"new");if(pre.onDone)pre.onDone(data);load(true);
   };
 }
