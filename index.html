@@ -53,6 +53,24 @@ main{padding:12px 12px 120px;max-width:760px;margin:0 auto}
 .dbtn.on small{color:#cfe6da}
 .badge{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;font-size:11px;font-weight:800;min-width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;padding:0 6px;box-shadow:0 0 0 2px var(--bg);animation:blink 1.2s infinite}
 @keyframes blink{50%{opacity:.35}}
+.htitle b{font-size:17px;letter-spacing:.01em}
+.docs{grid-template-columns:1fr 1fr}
+.pu span{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:rgba(0,0,0,.07);font-size:12px;margin-left:3px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start;border-top:1.5px dashed var(--line);padding-top:12px}
+.col{min-width:0}
+.colh{font-weight:800;font-size:14px;color:var(--k);margin:0 2px 8px;display:flex;align-items:center;justify-content:space-between}
+.colh span{font-size:11.5px;background:color-mix(in srgb,var(--k) 12%,#fff);padding:1px 8px;border-radius:10px}
+.mini{display:block;width:100%;text-align:left;background:color-mix(in srgb,var(--k) 6%,#fff);border:0;border-top:4px solid var(--k);border-radius:12px;padding:9px 9px 8px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.07);color:var(--ink)}
+.mini.mine{box-shadow:0 0 0 2px var(--k) inset,0 1px 2px rgba(0,0,0,.07)}
+.mini.sel{outline:2.5px solid var(--k);outline-offset:1px}
+.mini .mt{font-weight:700;font-size:13.5px;line-height:1.3;word-break:break-word;margin-bottom:6px}
+.mini .chip{white-space:normal;display:inline-block;font-size:11px;line-height:1.3}
+.mini .cnt{display:inline-block;margin-left:3px}
+.mini .ms{font-size:11px;color:var(--mut);margin-top:6px;line-height:1.35}
+.cempty{font-size:12.5px;color:var(--mut);text-align:center;padding:18px 4px}
+.detail{margin-bottom:12px}.detail .bar{scroll-margin-top:70px}
+.fab{position:fixed;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:15;width:58px;height:58px;border-radius:50%;background:var(--g);color:#fff;font-size:32px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+main{padding-bottom:90px}
 .allbtn{width:100%;background:var(--gl);color:var(--g);border:1.5px solid #cfe3d8;border-radius:12px;padding:11px;font-weight:700;margin-bottom:14px}
 .allbtn.on{background:var(--g);color:#fff;border-color:var(--g)}
 
@@ -251,11 +269,13 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 <section id="app" class="hide">
   <header>
     <button class="ib" id="menuBtn" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-    <div class="htitle"><b>VIDEO TRACKER</b><small id="hname"></small></div>
+    <div class="htitle"><b>Video Tracker</b><small id="hname"></small></div>
+    <button class="ib hide" id="diaryBtn" aria-label="Diary"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v16H6.5A1.5 1.5 0 0 0 5 20.5z"/><path d="M5 20.5A1.5 1.5 0 0 0 6.5 22H19v-3"/><path d="M9 7.5h6M9 11h4"/></svg><span class="dot hide" id="diaryDot"></span></button>
+    <button class="ib hide" id="ideaBtn" aria-label="Idea"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-3.9 11.7c.6.5.9 1.1.9 1.8v.5h6V16c0-.7.3-1.3.9-1.8A6.5 6.5 0 0 0 12 2.5z"/></svg></button>
     <button class="ib" id="bellBtn" aria-label="Notifications"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot hide" id="bellDot"></span></button>
-    <button class="ib" id="refreshBtn" aria-label="Refresh"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
   </header>
   <main id="main"><div class="loading">…</div></main>
+  <button class="fab hide" id="fab" aria-label="പുതിയ വീഡിയോ / റീൽ">+</button>
   </section>
 
 <div class="scrim hide" id="scrim"></div>
@@ -263,6 +283,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <div class="dhead"><b id="dname"></b><small id="drole"></small></div>
   <button class="ditem hide" data-go="diary" id="diaryItem">📔 ഡയറി</button>
   <button class="ditem" data-go="bell">🔔 Notification</button>
+  <button class="ditem" data-go="refresh">🔄 പുതുക്കുക</button>
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
@@ -290,7 +311,7 @@ const TASKS = [["yt_thumb","t_yt_thumb","🖼️","YouTube തമ്പ്നെ
 const LATE_HOURS = 48;
 
 let me=null, team=[], videos=[], changes={};
-let view={mode:"pending",doctor:null,tab:"pending"};
+let view={doctor:null,tab:"pending"};
 let kindF="all"; // all | video | reel
 const isReel=v=>v.kind==="reel";
 let openId=null, writingFor=null, lastLoad=0, busy=false, lastStamp=null, armed=null;
@@ -338,9 +359,8 @@ async function start(){
   const roleTxt=ROLE_ML[me.role]+(me.is_admin?" · Admin":"");
   $("#hname").textContent=me.display_name;$("#dname").textContent=me.display_name;$("#drole").textContent=roleTxt;
   $("#teamItem").classList.toggle("hide",!me.is_admin);
-  $("#diaryItem").classList.toggle("hide",!canDiary());
-  if(isUploader()) view={mode:"pending",doctor:null,tab:"pending"};
-  else if(me.role==="doctor"&&!isAdmin()) view={mode:"doctor",doctor:me.user_id,tab:"pending"};
+  $("#diaryItem").classList.toggle("hide",!canDiary());$("#diaryBtn").classList.toggle("hide",!canDiary());$("#ideaBtn").classList.toggle("hide",!canDiary());$("#fab").classList.toggle("hide",isUploader());
+  view={doctor:me.role==="doctor"&&!isAdmin()?me.user_id:null,tab:"pending"};
   const qs=new URLSearchParams(location.search),v=qs.get("v"); if(v) openId=v;
   await load();
   initPush();
@@ -424,41 +444,29 @@ function render(){
   if(writingFor&&document.getElementById("cin"))return;
   let h="";
   if(pushState==="off") h+=`<div class="nbar">🔔 പുതിയ പണി ഫോണിൽ അറിയാൻ<button data-bell>ഓൺ ആക്കുക</button></div>`;
-  if(!isUploader()) h+=`<button class="addbtn" data-add>+ പുതിയ വീഡിയോ / റീൽ</button>`;
+  const pend=v=>isUploader()?v.stage==="ready":v.stage!=="done";
+  // doctor buttons (tap again = all)
+  h+=`<div class="docs">`+doctors().map(d=>{
+    const mine=videos.filter(v=>v.doctor_id===d.user_id);
+    const n=mine.filter(needsMe).length,tot=mine.filter(pend).length;
+    return `<button class="dbtn ${view.doctor===d.user_id?"on":""}" data-doc="${d.user_id}"><b>${esc(d.display_name)}</b><small>${tot} പെൻഡിങ്</small>${n?`<span class="badge">${n}</span>`:""}</button>`;}).join("")+`</div>`;
+  const base=videos.filter(v=>!view.doctor||v.doctor_id===view.doctor);
+  const nP=base.filter(pend).length,nD=base.filter(v=>v.stage==="done").length;
+  h+=`<div class="seg pu"><button data-tab="pending" class="${view.tab==="pending"?"on":""}">⏳ Pending <span>${nP}</span></button><button data-tab="done" class="${view.tab==="done"?"on":""}">✅ Uploaded <span>${nD}</span></button></div>`;
   if(!isUploader()&&tasks.length)h+=tasksCard();
-  if(canDiary())h+=`<div class="dy-home"><button class="dybtn" data-diary>📔 ഡയറി${dyToday?` <small>ഇന്ന് ${dyToday}</small>`:""}</button><button class="dybtn idea" data-idea>💡 ഐഡിയ</button></div>`;
-  const nR=videos.filter(v=>isReel(v)&&v.stage!=="done").length;
-  h+=`<div class="kseg"><button data-kind="all" class="${kindF==="all"?"on":""}">എല്ലാം</button><button data-kind="video" class="${kindF==="video"?"on":""}">🎬 വീഡിയോ</button><button data-kind="reel" class="${kindF==="reel"?"on":""}">🎞️ റീൽസ്${nR?` (${nR})`:""}</button></div>`;
-  const all=videos;videos=kindF==="all"?all:all.filter(v=>(v.kind||"video")===kindF);
-  try{
-  let list;
-  if(isUploader()){
-    h+=`<div class="seg"><button data-tab="pending" class="${view.tab==="pending"?"on":""}">അപ്‌ലോഡ് ചെയ്യാൻ (${videos.filter(v=>v.stage==="ready").length})</button><button data-tab="done" class="${view.tab==="done"?"on":""}">കഴിഞ്ഞവ</button></div>`;
-    list=videos.filter(v=>view.tab==="pending"?v.stage==="ready":v.stage==="done");
-  }else if(me.role==="doctor"&&!isAdmin()){
-    const mine=videos.filter(v=>v.doctor_id===me.user_id);
-    h+=`<div class="seg"><button data-tab="pending" class="${view.tab==="pending"?"on":""}">പെൻഡിങ് (${mine.filter(v=>v.stage!=="done").length})</button><button data-tab="done" class="${view.tab==="done"?"on":""}">കഴിഞ്ഞവ</button></div>`;
-    list=mine.filter(v=>view.tab==="pending"?v.stage!=="done":v.stage==="done");
-  }else{
-    h+=`<div class="docs">`+doctors().map(d=>{
-      const n=videos.filter(v=>v.doctor_id===d.user_id&&needsMe(v)).length,tot=videos.filter(v=>v.doctor_id===d.user_id&&v.stage!=="done").length;
-      return `<button class="dbtn ${view.mode==="doctor"&&view.doctor===d.user_id?"on":""}" data-doc="${d.user_id}"><b>${esc(d.display_name)}</b><small>${tot} പെൻഡിങ്</small>${n?`<span class="badge">${n}</span>`:""}</button>`;}).join("")+`</div>`;
-    h+=`<button class="allbtn ${view.mode==="all"?"on":""}" data-all>📂 All Videos</button>`;
-    if(view.mode==="pending"){
-      h+=`<div class="sechead"><h2>പെൻഡിങ് (${videos.filter(v=>v.stage!=="done").length})</h2></div>`;
-      list=videos.filter(v=>v.stage!=="done");
-    }else{
-      const d=view.mode==="doctor"?view.doctor:null;
-      const base=videos.filter(v=>!d||v.doctor_id===d);
-      h+=`<div class="sechead"><h2>${d?esc(nameOf(d)):"All Videos"}</h2><button class="lnk" data-home>✕</button></div>`;
-      h+=`<div class="seg"><button data-tab="pending" class="${view.tab==="pending"?"on":""}">പെൻഡിങ് (${base.filter(v=>v.stage!=="done").length})</button><button data-tab="done" class="${view.tab==="done"?"on":""}">കഴിഞ്ഞവ</button></div>`;
-      list=base.filter(v=>view.tab==="pending"?v.stage!=="done":v.stage==="done");
-    }
-  }
+  let list=base.filter(v=>view.tab==="pending"?pend(v):v.stage==="done");
   list=view.tab==="done"?list.sort((a,b)=>new Date(b.posted_at||b.updated_at)-new Date(a.posted_at||a.updated_at)):sortList(list);
-  h+=list.length?list.map(bar).join(""):`<div class="empty">${view.tab==="done"?"ഒന്നുമില്ല":"പെൻഡിങ് ഒന്നുമില്ല 🎉"}</div>`;
+  const ov=openId&&videos.find(v=>v.id===openId);
+  if(ov)h+=`<div class="detail">${bar(ov)}</div>`;
+  const col=(k,label,arr)=>`<div class="col"><div class="colh" style="--k:${k}">${label}<span>${arr.length}</span></div>${arr.length?arr.map(mini).join(""):`<div class="cempty">${view.tab==="done"?"ഒന്നുമില്ല":"ഒന്നുമില്ല 🎉"}</div>`}</div>`;
+  h+=`<div class="cols">${col("#2f6fd6","Long Videos",list.filter(v=>!isReel(v)))}${col("#c13584","Reels",list.filter(isReel))}</div>`;
   $("#main").innerHTML=h;
-  }finally{videos=all;}
+}
+function mini(v){
+  const s=STAGES[v.stage],reel=isReel(v),pc=pendingChanges(v);
+  return `<button class="mini ${needsMe(v)?"mine":""} ${openId===v.id?"sel":""}" style="--k:${reel?"#c13584":"#2f6fd6"};--c:${s.c}" data-open="${v.id}">
+    <div class="mt">${esc(v.title)}</div><span class="chip">${s.ml}</span>${pc?`<span class="cnt">${pc} മാറ്റം</span>`:""}
+    <div class="ms">${esc(nameOf(v.doctor_id))}<br>${fmt(v.created_at)}</div></button>`;
 }
 
 function bar(v){
@@ -549,12 +557,10 @@ $("#main").addEventListener("click",async e=>{
   const b=e.target.closest("button,input[type=checkbox],[data-tk]");if(!b)return;const d=b.dataset;
   if(d.bell!==undefined)return enablePush();
   if(d.add!==undefined)return addForm();
-  if(d.doc){view={mode:"doctor",doctor:d.doc,tab:"pending"};openId=null;return render();}
-  if(d.all!==undefined){view={mode:"all",doctor:null,tab:"pending"};openId=null;return render();}
-  if(d.home!==undefined){view={mode:"pending",doctor:null,tab:"pending"};openId=null;return render();}
+  if(d.doc){view.doctor=view.doctor===d.doc?null:d.doc;openId=null;return render();}
   if(d.tab){view.tab=d.tab;openId=null;return render();}
   if(d.kind){kindF=d.kind;openId=null;return render();}
-  if(d.open){openId=openId===d.open?null:d.open;writingFor=null;armed=null;render();if(openId)setTimeout(()=>document.getElementById("bar-"+openId)?.scrollIntoView({block:"nearest",behavior:"smooth"}),40);return;}
+  if(d.open){openId=openId===d.open?null:d.open;writingFor=null;armed=null;render();if(openId)setTimeout(()=>document.getElementById("bar-"+openId)?.scrollIntoView({block:"start",behavior:"smooth"}),40);return;}
   if(d.arm){
     if(armed!==d.arm){armed=d.arm;render();setTimeout(()=>{if(armed===d.arm){armed=null;render();}},3500);return;}
     armed=null;const [id,st]=d.arm.split(":");b.disabled=true;
@@ -718,7 +724,7 @@ async function diaryTodayCount(){
   if(!canDiary())return;
   const doc=me.role==="doctor"?me.user_id:null;if(!doc)return;
   const {count}=await sb.from("vt_diary").select("id",{count:"exact",head:true}).eq("doctor_id",doc).eq("day",ymd(new Date()));
-  const n=count||0;if(n!==dyToday){dyToday=n;render();}
+  const n=count||0;$("#diaryDot")?.classList.toggle("hide",!n);if(n!==dyToday){dyToday=n;render();}
 }
 function openDiary(){
   const t=new Date();
@@ -907,11 +913,9 @@ function celebrate(du,r){
   let conf="";for(let i=0;i<(all?90:45);i++)conf+=`<i class="cf" style="left:${Math.random()*100}vw;background:${cols[i%cols.length]};animation-duration:${1.6+Math.random()*1.8}s;animation-delay:${Math.random()*.5}s;transform:rotate(${Math.random()*360}deg)"></i>`;
   el.innerHTML=conf+`<div class="cbox"><div class="cbig">${all?"🏆":"🎉"}</div>
     <h2>${all?"ഇന്നത്തെ ജോലി മുഴുവൻ തീർത്തു!":"Congratulations!"}</h2>
-    <p>${all?"നിങ്ങൾ ഒരു ചാമ്പ്യൻ ആണ് 👑":CHEERS[Math.floor(Math.random()*CHEERS.length)]}</p>
     <p style="color:var(--mut);font-size:13.5px">${du.emoji} ${esc(du.name)} ✓</p>
     <div class="cprog"><i style="width:${Math.round((r.done-1)*100/r.total)}%"></i></div>
     <p style="font-weight:800">${r.done}/${r.total} കഴിഞ്ഞു</p>
-    <span class="cpts">+10 ⭐ · ഈ ആഴ്ച ${r.week*10} ⭐</span>
     ${r.streak?`<p style="margin-top:10px;font-weight:800">🔥 ${r.streak} ദിവസം തുടർച്ചയായി എല്ലാം തീർത്തു</p>`:""}
     <p style="color:var(--mut);font-size:12px;margin-top:12px">തൊട്ടാൽ അടയും</p></div>`;
   document.body.appendChild(el);
@@ -974,7 +978,7 @@ $("#modal").addEventListener("click",e=>{if(e.target.hasAttribute("data-close"))
 
 function addForm(pre={}){
   const docs=doctors(),pick=isAdmin()||isEditor();
-  const def=pre.doctor||(view.mode==="doctor"&&view.doctor)||(me.role==="doctor"?me.user_id:docs[0]?.user_id);
+  const def=pre.doctor||view.doctor||(me.role==="doctor"?me.user_id:docs[0]?.user_id);
   const sel={telegram:true,system:false};
   let kind=pre.kind||(kindF==="reel"?"reel":"video");
   modal(`<h3>പുതിയത് ചേർക്കുക</h3>
@@ -1085,12 +1089,12 @@ const drawer=$("#drawer"),scrim=$("#scrim");
 const toggleDrawer=o=>{drawer.classList.toggle("open",o);scrim.classList.toggle("hide",!o);};
 $("#menuBtn").onclick=()=>toggleDrawer(true);scrim.onclick=()=>toggleDrawer(false);
 drawer.addEventListener("click",async e=>{const g=e.target.closest("[data-go]")?.dataset.go;if(!g)return;toggleDrawer(false);
-  if(g==="bell")enablePush();if(g==="diary")openDiary();if(g==="team")teamForm();
+  if(g==="bell")enablePush();if(g==="refresh"){await load();toast("Updated");}if(g==="diary")openDiary();if(g==="team")teamForm();
   if(g==="logout"){if(!confirm("Logout ചെയ്യണോ?"))return;
     try{const reg=await navigator.serviceWorker?.getRegistration();const sub=await reg?.pushManager.getSubscription();if(sub){await api("vt-push",{action:"unsubscribe",endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe();}}catch{}
     await sb.auth.signOut();location.reload();}});
 $("#bellBtn").onclick=enablePush;
-$("#refreshBtn").onclick=async()=>{await load();toast("Updated");};
+$("#diaryBtn").onclick=()=>openDiary();$("#ideaBtn").onclick=()=>quickIdea();$("#fab").onclick=()=>addForm();
 start();
 </script>
 </body>
