@@ -448,14 +448,15 @@ function render(){
   if(pushState==="off") h+=`<div class="nbar">🔔 പുതിയ പണി ഫോണിൽ അറിയാൻ<button data-bell>ഓൺ ആക്കുക</button></div>`;
   const pend=v=>isUploader()?v.stage==="ready":v.stage!=="done";
   // doctor buttons (tap again = all)
-  h+=`<div class="docs">`+doctors().map(d=>{
+  const ownOnly=me.role==="doctor"&&!isAdmin();if(ownOnly)view.doctor=me.user_id;
+  if(!ownOnly)h+=`<div class="docs">`+doctors().map(d=>{
     const mine=videos.filter(v=>v.doctor_id===d.user_id);
     const n=mine.filter(needsMe).length,tot=mine.filter(pend).length;
     return `<button class="dbtn ${view.doctor===d.user_id?"on":""}" data-doc="${d.user_id}"><b>${esc(d.display_name)}</b><small>${tot} പെൻഡിങ്</small>${n?`<span class="badge">${n}</span>`:""}</button>`;}).join("")+`</div>`;
   const base=videos.filter(v=>!view.doctor||v.doctor_id===view.doctor);
   const nP=base.filter(pend).length,nD=base.filter(v=>v.stage==="done").length;
   h+=`<div class="seg pu"><button data-tab="pending" class="${view.tab==="pending"?"on":""}">⏳ Pending <span>${nP}</span></button><button data-tab="done" class="${view.tab==="done"?"on":""}">✅ Uploaded <span>${nD}</span></button></div>`;
-  if(tasks.length)h+=tasksCard();
+  if(tasks.length&&(isAdmin()||isEditor()||isUploader()))h+=tasksCard();
   let list=base.filter(v=>view.tab==="pending"?pend(v):v.stage==="done");
   list=view.tab==="done"?list.sort((a,b)=>new Date(b.posted_at||b.updated_at)-new Date(a.posted_at||a.updated_at)):sortList(list);
   const ov=openId&&videos.find(v=>v.id===openId);
@@ -893,7 +894,7 @@ function tasksCard(){
   }
   return h+`</div>`;
 }
-const vt_canPlan=()=>!!me&&(isAdmin()||me.role==="doctor");
+const vt_canPlan=()=>isAdmin();
 const CHEERS=["അടിപൊളി! 👏","സൂപ്പർ വർക്ക്! 💪","കിടിലൻ! 🔥","നന്നായി ചെയ്തു! ⭐","ഒരെണ്ണം കൂടി കഴിഞ്ഞു! 🚀","ഗംഭീരം! 🙌"];
 async function tickTask(id,el){
   const t=tasks.find(x=>x.id===id);if(!t||!(isEditor()||isAdmin()))return;
