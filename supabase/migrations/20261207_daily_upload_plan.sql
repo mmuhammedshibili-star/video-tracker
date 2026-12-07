@@ -1,0 +1,6 @@
+-- Applied via Supabase MCP (migration daily_upload_plan):
+-- * vt_upload_plan(day, long_doctor, reel_doctor, long_video, reel_video) — one row per IST day
+-- * vt__plan(d) (service_role): long doctor = previous plan's reel doctor; reel = the other doctor;
+--   fills each slot with that doctor's oldest "ready" video of the right kind
+-- * vt_upload_plan_today() for members (uploader + owner view it in the app)
+-- Edge function vt-push v9: the 9 AM "morning" run also pushes a shortage notice to a doctor whose slot is empty.

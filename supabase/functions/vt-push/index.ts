@@ -20,6 +20,32 @@ const EVENTS: Record<string, { stages: string[]; to: To[]; title: string; reel: 
   done:       { stages: ["done"],                 to: ["doctor"],          title: "🎉 അപ്‌ലോഡ് ചെയ്തു",       reel: "🎉 റീൽ അപ്‌ലോഡ് ചെയ്തു" },
 };
 
+// today's upload plan: tell a doctor when their planned long video / reel is not ready
+async function planShortage(today: string): Promise<number> {
+  const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+  const { data: p } = await admin.rpc("vt__plan", { d: today });
+  if (!p) return 0;
+  const STG: Record<string, string> = { new: "പുതിയത്", editing: "എഡിറ്റിംഗിൽ", discussion: "ഡിസ്കഷനിൽ", confirmed: "കൺഫേം ആയത്" };
+  let n = 0;
+  for (const [doc, vid, kind, name] of [[p.long_doctor, p.long_video, "video", "ലോങ് വീഡിയോ"], [p.reel_doctor, p.reel_video, "reel", "റീൽ"]] as string[][]) {
+    if (!doc || vid) continue;
+    const { data: pipe } = await admin.from("videos").select("stage").eq("doctor_id", doc).eq("kind", kind).in("stage", ["new", "editing", "discussion", "confirmed"]);
+    const cnt: Record<string, number> = {};
+    (pipe || []).forEach((x: any) => cnt[x.stage] = (cnt[x.stage] || 0) + 1);
+    const parts = Object.keys(STG).filter((k) => cnt[k]).map((k) => `${STG[k]} ${cnt[k]}`);
+    const body = parts.length ? `റെഡിയാക്കാൻ ബാക്കി: ${parts.join(" · ")}` : `ഒന്നും ബാക്കിയില്ല — പുതിയ ${name} റെക്കോർഡ് ചെയ്യൂ`;
+    const { data: subs } = await admin.from("push_subs").select("id,endpoint,p256dh,auth").eq("user_id", doc);
+    for (const s of subs || []) {
+      try {
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
+          JSON.stringify({ title: `⚠️ ഇന്ന് അപ്‌ലോഡ് ചെയ്യാൻ നിങ്ങളുടെ ${name} റെഡി അല്ല`, body, tag: `short-${kind}-${today}`, url: "./" }), { TTL: 6 * 3600, urgency: "high" });
+      } catch (_) { /* ignore */ }
+    }
+    n++;
+  }
+  return n;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
@@ -63,9 +89,10 @@ Deno.serve(async (req: Request) => {
       webpush.setVapidDetails(cfg.subject, cfg.vapid_public, cfg.vapid_private);
       const today = new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10);
       await admin.rpc("vt__sync", { d: today });
+      const shortage = await planShortage(today).catch(() => 0);
       const { data: tk } = await admin.from("vt_tasks").select("title,done,vt_duties(name,emoji,sort)").eq("day", today);
       const open = (tk || []).filter((x: any) => !x.done).sort((a: any, b: any) => (a.vt_duties?.sort || 0) - (b.vt_duties?.sort || 0));
-      if (!open.length) return j({ ok: true, tasks: 0 });
+      if (!open.length) return j({ ok: true, tasks: 0, shortage });
       const lines = open.map((x: any) => `${x.vt_duties?.emoji || "📌"} ${x.vt_duties?.name || ""}${x.title ? " – " + x.title : ""}`);
       const { data: eds } = await admin.from("video_team").select("user_id").eq("role", "editor").eq("is_active", true);
       const { data: subs } = await admin.from("push_subs").select("id,endpoint,p256dh,auth").in("user_id", (eds || []).map((e: any) => e.user_id));
@@ -79,7 +106,7 @@ Deno.serve(async (req: Request) => {
         } catch (e: any) { if (e?.statusCode === 404 || e?.statusCode === 410) dead.push(s.id); }
       }));
       if (dead.length) await admin.from("push_subs").delete().in("id", dead);
-      return j({ ok: true, tasks: open.length, sent });
+      return j({ ok: true, tasks: open.length, sent, shortage });
     }
 
     const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");

@@ -83,6 +83,14 @@ textarea.asked{background:#fffaf0;border-style:dashed}
 .askcard>b{display:block;font-size:14px;color:#8a560a;margin-bottom:6px}
 .askrow{display:block;width:100%;text-align:left;background:#fff;border:1px solid #f3e3c2;border-radius:10px;padding:8px 10px;margin-top:6px;color:var(--ink)}
 .askrow .t{display:block;font-weight:700;font-size:13.5px}.askrow small{color:var(--mut);font-size:11.5px}
+.plan{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.plan>b{display:flex;justify-content:space-between;align-items:center;font-size:14.5px;margin-bottom:4px}.plan>b small{color:var(--mut);font-weight:600;font-size:12px}
+.prow{display:block;width:100%;text-align:left;border:0;border-left:4px solid var(--k);background:color-mix(in srgb,var(--k) 6%,#fff);border-radius:10px;padding:8px 10px;margin-top:8px;color:var(--ink)}
+.prow .pk{font-size:11.5px;font-weight:700;color:var(--k)}.prow .pt{font-weight:700;font-size:14px;margin:2px 0}
+.prow .pp{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.prow .pp span{font-size:11px;padding:2px 8px;border-radius:10px;background:#eef0ef;color:var(--mut)}
+.prow .pp span.on{background:#e3f4e8;color:#1d7a3e;font-weight:700}
+.prow.miss{background:#fff6f4;border-left-color:#d9534f}.prow.miss .pt{color:#b03a2e}.prow.miss small{color:var(--mut);font-size:11px}
+.prow.ok{opacity:.75}
 .allbtn{width:100%;background:var(--gl);color:var(--g);border:1.5px solid #cfe3d8;border-radius:12px;padding:11px;font-weight:700;margin-bottom:14px}
 .allbtn.on{background:var(--g);color:#fff;border-color:var(--g)}
 
@@ -409,6 +417,7 @@ async function load(silent){
     { // editor's daily tasks (created/topped-up on the server before we read the change stamp)
       const [tk,du,st]=await Promise.all([sb.rpc("vt_sync_tasks"),sb.from("vt_duties").select("id,name,emoji,source,per_day,sort,active").order("sort"),sb.rpc("vt_streak")]);
       if(!tk.error)tasks=tk.data;if(!du.error)duties=du.data;if(!st.error)streak=st.data||0;
+      if(isUploader()||isAdmin()){const pl=await sb.rpc("vt_upload_plan_today");if(!pl.error)plan=pl.data;}
     }
     const [s,t,v]=await Promise.all([
       sb.rpc("vt_last_change"),
@@ -466,6 +475,7 @@ function render(){
   const base=videos.filter(v=>!view.doctor||v.doctor_id===view.doctor);
   const nP=base.filter(pend).length,nD=base.filter(v=>v.stage==="done").length;
   h+=`<div class="seg pu"><button data-tab="pending" class="${view.tab==="pending"?"on":""}">⏳ Pending <span>${nP}</span></button><button data-tab="done" class="${view.tab==="done"?"on":""}">✅ Uploaded <span>${nD}</span></button></div>`;
+  if(isUploader()||isAdmin())h+=planCard();
   if(isAdmin())h+=askCard();
   if(tasks.length&&(isAdmin()||isEditor()||isUploader()))h+=tasksCard();
   let list=base.filter(v=>view.tab==="pending"?pend(v):v.stage==="done");
@@ -886,7 +896,19 @@ $("#diary").addEventListener("click",async e=>{
 $("#diary").addEventListener("change",e=>{if(e.target.id==="dydoc"){dy.doc=e.target.value;dy.key=null;loadDiary();}});
 
 /* ---------- EDITOR DAILY TASKS ---------- */
-let tasks=[],duties=[],streak=0,tkOpen=null;
+let tasks=[],duties=[],streak=0,tkOpen=null,plan=null;
+/* today's upload plan: one doctor's long video (YouTube + Facebook) + the other doctor's reel */
+function planCard(){
+  if(!plan||!plan.day)return "";
+  const row=(vid,doc,reel)=>{
+    const v=vid&&videos.find(x=>x.id===vid),lbl=reel?"🎞️ റീൽ":"🎬 ലോങ് വീഡിയോ";
+    if(!v)return `<div class="prow miss" style="--k:${reel?"#c13584":"#2f6fd6"}"><div class="pk">${lbl} · ${esc(nameOf(doc))}</div><div class="pt">⚠️ റെഡിയായത് ഇല്ല</div><small>ഡോക്ടറെ notification വഴി അറിയിക്കും (രാവിലെ 9 മണി)</small></div>`;
+    const pf=reel?[["yt_at","YouTube"],["fb_at","Facebook"],["ig_at","Instagram"]]:[["yt_at","YouTube"],["fb_at","Facebook വീഡിയോ"]];
+    const all=pf.every(([f])=>v[f]);
+    return `<button class="prow ${all?"ok":""}" style="--k:${reel?"#c13584":"#2f6fd6"}" data-open="${v.id}"><div class="pk">${lbl} · ${esc(nameOf(doc))}</div><div class="pt">${all?"✅ ":""}${esc(v.title)}</div><div class="pp">${pf.map(([f,l])=>`<span class="${v[f]?"on":""}">${v[f]?"✓":"○"} ${l}</span>`).join("")}</div></button>`;
+  };
+  return `<div class="plan"><b>📅 ഇന്ന് അപ്‌ലോഡ് ചെയ്യാനുള്ളത് <small>${fmt(plan.day)}</small></b>${row(plan.long_video,plan.long_doctor,false)}${row(plan.reel_video,plan.reel_doctor,true)}</div>`;
+}
 const SRC_ML={none:"പൊതുവായത് (വീഡിയോ ഇല്ല)",reel_edit:"പെൻഡിങ് റീൽ എഡിറ്റ്",long_edit:"പെൻഡിങ് ലോങ് വീഡിയോ എഡിറ്റ്",reel_assets:"റീൽ തമ്പ്നെയിൽ & SEO",long_assets:"ലോങ് വീഡിയോ തമ്പ്നെയിൽ & SEO"};
 const dutyOf=t=>duties.find(d=>d.id===t.duty_id)||{name:"ജോലി",emoji:"📌"};
 function tasksCard(){
