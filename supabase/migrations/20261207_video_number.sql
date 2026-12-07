@@ -1,0 +1,1 @@
+-- Applied via Supabase MCP (migration video_number): videos.video_no text (<=20 chars) + vt_set_vno(p_id,p_no) for owner/editor only.

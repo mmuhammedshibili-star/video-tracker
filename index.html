@@ -91,6 +91,8 @@ textarea.asked{background:#fffaf0;border-style:dashed}
 .prow .pp span.on{background:#e3f4e8;color:#1d7a3e;font-weight:700}
 .prow.miss{background:#fff6f4;border-left-color:#d9534f}.prow.miss .pt{color:#b03a2e}.prow.miss small{color:var(--mut);font-size:11px}
 .prow.ok{opacity:.75}
+.vno{display:inline-block;font-size:.78em;font-weight:800;background:#1f2b26;color:#fff;border-radius:6px;padding:0 6px;margin-right:2px;vertical-align:1px;letter-spacing:.02em}
+.vnoedit{display:block;width:100%;text-align:left;background:#f4f6f5;border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin:4px 0 10px;font-size:13px;color:var(--ink)}
 .allbtn{width:100%;background:var(--gl);color:var(--g);border:1.5px solid #cfe3d8;border-radius:12px;padding:11px;font-weight:700;margin-bottom:14px}
 .allbtn.on{background:var(--g);color:#fff;border-color:var(--g)}
 
@@ -489,21 +491,40 @@ function render(){
 function mini(v){
   const s=STAGES[v.stage],reel=isReel(v),pc=pendingChanges(v);
   return `<button class="mini ${needsMe(v)?"mine":""} ${openId===v.id?"sel":""}" style="--k:${reel?"#c13584":"#2f6fd6"};--c:${s.c}" data-open="${v.id}">
-    <div class="mt">${esc(v.title)}</div><span class="chip">${s.ml}</span>${pc?`<span class="cnt">${pc} മാറ്റം</span>`:""}
+    <div class="mt">${vnoTag(v)}${esc(v.title)}</div><span class="chip">${s.ml}</span>${pc?`<span class="cnt">${pc} മാറ്റം</span>`:""}
     <div class="ms">${esc(nameOf(v.doctor_id))}<br>${fmt(v.created_at)}</div></button>`;
 }
 
+const canVno=()=>isAdmin()||isEditor();
+const vnoTag=v=>v.video_no?`<span class="vno">#${esc(v.video_no)}</span> `:"";
+function vnoForm(v){
+  if(!v)return;
+  modal(`<h3>🔢 വീഡിയോ നമ്പർ</h3><div class="note">${esc(v.title)}<br>ടെലഗ്രാമിൽ ഇട്ട അതേ നമ്പർ തന്നെ ചേർക്കുക.</div>
+    <label class="fld"><span>നമ്പർ</span><input id="vno" maxlength="20" inputmode="numeric" placeholder="ഉദാ: 125" value="${esc(v.video_no||"")}"></label>
+    <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="vnosave">സേവ് ചെയ്യുക</button></div>`);
+  setTimeout(()=>$("#vno").focus(),60);
+  $("#vnosave").onclick=async()=>{
+    const n=$("#vno").value.trim().replace(/^#/,"");
+    const dup=n&&videos.find(x=>x.id!==v.id&&(x.video_no||"").toLowerCase()===n.toLowerCase());
+    if(dup&&!confirm(`#${n} എന്ന നമ്പർ "${dup.title}" എന്ന വീഡിയോക്ക് ഉണ്ട്. എന്നാലും ഇതിനും ഇടണോ?`))return;
+    $("#vnosave").disabled=true;
+    const {error}=await sb.rpc("vt_set_vno",{p_id:v.id,p_no:n});
+    if(error){$("#vnosave").disabled=false;return toast(errMsg(error),true);}
+    closeModal();toast("✔ സേവ് ചെയ്തു");load(true);
+  };
+}
 function bar(v){
   const s=STAGES[v.stage],open=openId===v.id,pc=pendingChanges(v),idx=ORDER.indexOf(v.stage),reel=isReel(v);
   const up=v.stage==="ready"&&(v.yt_at||v.fb_at||v.ig_at)?` · ${[v.yt_at&&"YT",v.fb_at&&"FB",v.ig_at&&"Insta"].filter(Boolean).join(" ")} ✓`:"";
   let h=`<div class="bar ${open?"open":""} ${needsMe(v)?"mine":""}" style="--k:${reel?"#c13584":"#2f6fd6"};--c:${s.c}" id="bar-${v.id}">
     <span class="ktag">${reel?"REEL":"LONG VIDEO"}</span>
-    <button class="bhead" data-open="${v.id}"><div class="bmain"><div class="btitle">${esc(v.title)}</div>
+    <button class="bhead" data-open="${v.id}"><div class="bmain"><div class="btitle">${vnoTag(v)}${esc(v.title)}</div>
       <div class="bstat"><span class="chip">${s.ml}${up}</span>${pc?` <span class="cnt">${pc} മാറ്റം</span>`:""}</div>
       <div class="bsub">${esc(nameOf(v.doctor_id))} · ചേർത്തത് ${fmt(v.created_at)}</div></div>
       <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>`;
   if(open){
     h+=`<div class="bbody"><div class="steps">${ORDER.map((st,i)=>`<i class="${i<idx?"done":i===idx?"cur":""}"></i>`).join("")}</div>`;
+    if(canVno())h+=`<button class="vnoedit" data-vno="${v.id}">🔢 വീഡിയോ നമ്പർ: <b>${v.video_no?esc(v.video_no):"ചേർക്കുക"}</b> ✏️</button>`;
     h+=body(v);
     if(isAdmin()||(v.doctor_id===me.user_id&&v.stage==="new"))h+=`<div class="more"><button class="lnk" data-menu="${v.id}">⋯</button></div>`;
     h+=`</div>`;
@@ -630,6 +651,7 @@ $("#main").addEventListener("click",async e=>{
   if(d.menu)return videoMenu(videos.find(v=>v.id===d.menu));
   if(d.assets)return assetsForm(videos.find(v=>v.id===d.assets));
   if(d.brief)return briefForm(videos.find(v=>v.id===d.brief));
+  if(d.vno)return vnoForm(videos.find(v=>v.id===d.vno));
   if(d.bcopy){const [id,f]=d.bcopy.split(":"),v=videos.find(x=>x.id===id);if(v?.[f]&&await copyText(v[f])){b.textContent="✓ Copied";b.classList.add("ok");setTimeout(()=>{b.textContent="📋 Copy";b.classList.remove("ok");},1800);}return;}
   if(d.diary!==undefined)return openDiary();
   if(d.idea!==undefined)return quickIdea();
@@ -905,7 +927,7 @@ function planCard(){
     if(!v)return `<div class="prow miss" style="--k:${reel?"#c13584":"#2f6fd6"}"><div class="pk">${lbl} · ${esc(nameOf(doc))}</div><div class="pt">⚠️ റെഡിയായത് ഇല്ല</div><small>ഡോക്ടറെ notification വഴി അറിയിക്കും (രാവിലെ 9 മണി)</small></div>`;
     const pf=reel?[["yt_at","YouTube"],["fb_at","Facebook"],["ig_at","Instagram"]]:[["yt_at","YouTube"],["fb_at","Facebook വീഡിയോ"]];
     const all=pf.every(([f])=>v[f]);
-    return `<button class="prow ${all?"ok":""}" style="--k:${reel?"#c13584":"#2f6fd6"}" data-open="${v.id}"><div class="pk">${lbl} · ${esc(nameOf(doc))}</div><div class="pt">${all?"✅ ":""}${esc(v.title)}</div><div class="pp">${pf.map(([f,l])=>`<span class="${v[f]?"on":""}">${v[f]?"✓":"○"} ${l}</span>`).join("")}</div></button>`;
+    return `<button class="prow ${all?"ok":""}" style="--k:${reel?"#c13584":"#2f6fd6"}" data-open="${v.id}"><div class="pk">${lbl} · ${esc(nameOf(doc))}</div><div class="pt">${all?"✅ ":""}${vnoTag(v)}${esc(v.title)}</div><div class="pp">${pf.map(([f,l])=>`<span class="${v[f]?"on":""}">${v[f]?"✓":"○"} ${l}</span>`).join("")}</div></button>`;
   };
   return `<div class="plan"><b>📅 ഇന്ന് അപ്‌ലോഡ് ചെയ്യാനുള്ളത് <small>${fmt(plan.day)}</small></b>${row(plan.long_video,plan.long_doctor,false)}${row(plan.reel_video,plan.reel_doctor,true)}</div>`;
 }
