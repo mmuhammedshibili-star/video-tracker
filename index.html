@@ -356,7 +356,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v2.8</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v2.9</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -478,7 +478,7 @@ async function load(silent){
     const ids=videos.filter(x=>x.stage==="discussion"||x.stage==="editing").map(x=>x.id);
     changes={};
     if(ids.length){const c=await sb.from("video_changes").select("id,video_id,body,done").in("video_id",ids).order("created_at");if(!c.error)c.data.forEach(r=>(changes[r.video_id]||=[]).push(r));}
-    if(!isUploader())await loadLastMsgs();
+    await loadLastMsgs();
     lastLoad=Date.now();render();
   }catch(e){if(!silent)toast(errMsg(e),true);}finally{busy=false;}
 }
@@ -531,7 +531,7 @@ function render(){
   }
   let list=base.filter(v=>view.tab==="pending"?pend(v):v.stage==="done");
   list=view.tab==="done"?list.sort((a,b)=>new Date(b.posted_at||b.updated_at)-new Date(a.posted_at||a.updated_at)):sortList(list);
-  const fab=$("#chatFab");fab.classList.toggle("hide",isUploader());fab.classList.toggle("on",page==="chat");
+  const fab=$("#chatFab");fab.classList.remove("hide");fab.classList.toggle("on",page==="chat");
   $("#chatDot").classList.toggle("hide",!videos.some(v=>canChat(v)&&unread(v)));
   $("#jobsItem").classList.toggle("hide",!isAdmin());
   if(page==="chat")return paint(h+chatPage(base));
@@ -744,7 +744,7 @@ $("#main").addEventListener("click",async e=>{
 /* ---------- DISCUSSION PAGE ---------- */
 const RAW_FOLDER="https://drive.google.com/drive/folders/1ouM45kx1CAqdX0ZEHtvo-HSRY9MbUQon";
 const REVIEW_FOLDER="https://drive.google.com/drive/folders/1Af-Cuxy3h8DtCwPvskRcWPybw-9sPaK9";
-const canChat=v=>isAdmin()||isEditor()||(me.role==="doctor"&&v.doctor_id===me.user_id);
+const canChat=v=>isAdmin()||isEditor()||isUploader()||(me.role==="doctor"&&v.doctor_id===me.user_id);
 const canConfirm=v=>isAdmin()||(me.role==="doctor"&&v.doctor_id===me.user_id);
 let page="home", chatTab="pending", chatId=null, chats={}, drafts={}, lastMsg={}, lastAny={}, newMsgs={}, planOpen=null;
 const seenKey=()=>"vt-seen-"+me.user_id;
@@ -807,7 +807,7 @@ function chatView(v){
       <span class="cav">${v.video_no?esc(v.video_no):"–"}</span>
       <span class="cbm"><b>${esc(v.title)}</b><small>${esc(nameOf(v.doctor_id))} · ${s.ml}</small></span></div>
     <div class="cicons">
-      ${b(v.raw_link?"on":"",`data-upl="${v.id}"`,icon("up"),"അപ്‌ലോഡ്")}
+      ${isUploader()?"":b(v.raw_link?"on":"",`data-upl="${v.id}"`,icon("up"),"അപ്‌ലോഡ്")}
       ${link?`<a class="ci on" href="${esc(link)}" target="_blank" rel="noopener">${icon("play")}<small>കാണുക</small></a>`:b("","data-nolink",icon("play"),"കാണുക")}
       ${canConfirm(v)?b(`${done?"ok":""} ${armed==="ok:"+v.id?"armed":""}`,`data-ok="${v.id}"`,icon("ok"),done?"ഓക്കെ":"കൺഫേം"):(done?`<span class="ci ok">${icon("ok")}<small>ഓക്കെ</small></span>`:"")}
       ${canVno()||canName(v)?b("",`data-menu="${v.id}"`,"<b>✏️</b>","തിരുത്തുക"):""}

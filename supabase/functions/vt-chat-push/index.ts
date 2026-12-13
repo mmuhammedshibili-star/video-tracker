@@ -21,7 +21,7 @@ Deno.serve(async (req: Request) => {
   if (!m || m.sender !== u.user.id) return j({ ok: false, error: "Not allowed" }, 403);
   const { data: v } = await admin.from("videos").select("id,title,doctor_id").eq("id", m.video_id).maybeSingle();
   const { data: team } = await admin.from("video_team").select("user_id,role,is_admin").eq("is_active", true);
-  const ids = (team || []).filter((t: any) => t.user_id !== m.sender && (t.is_admin || t.role === "editor" || t.user_id === v!.doctor_id))
+  const ids = (team || []).filter((t: any) => t.user_id !== m.sender && (t.is_admin || t.role === "editor" || t.role === "uploader" || t.user_id === v!.doctor_id))
     .map((t: any) => t.user_id);
   const { data: cfg } = await admin.from("push_config").select("*").limit(1).single();
   webpush.setVapidDetails(cfg.subject, cfg.vapid_public, cfg.vapid_private);
