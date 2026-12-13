@@ -271,6 +271,21 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 .toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#1d2622;color:#fff;padding:11px 16px;border-radius:10px;font-size:14px;z-index:60;max-width:90%;box-shadow:0 6px 20px rgba(0,0,0,.25);text-align:center}
 .toast.bad{background:var(--red)}
 .loading{text-align:center;color:var(--mut);padding:40px}
+.dl{display:flex;gap:6px;margin:4px 0 10px}
+.dlc{flex:1;display:flex;align-items:center;justify-content:space-between;gap:2px;border:1.5px solid var(--line);border-radius:10px;padding:2px 2px 2px 8px;background:#fff;font-size:13px;font-weight:700;color:var(--mut)}
+.dlc a,.dlc span{flex:1;padding:8px 0;text-decoration:none;color:inherit}
+.dlc.on{background:var(--gl);border-color:var(--g3);color:var(--g)}
+.dlc button{background:transparent;padding:6px;font-size:12px}
+.chat{margin-top:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.chath{display:flex;justify-content:space-between;width:100%;background:transparent;font-weight:800;font-size:13.5px;padding:9px 11px;color:var(--ink);text-align:left}
+.askcard .chath{padding:0;color:#8a560a}
+.msgs{max-height:260px;overflow-y:auto;padding:6px 10px;border-top:1px solid var(--line);background:#f8faf9;display:flex;flex-direction:column;gap:6px}
+.msg{align-self:flex-start;max-width:85%;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.msg.me{align-self:flex-end;background:var(--gl);border-color:#cfe3d8}
+.msg small{display:block;font-size:10.5px;color:var(--mut)}
+.chatin{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line)}
+.chatin textarea{flex:1;border:1.5px solid var(--line);border-radius:18px;padding:8px 12px;resize:none;outline:none}
+.chatin button{background:var(--g);color:#fff;width:42px;border-radius:50%;font-size:16px}
 </style>
 </head>
 <body>
@@ -479,6 +494,7 @@ function render(){
   h+=`<div class="seg pu"><button data-tab="pending" class="${view.tab==="pending"?"on":""}">⏳ Pending <span>${nP}</span></button><button data-tab="done" class="${view.tab==="done"?"on":""}">✅ Uploaded <span>${nD}</span></button></div>`;
   if(isUploader()||isAdmin())h+=planCard();
   if(isAdmin())h+=askCard();
+  if((isAdmin()||isEditor())&&view.tab==="pending")h+=stuckCard();
   if(tasks.length&&(isAdmin()||isEditor()||isUploader()))h+=tasksCard();
   let list=base.filter(v=>view.tab==="pending"?pend(v):v.stage==="done");
   list=view.tab==="done"?list.sort((a,b)=>new Date(b.posted_at||b.updated_at)-new Date(a.posted_at||a.updated_at)):sortList(list);
@@ -486,7 +502,10 @@ function render(){
   if(ov)h+=`<div class="detail">${bar(ov)}</div>`;
   const col=(k,label,arr)=>`<div class="col"><div class="colh" style="--k:${k}">${label}<span>${arr.length}</span></div>${arr.length?arr.map(mini).join(""):`<div class="cempty">${view.tab==="done"?"ഒന്നുമില്ല":"ഒന്നുമില്ല 🎉"}</div>`}</div>`;
   h+=`<div class="cols">${col("#2f6fd6","Long Videos",list.filter(v=>!isReel(v)))}${col("#c13584","Reels",list.filter(isReel))}</div>`;
+  const typing=document.activeElement?.dataset?.draft, pos=typing?document.activeElement.selectionStart:0;
   $("#main").innerHTML=h;
+  if(typing){const t=document.getElementById("msg-"+typing);if(t){t.focus();t.setSelectionRange(pos,pos);}}
+  const c=chatOpen();if(c){const box=document.getElementById("msgs-"+c);if(box)box.scrollTop=box.scrollHeight;loadChat(c);}
 }
 function mini(v){
   const s=STAGES[v.stage],reel=isReel(v),pc=pendingChanges(v);
@@ -547,7 +566,7 @@ function linksRow(v){
 
 function body(v){
   if(isUploader()&&!['ready','done'].includes(v.stage))return bodyCore(v);
-  return briefHtml(v)+assetChip(v)+bodyCore(v);
+  return driveRow(v)+briefHtml(v)+assetChip(v)+bodyCore(v)+chatHtml(v);
 }
 function bodyCore(v){
   const st=v.stage;
@@ -605,6 +624,10 @@ $("#main").addEventListener("click",async e=>{
   if(d.doc){view.doctor=view.doctor===d.doc?null:d.doc;openId=null;return render();}
   if(d.tab){view.tab=d.tab;openId=null;return render();}
   if(d.kind){kindF=d.kind;openId=null;return render();}
+  if(d.send)return sendMsg(d.send,b);
+  if(d.chatfold){chatShut[d.chatfold]=!chatShut[d.chatfold];return render();}
+  if(d.stuckfold!==undefined){stuckOpen=!stuckOpen;return render();}
+  if(d.link){const [id,w]=d.link.split(":");return linkForm(videos.find(v=>v.id===id),w);}
   if(d.open){openId=openId===d.open?null:d.open;writingFor=null;armed=null;render();if(openId)setTimeout(()=>document.getElementById("bar-"+openId)?.scrollIntoView({block:"start",behavior:"smooth"}),40);return;}
   if(d.arm){
     if(armed!==d.arm){armed=d.arm;render();setTimeout(()=>{if(armed===d.arm){armed=null;render();}},3500);return;}
@@ -660,6 +683,74 @@ $("#main").addEventListener("click",async e=>{
   if(d.tkfold!==undefined){tkOpen=!tkOpen;return render();}
   if(d.duties!==undefined)return dutiesForm();
 });
+
+/* ---------- DRIVE LINKS & CHAT ---------- */
+const RAW_FOLDER="https://drive.google.com/drive/folders/1ouM45kx1CAqdX0ZEHtvo-HSRY9MbUQon";
+const DLINKS=[["raw","raw_link","📁","Raw"],["review","review_link","▶️","Review"],["final","final_link","✅","Final"]];
+const canChat=v=>isAdmin()||isEditor()||(me.role==="doctor"&&v.doctor_id===me.user_id);
+let chats={}, chatShut={}, drafts={};
+function driveRow(v){
+  if(!canChat(v)&&!v.final_link)return "";
+  return `<div class="dl">${DLINKS.filter(d=>canChat(v)||d[0]==="final").map(([w,col,i,l])=>
+    `<div class="dlc ${v[col]?"on":""}">${v[col]?`<a href="${esc(v[col])}" target="_blank" rel="noopener">${i} ${l}</a>`:`<span>${i} ${l}</span>`}${canChat(v)?`<button data-link="${v.id}:${w}" aria-label="${l} ലിങ്ക്">✏️</button>`:""}</div>`).join("")}</div>`;
+}
+function linkForm(v,w){
+  const [,col,i,l]=DLINKS.find(d=>d[0]===w);
+  modal(`<h3>${i} ${l} ലിങ്ക്</h3><div class="note">${esc(v.title)}<br>Google Drive-ൽ വീഡിയോയുടെ "Share → Copy link" ഇവിടെ പേസ്റ്റ് ചെയ്യുക.</div>
+    ${w==="raw"?`<a class="lnk" href="${RAW_FOLDER}" target="_blank" rel="noopener">📂 Raw ഫോൾഡർ തുറക്കുക</a>`:""}
+    <label class="fld"><span>ലിങ്ക്</span><input id="dlv" inputmode="url" autocapitalize="none" value="${esc(v[col]||"")}"></label>
+    <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="dlsave">സേവ് ചെയ്യുക</button></div>`);
+  $("#dlsave").onclick=async()=>{
+    $("#dlsave").disabled=true;
+    const {error}=await sb.rpc("vt_set_link",{p_id:v.id,p_which:w,p_url:$("#dlv").value.trim()});
+    if(error){$("#dlsave").disabled=false;return toast(errMsg(error),true);}
+    closeModal();toast("✔ സേവ് ചെയ്തു");load(true);
+  };
+}
+const msgTime=t=>new Date(t).toLocaleString("en-GB",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+function msgsHtml(id){
+  const l=chats[id];
+  if(!l)return `<div class="cempty">ലോഡ് ആകുന്നു…</div>`;
+  if(!l.length)return `<div class="cempty">ചർച്ച ഇവിടെ തുടങ്ങാം</div>`;
+  return l.map(m=>`<div class="msg ${m.sender===me.user_id?"me":""}"><small>${esc(m.sender_name)} · ${msgTime(m.created_at)}</small>${esc(m.body)}</div>`).join("");
+}
+function chatHtml(v){
+  if(!canChat(v))return "";
+  const shut=chatShut[v.id];
+  return `<div class="chat"><button class="chath" data-chatfold="${v.id}">💬 ചർച്ച${chats[v.id]?.length?` (${chats[v.id].length})`:""}<span>${shut?"▲":"▼"}</span></button>
+    ${shut?"":`<div class="msgs" id="msgs-${v.id}">${msgsHtml(v.id)}</div><div class="chatin"><textarea id="msg-${v.id}" data-draft="${v.id}" rows="1" maxlength="2000" placeholder="മെസ്സേജ്…">${esc(drafts[v.id]||"")}</textarea><button data-send="${v.id}">➤</button></div>`}</div>`;
+}
+async function loadChat(id){
+  const {data,error}=await sb.from("video_messages").select("id,sender,sender_name,body,created_at").eq("video_id",id).order("created_at",{ascending:false}).limit(100);
+  if(error)return;
+  const l=data.reverse(),first=!chats[id],changed=first||l.length!==chats[id].length||l.at(-1)?.id!==chats[id].at(-1)?.id;
+  chats[id]=l;
+  const box=document.getElementById("msgs-"+id);
+  if(box&&(changed||!box.dataset.ready)){box.innerHTML=msgsHtml(id);box.dataset.ready=1;box.scrollTop=box.scrollHeight;}
+}
+const chatOpen=()=>{const v=openId&&videos.find(x=>x.id===openId);return v&&me&&canChat(v)&&!chatShut[openId]?openId:null;};
+setInterval(()=>{const id=chatOpen();if(id&&!document.hidden)loadChat(id);},15000);
+async function sendMsg(id,btn){
+  const body=(drafts[id]||"").trim();if(!body)return;
+  btn.disabled=true;
+  const {data,error}=await sb.rpc("vt_send_message",{p_id:id,p_body:body});
+  btn.disabled=false;
+  if(error)return toast(errMsg(error),true);
+  drafts[id]="";const t=document.getElementById("msg-"+id);if(t)t.value="";
+  api("vt-chat-push",{message_id:data}).catch(()=>{});
+  await loadChat(id);
+}
+$("#main").addEventListener("input",e=>{const id=e.target.dataset?.draft;if(id)drafts[id]=e.target.value;});
+
+/* videos that have not moved for 2+ days (owner and editor) */
+function stuckCard(){
+  const list=videos.filter(v=>!["ready","done"].includes(v.stage)&&(Date.now()-new Date(v.stage_at))/36e5>LATE_HOURS&&(!view.doctor||v.doctor_id===view.doctor))
+    .sort((a,b)=>new Date(a.stage_at)-new Date(b.stage_at));
+  if(!list.length)return "";
+  return `<div class="askcard"><button class="chath" data-stuckfold>⚠️ 2 ദിവസത്തിൽ കൂടുതൽ അനങ്ങാത്തവ (${list.length})<span>${stuckOpen?"▼":"▲"}</span></button>${stuckOpen?list.map(v=>
+    `<button class="askrow" data-tkopen="${v.id}"><span class="t">${vnoTag(v)}${esc(v.title)}</span><small>${esc(nameOf(v.doctor_id))} · ${STAGES[v.stage].ml} · ${ago(v.stage_at)}</small></button>`).join(""):""}</div>`;
+}
+let stuckOpen=false;
 
 /* ---------- THUMBNAILS & SEO ---------- */
 const BUCKET="vt-assets";
