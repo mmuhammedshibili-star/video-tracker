@@ -278,25 +278,36 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 .fab.cfab.on{background:#fff;color:var(--g);border:2px solid var(--g)}
 .fab .udot{position:absolute;top:4px;right:4px}
 .udot{width:11px;height:11px;border-radius:50%;background:#ff5a4f;flex:none}
-.cbar{position:relative;background:#fff;border:1.5px solid var(--line);border-left:6px solid var(--k);border-radius:14px;margin:0 0 10px;overflow:hidden;scroll-margin-top:70px}
-.cbh{display:flex;align-items:center;gap:10px;width:100%;background:transparent;text-align:left;color:var(--ink);padding:20px 12px 12px 10px}
-.cno{position:absolute;top:0;left:0;background:#1f2b26;color:#fff;font-size:11px;font-weight:800;min-width:34px;text-align:center;padding:1px 7px;border-radius:0 0 10px 0}
-.cbm{flex:1;min-width:0}.cbt{display:block;font-weight:800;font-size:16.5px;line-height:1.3;word-break:break-word}
-.cbm small{display:block;color:var(--mut);font-size:11px;margin-top:3px}.cbm small b{color:var(--c)}
-.chv{color:var(--mut);font-size:12px}
-.cicons{display:flex;gap:10px;justify-content:center;padding:8px;border-top:1px solid var(--line)}
-.ci{width:50px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--mut);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;text-decoration:none}
+.clist{background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.crow{display:flex;gap:11px;align-items:center;width:100%;background:transparent;text-align:left;color:var(--ink);padding:11px 12px;border-bottom:1px solid var(--line)}
+.crow:last-child{border-bottom:0}.crow:active{background:#f1f5f3}
+.cav{flex:none;width:48px;height:48px;border-radius:50%;background:var(--k);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cbm{flex:1;min-width:0;display:block}.cbm small{display:block;font-size:11px;color:var(--mut)}
+.ctop{display:flex;align-items:center;gap:8px}
+.cbt,.cprev{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbt{font-weight:800;font-size:16px}.cprev{font-size:13px;color:var(--mut)}.cprev b{color:var(--c)}
+.ctop time{font-size:11px;color:var(--mut)}.ctop time.new{color:#12964f;font-weight:700}
+.ncnt{font-style:normal;background:#1fae5b;color:#fff;font-size:11px;font-weight:800;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+#chatv{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:#efe9df}
+.chd{display:flex;align-items:center;gap:8px;background:var(--g);color:#fff;padding:9px 10px 9px 4px}
+.chd .cav{width:38px;height:38px;font-size:12px}
+.chd .cbm b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chd .cbm small{color:#cfe6da}
+.cicons{display:flex;gap:8px;justify-content:center;padding:8px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.ci{flex:1;max-width:84px;height:52px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:19px;text-decoration:none}
+.ci small{font-size:10px;font-weight:700}
 .ci.on{background:var(--gl);border-color:var(--g3);color:var(--g)}
 .ci.ok{background:var(--g);border-color:var(--g);color:#fff}
 .ci.armed{background:#0f8a52;color:#fff;animation:pulse .8s infinite}
-.chint{text-align:center;font-size:12px;color:#0f8a52;font-weight:700;padding-bottom:6px}
-.msgs{min-height:120px;max-height:50vh;overflow-y:auto;padding:6px 10px;border-top:1px solid var(--line);background:#f8faf9;display:flex;flex-direction:column;gap:6px}
-.msg{align-self:flex-start;max-width:85%;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:14px;white-space:pre-wrap;word-break:break-word}
-.msg.me{align-self:flex-end;background:var(--gl);border-color:#cfe3d8}
-.msg small{display:block;font-size:10.5px;color:var(--mut)}
-.chatin{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line)}
-.chatin textarea{flex:1;border:1.5px solid var(--line);border-radius:18px;padding:8px 12px;resize:none;outline:none}
-.chatin button{background:var(--g);color:#fff;width:42px;border-radius:50%;font-size:16px}
+.chint{text-align:center;font-size:12px;color:#0f8a52;font-weight:700;padding:4px;background:#fff}
+.msgs{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:5px;overscroll-behavior:contain}
+.day{align-self:center;background:#fff;color:var(--mut);font-size:11.5px;padding:3px 10px;border-radius:8px;margin:4px 0;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.msg{align-self:flex-start;max-width:82%;background:#fff;border-radius:4px 12px 12px 12px;padding:6px 9px 4px;font-size:14.5px;white-space:pre-wrap;word-break:break-word;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+.msg.me{align-self:flex-end;background:#d9fdd3;border-radius:12px 4px 12px 12px}
+.msg b{display:block;font-size:11.5px;color:var(--g3)}
+.msg small{display:block;text-align:right;font-size:10px;color:var(--mut)}
+.chatin{display:flex;gap:6px;align-items:flex-end;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+.chatin textarea{flex:1;min-width:0;border:0;border-radius:22px;padding:11px 14px;resize:none;outline:none;background:#fff;max-height:110px}
+.chatin button{flex:none;background:var(--g);color:#fff;width:44px;height:44px;border-radius:50%;font-size:17px}
 </style>
 </head>
 <body>
@@ -337,7 +348,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v2.5</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v2.6</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -528,9 +539,11 @@ function render(){
 }
 function paint(h){
   const typing=document.activeElement?.dataset?.draft, pos=typing?document.activeElement.selectionStart:0;
+  const old=$("#main .msgs"),keep=old&&old.scrollHeight-old.scrollTop-old.clientHeight>40?{id:old.id,top:old.scrollTop}:null;
   $("#main").innerHTML=h;
   if(typing){const t=document.getElementById("msg-"+typing);if(t){t.focus();t.setSelectionRange(pos,pos);}}
-  const c=chatOpen();if(c){const box=document.getElementById("msgs-"+c);if(box)box.scrollTop=box.scrollHeight;loadChat(c);}
+  const c=chatOpen();if(c){const box=document.getElementById("msgs-"+c);if(box)box.scrollTop=keep?.id===box.id?keep.top:box.scrollHeight;loadChat(c);}
+  document.body.style.overflow=c?"hidden":"";
 }
 function mini(v){
   const s=STAGES[v.stage],reel=isReel(v),pc=pendingChanges(v);
@@ -651,8 +664,9 @@ $("#main").addEventListener("click",async e=>{
   if(d.tab){view.tab=d.tab;openId=null;return render();}
   if(d.kind){kindF=d.kind;openId=null;return render();}
   if(d.send)return sendMsg(d.send,b);
-  if(d.chat){chatId=chatId===d.chat?null:d.chat;armed=null;if(chatId)markSeen(chatId);render();if(chatId)setTimeout(()=>document.getElementById("cbar-"+chatId)?.scrollIntoView({block:"start",behavior:"smooth"}),40);return;}
-  if(d.ctab){chatTab=d.ctab;chatId=null;return render();}
+  if(d.chat)return openChat(d.chat);
+  if(d.chatback!==undefined)return closeChat();
+  if(d.ctab){chatTab=d.ctab;return render();}
   if(d.upl)return uploadForm(videos.find(v=>v.id===d.upl));
   if(d.nolink!==undefined)return toast("എഡിറ്റ് ചെയ്ത വീഡിയോ ഇതുവരെ വന്നിട്ടില്ല");
   if(d.ok)return confirmVideo(d.ok);
@@ -719,15 +733,21 @@ const RAW_FOLDER="https://drive.google.com/drive/folders/1ouM45kx1CAqdX0ZEHtvo-H
 const REVIEW_FOLDER="https://drive.google.com/drive/folders/1Af-Cuxy3h8DtCwPvskRcWPybw-9sPaK9";
 const canChat=v=>isAdmin()||isEditor()||(me.role==="doctor"&&v.doctor_id===me.user_id);
 const canConfirm=v=>isAdmin()||(me.role==="doctor"&&v.doctor_id===me.user_id);
-let page="home", chatTab="pending", chatId=null, chats={}, drafts={}, lastMsg={}, planOpen=null;
+let page="home", chatTab="pending", chatId=null, chats={}, drafts={}, lastMsg={}, lastAny={}, newMsgs={}, planOpen=null;
 const seenKey=()=>"vt-seen-"+me.user_id;
 function seen(){try{return JSON.parse(localStorage.getItem(seenKey())||"{}");}catch{return {};}}
 function markSeen(id){try{const o=seen();o[id]=new Date().toISOString();localStorage.setItem(seenKey(),JSON.stringify(o));}catch{}}
 const unread=v=>!!lastMsg[v.id]&&new Date(lastMsg[v.id])>new Date(seen()[v.id]||0);
 async function loadLastMsgs(){
-  const {data,error}=await sb.from("video_messages").select("video_id,sender,created_at").order("created_at",{ascending:false}).limit(300);
+  const {data,error}=await sb.from("video_messages").select("video_id,sender,sender_name,body,created_at").order("created_at",{ascending:false}).limit(200);
   if(error)return;
-  lastMsg={};for(const m of data)if(m.sender!==me.user_id&&!lastMsg[m.video_id])lastMsg[m.video_id]=m.created_at;
+  const sn=seen();lastMsg={};lastAny={};newMsgs={};
+  for(const m of data){
+    if(!lastAny[m.video_id])lastAny[m.video_id]=m;
+    if(m.sender===me.user_id)continue;
+    if(!lastMsg[m.video_id])lastMsg[m.video_id]=m.created_at;
+    if(new Date(m.created_at)>new Date(sn[m.video_id]||0))newMsgs[m.video_id]=(newMsgs[m.video_id]||0)+1;
+  }
 }
 function goPage(p){
   if(page===p)p="home";
@@ -735,40 +755,59 @@ function goPage(p){
   if(page==="home")history.pushState({pg:1},"");
   page=p;openId=null;writingFor=null;armed=null;render();window.scrollTo(0,0);
 }
-window.addEventListener("popstate",()=>{if(!pad&&page!=="home"&&!history.state?.pg){page="home";chatId=null;render();}});
+window.addEventListener("popstate",()=>{
+  if(pad||page==="home")return;
+  if(!history.state?.pg){page="home";chatId=null;render();}
+  else if(chatId&&!history.state.ch){chatId=null;armed=null;render();}
+});
+function openChat(id){if(!history.state?.ch)history.pushState({pg:1,ch:1},"");chatId=id;armed=null;markSeen(id);render();}
+function closeChat(){if(history.state?.ch)history.back();else{chatId=null;armed=null;render();}}
 const msgTime=t=>new Date(t).toLocaleString("en-GB",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+const hm=t=>new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+const dayOf=t=>new Date(t).toLocaleDateString("en-GB");
+const shortWhen=t=>dayOf(t)===dayOf(Date.now())?hm(t):dayOf(t);
 function msgsHtml(id){
   const l=chats[id];
-  if(!l)return `<div class="cempty">ലോഡ് ആകുന്നു…</div>`;
-  if(!l.length)return `<div class="cempty">ചർച്ച ഇവിടെ തുടങ്ങാം</div>`;
-  return l.map(m=>`<div class="msg ${m.sender===me.user_id?"me":""}"><small>${esc(m.sender_name)} · ${msgTime(m.created_at)}</small>${esc(m.body)}</div>`).join("");
+  if(!l)return `<div class="day">ലോഡ് ആകുന്നു…</div>`;
+  if(!l.length)return `<div class="day">ചർച്ച ഇവിടെ തുടങ്ങാം</div>`;
+  let prev="";
+  return l.map(m=>{const d=dayOf(m.created_at),sep=d!==prev?`<div class="day">${d}</div>`:"";prev=d;const mine=m.sender===me.user_id;
+    return `${sep}<div class="msg ${mine?"me":""}">${mine?"":`<b>${esc(m.sender_name)}</b>`}${esc(m.body)}<small>${hm(m.created_at)}</small></div>`;}).join("");
 }
 const IC={up:`<path d="M12 19V5M5 12l7-7 7 7"/>`,play:`<path d="M7 4l13 8-13 8z"/>`,ok:`<path d="M4 12.5l5 5L20 6.5"/>`};
 const icon=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
-function chatBar(v){
-  const open=chatId===v.id,s=STAGES[v.stage],link=v.review_link||v.final_link,done=["confirmed","ready","done"].includes(v.stage);
-  let h=`<div class="cbar ${open?"open":""}" style="--k:${isReel(v)?"#c13584":"#2f6fd6"};--c:${s.c}" id="cbar-${v.id}">
-    <button class="cbh" data-chat="${v.id}"><span class="cno">${v.video_no?esc(v.video_no):"–"}</span>
-      <span class="cbm"><span class="cbt">${esc(v.title)}</span><small>${esc(nameOf(v.doctor_id))} · ${fmt(v.created_at)} · <b>${s.ml}</b></small></span>
-      ${unread(v)?`<i class="udot"></i>`:""}<span class="chv">${open?"▲":"▼"}</span></button>`;
-  if(open){
-    h+=`<div class="cicons">
-      <button class="ci ${v.raw_link?"on":""}" data-upl="${v.id}" aria-label="Drive-ലേക്ക് അപ്‌ലോഡ്">${icon("up")}</button>
-      ${link?`<a class="ci on" href="${esc(link)}" target="_blank" rel="noopener" aria-label="വീഡിയോ കാണുക">${icon("play")}</a>`:`<button class="ci" data-nolink aria-label="വീഡിയോ കാണുക">${icon("play")}</button>`}
-      ${canConfirm(v)?`<button class="ci ${done?"ok":""} ${armed==="ok:"+v.id?"armed":""}" data-ok="${v.id}" aria-label="കൺഫേം">${icon("ok")}</button>`:(done?`<span class="ci ok">${icon("ok")}</span>`:"")}
-      ${canVno()?`<button class="ci no" data-vno="${v.id}" aria-label="വീഡിയോ നമ്പർ">#</button>`:""}
+function chatRow(v){
+  const s=STAGES[v.stage],m=lastAny[v.id],n=newMsgs[v.id]||0;
+  return `<button class="crow" style="--k:${isReel(v)?"#c13584":"#2f6fd6"};--c:${s.c}" data-chat="${v.id}">
+    <span class="cav">${v.video_no?esc(v.video_no):"–"}</span>
+    <span class="cbm"><span class="ctop"><span class="cbt">${esc(v.title)}</span><time class="${n?"new":""}">${shortWhen(m?m.created_at:v.created_at)}</time></span>
+      <span class="ctop"><span class="cprev">${m?`${m.sender===me.user_id?"നിങ്ങൾ":esc(m.sender_name)}: ${esc(m.body.slice(0,80))}`:`<b>${s.ml}</b>`}</span>${n?`<i class="ncnt">${n}</i>`:""}</span>
+      <small>${esc(nameOf(v.doctor_id))} · ${fmt(v.created_at)}</small></span></button>`;
+}
+function chatView(v){
+  const s=STAGES[v.stage],link=v.review_link||v.final_link,done=["confirmed","ready","done"].includes(v.stage);
+  const b=(cls,attr,ic,label)=>`<button class="ci ${cls}" ${attr}>${ic}<small>${label}</small></button>`;
+  return `<div id="chatv" style="--k:${isReel(v)?"#c13584":"#2f6fd6"}">
+    <div class="chd"><button class="ib" data-chatback aria-label="പുറകോട്ട്"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
+      <span class="cav">${v.video_no?esc(v.video_no):"–"}</span>
+      <span class="cbm"><b>${esc(v.title)}</b><small>${esc(nameOf(v.doctor_id))} · ${s.ml}</small></span></div>
+    <div class="cicons">
+      ${b(v.raw_link?"on":"",`data-upl="${v.id}"`,icon("up"),"അപ്‌ലോഡ്")}
+      ${link?`<a class="ci on" href="${esc(link)}" target="_blank" rel="noopener">${icon("play")}<small>കാണുക</small></a>`:b("","data-nolink",icon("play"),"കാണുക")}
+      ${canConfirm(v)?b(`${done?"ok":""} ${armed==="ok:"+v.id?"armed":""}`,`data-ok="${v.id}"`,icon("ok"),done?"ഓക്കെ":"കൺഫേം"):(done?`<span class="ci ok">${icon("ok")}<small>ഓക്കെ</small></span>`:"")}
+      ${canVno()?b("",`data-vno="${v.id}"`,"<b>#</b>","നമ്പർ"):""}
     </div>${armed==="ok:"+v.id?`<div class="chint">കൺഫേം ചെയ്യാൻ ✔ ഒന്നുകൂടി അമർത്തുക</div>`:""}
     <div class="msgs" id="msgs-${v.id}">${msgsHtml(v.id)}</div>
-    <div class="chatin"><textarea id="msg-${v.id}" data-draft="${v.id}" rows="1" maxlength="2000" placeholder="മെസ്സേജ്…">${esc(drafts[v.id]||"")}</textarea><button data-send="${v.id}">➤</button></div>`;
-  }
-  return h+`</div>`;
+    <div class="chatin"><textarea id="msg-${v.id}" data-draft="${v.id}" rows="1" maxlength="2000" placeholder="മെസ്സേജ്…">${esc(drafts[v.id]||"")}</textarea><button data-send="${v.id}" aria-label="അയക്കുക">➤</button></div>
+  </div>`;
 }
 function chatPage(base){
   const nP=base.filter(v=>v.stage!=="done").length;
   let h=`<div class="seg pu"><button data-ctab="pending" class="${chatTab==="pending"?"on":""}">💬 Pending <span>${nP}</span></button><button data-ctab="done" class="${chatTab==="done"?"on":""}">✅ Uploaded <span>${base.length-nP}</span></button></div>`;
-  const t=v=>new Date(lastMsg[v.id]||v.created_at);
-  const list=base.filter(v=>canChat(v)&&(chatTab==="done"?v.stage==="done":v.stage!=="done")).sort((a,b)=>(unread(b)-unread(a))||t(b)-t(a));
-  return h+(list.length?list.map(chatBar).join(""):`<div class="empty">ഒന്നുമില്ല</div>`);
+  const t=v=>new Date(lastAny[v.id]?.created_at||v.created_at);
+  const list=base.filter(v=>canChat(v)&&(chatTab==="done"?v.stage==="done":v.stage!=="done")).sort((a,b)=>t(b)-t(a));
+  const open=chatId&&videos.find(v=>v.id===chatId&&canChat(v));
+  return h+(list.length?`<div class="clist">${list.map(chatRow).join("")}</div>`:`<div class="empty">ഒന്നുമില്ല</div>`)+(open?chatView(open):"");
 }
 function uploadForm(v){
   const rv=isAdmin()||isEditor();
@@ -799,12 +838,16 @@ async function confirmVideo(id){
   armed=null;return setStage(id,"confirmed");
 }
 async function loadChat(id){
-  const {data,error}=await sb.from("video_messages").select("id,sender,sender_name,body,created_at").eq("video_id",id).order("created_at",{ascending:false}).limit(100);
+  const have=chats[id],since=have?.length?have.at(-1).created_at:null;
+  let q=sb.from("video_messages").select("id,sender,sender_name,body,created_at").eq("video_id",id);
+  if(since)q=q.gt("created_at",since);
+  const {data,error}=await q.order("created_at",{ascending:false}).limit(100);
   if(error)return;
-  const l=data.reverse(),changed=!chats[id]||l.length!==chats[id].length||l.at(-1)?.id!==chats[id].at(-1)?.id;
-  chats[id]=l;markSeen(id);
+  const fresh=data.reverse().filter(m=>!(chats[id]||[]).some(x=>x.id===m.id));
+  const first=!chats[id];
+  chats[id]=[...(chats[id]||[]),...fresh];markSeen(id);delete newMsgs[id];
   const box=document.getElementById("msgs-"+id);
-  if(box&&(changed||!box.dataset.ready)){box.innerHTML=msgsHtml(id);box.dataset.ready=1;box.scrollTop=box.scrollHeight;}
+  if(box&&(first||fresh.length)){box.innerHTML=msgsHtml(id);box.scrollTop=box.scrollHeight;}
 }
 const chatOpen=()=>me&&page==="chat"&&chatId&&videos.some(v=>v.id===chatId)?chatId:null;
 setInterval(()=>{const id=chatOpen();if(id&&!document.hidden)loadChat(id);},15000);
@@ -818,6 +861,7 @@ async function sendMsg(id,btn){
   api("vt-chat-push",{message_id:data}).catch(()=>{});
   await loadChat(id);
 }
+$("#main").addEventListener("pointerdown",e=>{if(e.target.closest("[data-send]"))e.preventDefault();});
 $("#main").addEventListener("input",e=>{const id=e.target.dataset?.draft;if(id)drafts[id]=e.target.value;});
 
 /* videos that have not moved for 2+ days; shown to the owner on the menu page */
