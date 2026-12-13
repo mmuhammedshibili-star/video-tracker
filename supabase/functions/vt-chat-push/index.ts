@@ -30,7 +30,7 @@ Deno.serve(async (req: Request) => {
   await Promise.all((subs || []).map(async (s: any) => {
     try {
       await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-        JSON.stringify({ title: `💬 ${v!.title}`, body: `${m.sender_name}: ${m.body.slice(0, 140)}`, tag: `chat-${v!.id}`, url: `./?v=${v!.id}` }),
+        JSON.stringify({ title: `💬 ${v!.title}`, body: `${m.sender_name}: ${m.body.slice(0, 140)}`, tag: `chat-${v!.id}`, url: `./?c=${v!.id}` }),
         { TTL: 86400, urgency: "high" });
       sent++;
     } catch (_) { /* dead subscriptions are cleared by vt-push */ }
