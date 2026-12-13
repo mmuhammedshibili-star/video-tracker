@@ -3,7 +3,7 @@ import webpush from "npm:web-push@3.6.7";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const j = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...cors, "Content-Type": "application/json" } });
@@ -35,5 +35,13 @@ Deno.serve(async (req: Request) => {
       sent++;
     } catch (_) { /* dead subscriptions are cleared by vt-push */ }
   }));
+  // housekeeping: screenshots and voice notes of videos uploaded more than 7 days ago are erased
+  const cutoff = new Date(Date.now() - 7 * 864e5).toISOString();
+  const { data: old } = await admin.from("video_messages").select("id,media_path,videos!inner(stage,posted_at)")
+    .not("media_path", "is", null).eq("videos.stage", "done").lt("videos.posted_at", cutoff).limit(100);
+  if (old?.length) {
+    const { error } = await admin.storage.from("vt-chat").remove(old.map((x: any) => x.media_path));
+    if (!error) await admin.from("video_messages").update({ media_path: null }).in("id", old.map((x: any) => x.id));
+  }
   return j({ ok: true, sent });
 });

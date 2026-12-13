@@ -307,6 +307,14 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 .msg small{display:block;text-align:right;font-size:10px;color:var(--mut)}
 .chatin{display:flex;gap:6px;align-items:flex-end;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
 .chatin textarea{flex:1;min-width:0;border:0;border-radius:22px;padding:11px 14px;resize:none;outline:none;background:#fff;max-height:110px}
+.att{flex:none;width:40px;height:44px;display:flex;align-items:center;justify-content:center;color:#55665e;cursor:pointer}
+.chatin .snd{display:none}.chatin.has .snd{display:block}.chatin.has .mic{display:none}
+.chatin .mic{display:flex;align-items:center;justify-content:center}.chatin.has .mic{display:none}
+.chatin .rx{background:#fff;color:var(--red)}
+.recbar{flex:1;background:#fff;border-radius:22px;padding:11px 14px;color:var(--red);font-weight:700}
+.mimg{display:block;width:220px;max-width:100%;min-height:80px;max-height:300px;object-fit:cover;border-radius:8px;background:#e6ece9;cursor:pointer}
+.maud{background:var(--gl);color:var(--g);border-radius:18px;padding:8px 14px;font-weight:700}
+.aud{display:block;width:230px;max-width:100%;height:40px}.gone{color:var(--mut)}
 .chatin button{flex:none;background:var(--g);color:#fff;width:44px;height:44px;border-radius:50%;font-size:17px}
 </style>
 </head>
@@ -348,7 +356,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v2.6</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v2.7</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -542,7 +550,8 @@ function paint(h){
   const old=$("#main .msgs"),keep=old&&old.scrollHeight-old.scrollTop-old.clientHeight>40?{id:old.id,top:old.scrollTop}:null;
   $("#main").innerHTML=h;
   if(typing){const t=document.getElementById("msg-"+typing);if(t){t.focus();t.setSelectionRange(pos,pos);}}
-  const c=chatOpen();if(c){const box=document.getElementById("msgs-"+c);if(box)box.scrollTop=keep?.id===box.id?keep.top:box.scrollHeight;loadChat(c);}
+  const c=chatOpen();if(c){const box=document.getElementById("msgs-"+c);if(box){box.scrollTop=keep?.id===box.id?keep.top:box.scrollHeight;hydrate(box);}loadChat(c);}
+  if(rec&&rec.id!==c)stopRec(false);
   document.body.style.overflow=c?"hidden":"";
 }
 function mini(v){
@@ -666,6 +675,10 @@ $("#main").addEventListener("click",async e=>{
   if(d.send)return sendMsg(d.send,b);
   if(d.chat)return openChat(d.chat);
   if(d.chatback!==undefined)return closeChat();
+  if(d.mic)return startRec(d.mic);
+  if(d.recx!==undefined)return stopRec(false);
+  if(d.recsend!==undefined)return stopRec(true);
+  if(d.audio){try{const a=new Audio(await mediaUrl(d.audio));a.controls=true;a.className="aud";b.replaceWith(a);a.play().catch(()=>{});}catch{toast("തുറക്കാൻ പറ്റിയില്ല",true);}return;}
   if(d.ctab){chatTab=d.ctab;return render();}
   if(d.upl)return uploadForm(videos.find(v=>v.id===d.upl));
   if(d.nolink!==undefined)return toast("എഡിറ്റ് ചെയ്ത വീഡിയോ ഇതുവരെ വന്നിട്ടില്ല");
@@ -772,7 +785,9 @@ function msgsHtml(id){
   if(!l.length)return `<div class="day">ചർച്ച ഇവിടെ തുടങ്ങാം</div>`;
   let prev="";
   return l.map(m=>{const d=dayOf(m.created_at),sep=d!==prev?`<div class="day">${d}</div>`:"";prev=d;const mine=m.sender===me.user_id;
-    return `${sep}<div class="msg ${mine?"me":""}">${mine?"":`<b>${esc(m.sender_name)}</b>`}${esc(m.body)}<small>${hm(m.created_at)}</small></div>`;}).join("");
+    const content=m.media_path?(m.media_type==="image"?`<img class="mimg" data-media="${esc(m.media_path)}" alt="Screenshot">`:`<button class="maud" data-audio="${esc(m.media_path)}">▶ ${esc(m.body)}</button>`):
+      m.media_type?`<i class="gone">${esc(m.body)} · മായ്ച്ചു</i>`:esc(m.body);
+    return `${sep}<div class="msg ${mine?"me":""}">${mine?"":`<b>${esc(m.sender_name)}</b>`}${content}<small>${hm(m.created_at)}</small></div>`;}).join("");
 }
 const IC={up:`<path d="M12 19V5M5 12l7-7 7 7"/>`,play:`<path d="M7 4l13 8-13 8z"/>`,ok:`<path d="M4 12.5l5 5L20 6.5"/>`};
 const icon=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
@@ -795,12 +810,74 @@ function chatView(v){
       ${b(v.raw_link?"on":"",`data-upl="${v.id}"`,icon("up"),"അപ്‌ലോഡ്")}
       ${link?`<a class="ci on" href="${esc(link)}" target="_blank" rel="noopener">${icon("play")}<small>കാണുക</small></a>`:b("","data-nolink",icon("play"),"കാണുക")}
       ${canConfirm(v)?b(`${done?"ok":""} ${armed==="ok:"+v.id?"armed":""}`,`data-ok="${v.id}"`,icon("ok"),done?"ഓക്കെ":"കൺഫേം"):(done?`<span class="ci ok">${icon("ok")}<small>ഓക്കെ</small></span>`:"")}
-      ${canVno()?b("",`data-vno="${v.id}"`,"<b>#</b>","നമ്പർ"):""}
+      ${canVno()||canName(v)?b("",`data-menu="${v.id}"`,"<b>✏️</b>","തിരുത്തുക"):""}
     </div>${armed==="ok:"+v.id?`<div class="chint">കൺഫേം ചെയ്യാൻ ✔ ഒന്നുകൂടി അമർത്തുക</div>`:""}
     <div class="msgs" id="msgs-${v.id}">${msgsHtml(v.id)}</div>
-    <div class="chatin"><textarea id="msg-${v.id}" data-draft="${v.id}" rows="1" maxlength="2000" placeholder="മെസ്സേജ്…">${esc(drafts[v.id]||"")}</textarea><button data-send="${v.id}" aria-label="അയക്കുക">➤</button></div>
+    ${chatInput(v)}
   </div>`;
 }
+const mmss=n=>`${Math.floor(n/60)}:${String(n%60).padStart(2,"0")}`;
+const CAM=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 7h3l2-2.5h6L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>`;
+const MIC=`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
+function chatInput(v){
+  if(rec&&rec.id===v.id)return `<div class="chatin"><button class="rx" data-recx aria-label="ഒഴിവാക്കുക">✕</button><div class="recbar">● റെക്കോർഡിംഗ് <b id="rect">${mmss(rec.sec)}</b></div><button data-recsend aria-label="അയക്കുക">➤</button></div>`;
+  return `<div class="chatin ${(drafts[v.id]||"").trim()?"has":""}"><label class="att" aria-label="സ്ക്രീൻഷോട്ട്">${CAM}<input type="file" accept="image/*" data-pic="${v.id}" hidden></label>
+    <textarea id="msg-${v.id}" data-draft="${v.id}" rows="1" maxlength="2000" placeholder="മെസ്സേജ്…">${esc(drafts[v.id]||"")}</textarea>
+    <button class="snd" data-send="${v.id}" aria-label="അയക്കുക">➤</button><button class="mic" data-mic="${v.id}" aria-label="വോയിസ്">${MIC}</button></div>`;
+}
+
+/* files are private; each one is downloaded once and then kept on the phone (saves egress) */
+const mediaUrls={};
+async function mediaUrl(path){
+  if(mediaUrls[path])return mediaUrls[path];
+  const key=new URL("chat-media/"+path,location.href).href;let cache=null,blob=null;
+  try{cache=await caches.open("vt-chat");const hit=await cache.match(key);if(hit)blob=await hit.blob();}catch{}
+  if(!blob){
+    const {data,error}=await sb.storage.from("vt-chat").download(path);if(error)throw error;blob=data;
+    try{await cache?.put(key,new Response(blob,{headers:{"Content-Type":blob.type}}));}catch{}
+  }
+  return mediaUrls[path]=URL.createObjectURL(blob);
+}
+function hydrate(box){
+  box.querySelectorAll("img[data-media]:not([src])").forEach(async img=>{
+    try{img.onload=()=>{if(box.scrollHeight-box.scrollTop-box.clientHeight<img.height+80)box.scrollTop=box.scrollHeight;};img.src=await mediaUrl(img.dataset.media);}catch{img.alt="തുറക്കാൻ പറ്റിയില്ല";}
+  });
+}
+async function sendMedia(id,blob,type,ext,label){
+  const path=`${id}/${crypto.randomUUID()}.${ext}`;
+  toast("അയക്കുന്നു…");
+  const up=await sb.storage.from("vt-chat").upload(path,blob,{contentType:blob.type,cacheControl:"31536000"});
+  if(up.error)return toast(errMsg(up.error),true);
+  const {data,error}=await sb.rpc("vt_send_media",{p_id:id,p_path:path,p_type:type,p_body:label});
+  if(error){sb.storage.from("vt-chat").remove([path]).catch(()=>{});return toast(errMsg(error),true);}
+  api("vt-chat-push",{message_id:data}).catch(()=>{});
+  await loadChat(id);
+}
+let rec=null;
+async function startRec(id){
+  if(rec)return;
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true});}catch{return toast("മൈക്ക് അനുമതി കിട്ടിയില്ല",true);}
+  const type=["audio/webm;codecs=opus","audio/mp4","audio/ogg;codecs=opus"].find(t=>MediaRecorder.isTypeSupported(t));
+  if(!type){stream.getTracks().forEach(t=>t.stop());return toast("ഈ ഫോണിൽ വോയിസ് റെക്കോർഡ് ചെയ്യാൻ പറ്റില്ല",true);}
+  const r={id,sec:0,chunks:[],send:false,mr:new MediaRecorder(stream,{mimeType:type,audioBitsPerSecond:24000})};rec=r;
+  r.mr.ondataavailable=e=>{if(e.data.size)r.chunks.push(e.data);};
+  r.mr.onstop=()=>{
+    clearInterval(r.timer);stream.getTracks().forEach(t=>t.stop());rec=null;render();
+    if(!r.send||!r.chunks.length)return;
+    const base=type.split(";")[0],ext={"audio/webm":"webm","audio/mp4":"m4a","audio/ogg":"ogg"}[base];
+    sendMedia(id,new Blob(r.chunks,{type:base}),"audio",ext,`🎤 വോയിസ് ${mmss(r.sec)}`);
+  };
+  r.timer=setInterval(()=>{r.sec++;const el=$("#rect");if(el)el.textContent=mmss(r.sec);if(r.sec>=120)stopRec(true);},1000);
+  r.mr.start(1000);render();
+}
+function stopRec(send){if(!rec||rec.mr.state==="inactive")return;rec.send=send;rec.mr.stop();}
+$("#main").addEventListener("click",e=>{const i=e.target.closest("img.mimg");if(i?.src)modal(`<img src="${i.src}" style="display:block;max-width:100%;max-height:70vh;margin:0 auto"><div class="mrow"><button class="btn sec" data-close>അടയ്ക്കുക</button></div>`);});
+$("#main").addEventListener("change",async e=>{
+  const id=e.target.dataset?.pic,file=e.target.files?.[0];if(!id||!file)return;e.target.value="";
+  try{await sendMedia(id,await shrink(file,1080),"image","jpg","📷 സ്ക്രീൻഷോട്ട്");}catch(err){toast(errMsg(err),true);}
+});
+
 function chatPage(base){
   const nP=base.filter(v=>v.stage!=="done").length;
   let h=`<div class="seg pu"><button data-ctab="pending" class="${chatTab==="pending"?"on":""}">💬 Pending <span>${nP}</span></button><button data-ctab="done" class="${chatTab==="done"?"on":""}">✅ Uploaded <span>${base.length-nP}</span></button></div>`;
@@ -839,7 +916,7 @@ async function confirmVideo(id){
 }
 async function loadChat(id){
   const have=chats[id],since=have?.length?have.at(-1).created_at:null;
-  let q=sb.from("video_messages").select("id,sender,sender_name,body,created_at").eq("video_id",id);
+  let q=sb.from("video_messages").select("id,sender,sender_name,body,created_at,media_path,media_type").eq("video_id",id);
   if(since)q=q.gt("created_at",since);
   const {data,error}=await q.order("created_at",{ascending:false}).limit(100);
   if(error)return;
@@ -847,7 +924,7 @@ async function loadChat(id){
   const first=!chats[id];
   chats[id]=[...(chats[id]||[]),...fresh];markSeen(id);delete newMsgs[id];
   const box=document.getElementById("msgs-"+id);
-  if(box&&(first||fresh.length)){box.innerHTML=msgsHtml(id);box.scrollTop=box.scrollHeight;}
+  if(box&&(first||fresh.length)){box.innerHTML=msgsHtml(id);box.scrollTop=box.scrollHeight;hydrate(box);}
 }
 const chatOpen=()=>me&&page==="chat"&&chatId&&videos.some(v=>v.id===chatId)?chatId:null;
 setInterval(()=>{const id=chatOpen();if(id&&!document.hidden)loadChat(id);},15000);
@@ -857,12 +934,12 @@ async function sendMsg(id,btn){
   const {data,error}=await sb.rpc("vt_send_message",{p_id:id,p_body:body});
   btn.disabled=false;
   if(error)return toast(errMsg(error),true);
-  drafts[id]="";const t=document.getElementById("msg-"+id);if(t)t.value="";
+  drafts[id]="";const t=document.getElementById("msg-"+id);if(t){t.value="";t.parentNode.classList.remove("has");}
   api("vt-chat-push",{message_id:data}).catch(()=>{});
   await loadChat(id);
 }
 $("#main").addEventListener("pointerdown",e=>{if(e.target.closest("[data-send]"))e.preventDefault();});
-$("#main").addEventListener("input",e=>{const id=e.target.dataset?.draft;if(id)drafts[id]=e.target.value;});
+$("#main").addEventListener("input",e=>{const id=e.target.dataset?.draft;if(id){drafts[id]=e.target.value;e.target.parentNode.classList.toggle("has",!!e.target.value.trim());}});
 
 /* videos that have not moved for 2+ days; shown to the owner on the menu page */
 function stuckCard(){
@@ -1287,6 +1364,7 @@ function addForm(pre={}){
   let kind=pre.kind||(kindF==="reel"?"reel":"video");
   modal(`<h3>പുതിയത് ചേർക്കുക</h3>
     <div class="fld"><span>ഇനം</span><div class="pick"><button data-kd="video" class="${kind==="video"?"on":""}">🎬 വീഡിയോ</button><button data-kd="reel" class="${kind==="reel"?"on":""}">🎞️ റീൽ</button></div></div>
+    ${canVno()?`<label class="fld"><span>🔢 വീഡിയോ നമ്പർ (വേണമെങ്കിൽ)</span><input id="vnew" maxlength="20" inputmode="numeric" placeholder="ഉദാ: 125"></label>`:""}
     <label class="fld"><span>പേര്</span><input id="vt" maxlength="140" placeholder="ഉദാ: പ്രോസ്റ്റേറ്റ് വീക്കം" value="${esc(pre.title||"")}"></label>
     <div class="sech" style="margin-top:6px">📝 എഡിറ്റർക്കുള്ള വിവരങ്ങൾ <small style="color:var(--mut);font-weight:600">(വേണമെങ്കിൽ)</small></div>
     <div class="fld"><span class="fl"><i id="b1l" style="font-style:normal">${kind==="reel"?"🖼️ തമ്പ്നെയിലിൽ വരേണ്ട കണ്ടന്റ്":"▶ YouTube തമ്പ്നെയിലിൽ വരേണ്ട കണ്ടന്റ്"}</i>${askBtn("thumb")}</span><textarea id="b1" rows="2" placeholder="ഉദാ: വലിയ അക്ഷരത്തിൽ: ഈ 3 ലക്ഷണങ്ങൾ ശ്രദ്ധിക്കൂ"></textarea></div>
@@ -1310,9 +1388,13 @@ function addForm(pre={}){
   $("#vsave").onclick=async()=>{
     const title=$("#vt").value.trim();if(!title)return toast("പേര് എഴുതൂ",true);
     if(videos.find(x=>x.stage!=="done"&&x.title.trim().toLowerCase()===title.toLowerCase())&&!confirm("ഇതേ പേരിൽ ഒരു വീഡിയോ ഉണ്ട്. എന്നാലും ചേർക്കണോ?"))return;
+    const num=($("#vnew")?.value||"").trim().replace(/^#/,"");
+    const dup=num&&videos.find(x=>(x.video_no||"").toLowerCase()===num.toLowerCase());
+    if(dup&&!confirm(`#${num} എന്ന നമ്പർ "${dup.title}" എന്ന വീഡിയോക്ക് ഉണ്ട്. എന്നാലും ഇതിനും ഇടണോ?`))return;
     $("#vsave").disabled=true;
     const {data,error}=await sb.rpc("vt_add_video",{p_title:title,p_doctor:$("#vd")?.value||def,p_source:sel.telegram&&sel.system?"both":sel.system?"system":"telegram",p_direct:direct,p_kind:kind});
     if(error){toast(errMsg(error),true);$("#vsave").disabled=false;return;}
+    if(num){const r=await sb.rpc("vt_set_vno",{p_id:data,p_no:num});if(r.error)toast("നമ്പർ സേവ് ആയില്ല: "+errMsg(r.error),true);}
     const br=["b1","b2","b3","b4"].map(id=>$("#"+id).value.trim());
     if(br.some(Boolean)){const r2=await sb.rpc("vt_set_brief",{p_id:data,p_thumb:br[0],p_caption:br[1],p_fb:kind==="reel"?"":br[2],p_fb_thumb:kind==="reel"?"":br[3]});if(r2.error)toast("നിർദ്ദേശം സേവ് ആയില്ല: "+errMsg(r2.error),true);}
     const ak=getAsk?getAsk().filter(k=>kind!=="reel"||["thumb","caption"].includes(k)):[];
@@ -1320,15 +1402,32 @@ function addForm(pre={}){
     closeModal();toast(direct?"⏩ അപ്‌ലോഡർക്ക് അയച്ചു":"✔ എഡിറ്റർക്ക് അയച്ചു");notify(data,direct?"ready":"new");if(pre.onDone)pre.onDone(data);load(true);
   };
 }
+const canName=v=>isAdmin()||v.doctor_id===me.user_id||v.created_by===me.user_id;
 function videoMenu(v){
-  modal(`<h3>${esc(v.title)}</h3>
-    <label class="fld"><span>പേര്</span><input id="et" value="${esc(v.title)}"></label>
-    <button class="btn" id="esave">പേര് സേവ് ചെയ്യുക</button>
-    ${isAdmin()?`<label class="fld" style="margin-top:14px"><span>Stage</span><select id="es">${ORDER.map(s=>`<option value="${s}" ${s===v.stage?"selected":""}>${STAGES[s].ml}</option>`).join("")}</select></label><button class="btn sec" id="estage">Stage മാറ്റുക</button>`:""}
-    <button class="btn" id="edel" style="background:var(--red);margin-top:14px">🗑 Delete</button>`);
-  $("#esave").onclick=async()=>{const {error}=await sb.rpc("vt_edit_video",{p_id:v.id,p_title:$("#et").value,p_note:v.note});if(error)return toast(errMsg(error),true);closeModal();toast("Saved");load(true);};
+  const locked=["ready","done"].includes(v.stage),canDel=isAdmin()||(v.doctor_id===me.user_id&&v.stage==="new");
+  modal(`<h3>✏️ വീഡിയോ തിരുത്തുക</h3>
+    ${canVno()?`<label class="fld"><span>🔢 വീഡിയോ നമ്പർ</span><input id="en" maxlength="20" inputmode="numeric" value="${esc(v.video_no||"")}"></label>`:""}
+    ${canName(v)?`<label class="fld"><span>പേര്</span><input id="et" maxlength="140" value="${esc(v.title)}"></label>`:""}
+    ${isAdmin()?`<label class="fld"><span>ഇനം</span><select id="ek" ${locked?"disabled":""}><option value="video" ${isReel(v)?"":"selected"}>🎬 വീഡിയോ</option><option value="reel" ${isReel(v)?"selected":""}>🎞️ റീൽ</option></select></label>
+    <label class="fld"><span>ഡോക്ടർ</span><select id="ed">${doctors().map(d=>`<option value="${d.user_id}" ${d.user_id===v.doctor_id?"selected":""}>${esc(d.display_name)}</option>`).join("")}</select></label>`:""}
+    <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="esave">സേവ് ചെയ്യുക</button></div>
+    ${isAdmin()?`<label class="fld" style="margin-top:14px"><span>Stage</span><select id="es">${ORDER.map(st=>`<option value="${st}" ${st===v.stage?"selected":""}>${STAGES[st].ml}</option>`).join("")}</select></label><button class="btn sec" id="estage">Stage മാറ്റുക</button>`:""}
+    ${canDel?`<button class="btn" id="edel" style="background:var(--red);margin-top:14px">🗑 Delete</button>`:""}`);
+  $("#esave").onclick=async()=>{
+    const title=$("#et")?$("#et").value.trim():v.title,num=$("#en")?$("#en").value.trim().replace(/^#/,""):(v.video_no||"");
+    if(!title)return toast("പേര് എഴുതൂ",true);
+    const dup=num&&num!==(v.video_no||"")&&videos.find(x=>x.id!==v.id&&(x.video_no||"").toLowerCase()===num.toLowerCase());
+    if(dup&&!confirm(`#${num} എന്ന നമ്പർ "${dup.title}" എന്ന വീഡിയോക്ക് ഉണ്ട്. എന്നാലും ഇതിനും ഇടണോ?`))return;
+    const calls=[];
+    if(title!==v.title)calls.push(["vt_edit_video",{p_id:v.id,p_title:title,p_note:v.note}]);
+    if(num!==(v.video_no||""))calls.push(["vt_set_vno",{p_id:v.id,p_no:num}]);
+    if($("#ek")&&($("#ek").value!==(isReel(v)?"reel":"video")||$("#ed").value!==v.doctor_id))calls.push(["vt_set_kind_doctor",{p_id:v.id,p_kind:$("#ek").value,p_doctor:$("#ed").value}]);
+    $("#esave").disabled=true;
+    for(const [fn,args] of calls){const {error}=await sb.rpc(fn,args);if(error){$("#esave").disabled=false;return toast(errMsg(error),true);}}
+    closeModal();toast("✔ സേവ് ചെയ്തു");load(true);
+  };
   if($("#estage"))$("#estage").onclick=async()=>{closeModal();await setStage(v.id,$("#es").value);};
-  $("#edel").onclick=async()=>{if(!confirm("Delete ചെയ്യണോ?"))return;const fp=[v.yt_thumb_path,v.ig_thumb_path,v.fb_thumb_path].filter(Boolean);if(fp.length)await sb.storage.from(BUCKET).remove(fp).catch(()=>{});const {error}=await sb.rpc("vt_delete_video",{p_id:v.id});if(error)return toast(errMsg(error),true);closeModal();openId=null;load(true);};
+  if($("#edel"))$("#edel").onclick=async()=>{if(!confirm("Delete ചെയ്യണോ?"))return;const fp=[v.yt_thumb_path,v.ig_thumb_path,v.fb_thumb_path].filter(Boolean);if(fp.length)await sb.storage.from(BUCKET).remove(fp).catch(()=>{});const cm=await sb.from("video_messages").select("media_path").eq("video_id",v.id).not("media_path","is",null);if(cm.data?.length)await sb.storage.from("vt-chat").remove(cm.data.map(m=>m.media_path)).catch(()=>{});const {error}=await sb.rpc("vt_delete_video",{p_id:v.id});if(error)return toast(errMsg(error),true);closeModal();openId=null;if(chatId===v.id)closeChat();load(true);};
 }
 function teamForm(){
   const list=[...team].sort((a,b)=>(b.is_active-a.is_active)||a.role.localeCompare(b.role)||a.sort_order-b.sort_order);
