@@ -356,7 +356,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v2.7</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v2.8</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -857,10 +857,10 @@ let rec=null;
 async function startRec(id){
   if(rec)return;
   let stream;
-  try{stream=await navigator.mediaDevices.getUserMedia({audio:true});}catch{return toast("മൈക്ക് അനുമതി കിട്ടിയില്ല",true);}
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});}catch{return toast("മൈക്ക് അനുമതി കിട്ടിയില്ല",true);}
   const type=["audio/webm;codecs=opus","audio/mp4","audio/ogg;codecs=opus"].find(t=>MediaRecorder.isTypeSupported(t));
   if(!type){stream.getTracks().forEach(t=>t.stop());return toast("ഈ ഫോണിൽ വോയിസ് റെക്കോർഡ് ചെയ്യാൻ പറ്റില്ല",true);}
-  const r={id,sec:0,chunks:[],send:false,mr:new MediaRecorder(stream,{mimeType:type,audioBitsPerSecond:24000})};rec=r;
+  const r={id,sec:0,chunks:[],send:false,mr:new MediaRecorder(stream,{mimeType:type,audioBitsPerSecond:48000})};rec=r;
   r.mr.ondataavailable=e=>{if(e.data.size)r.chunks.push(e.data);};
   r.mr.onstop=()=>{
     clearInterval(r.timer);stream.getTracks().forEach(t=>t.stop());rec=null;render();
