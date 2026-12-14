@@ -356,7 +356,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v2.9</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.0</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -744,6 +744,7 @@ $("#main").addEventListener("click",async e=>{
 /* ---------- DISCUSSION PAGE ---------- */
 const RAW_FOLDER="https://drive.google.com/drive/folders/1ouM45kx1CAqdX0ZEHtvo-HSRY9MbUQon";
 const REVIEW_FOLDER="https://drive.google.com/drive/folders/1Af-Cuxy3h8DtCwPvskRcWPybw-9sPaK9";
+const RAW_SUB=Object.fromEntries(Object.entries({shibili_long:"19FRgzfETa7KYSClBQDXv76u1lObzURgm",shibili_reel:"17Aws5iRVycpiJiRMyhqsQbyE2XT_cdXa",sahla_long:"1qWlal2WcDpuCN_x5xazcY5aWQSnnx9Du",sahla_reel:"1x7jYCu7z0En9rmQLi9al6l1YrgwjugTf"}).map(([k,i])=>[k,"https://drive.google.com/drive/folders/"+i]));
 const canChat=v=>isAdmin()||isEditor()||isUploader()||(me.role==="doctor"&&v.doctor_id===me.user_id);
 const canConfirm=v=>isAdmin()||(me.role==="doctor"&&v.doctor_id===me.user_id);
 let page="home", chatTab="pending", chatId=null, chats={}, drafts={}, lastMsg={}, lastAny={}, newMsgs={}, planOpen=null;
@@ -888,10 +889,25 @@ function chatPage(base){
 }
 function uploadForm(v){
   const rv=isAdmin()||isEditor();
+  let raw=RAW_FOLDER;
+  const doc=/sahla/i.test(team.find(m=>m.user_id===v.doctor_id)?.display_name||"")?"sahla":"shibili";
+  const own=`${doc}_${v.kind==="reel"?"reel":"long"}`;
+  if(rv||me.role==="doctor")raw=RAW_SUB[own];
   const block=(w,title,folder,val)=>`<div class="sech">${title}</div><a class="btn sec ulink" href="${folder}" target="_blank" rel="noopener">⬆️ Drive ഫോൾഡർ തുറന്ന് അപ്‌ലോഡ് ചെയ്യുക</a>
-    <label class="fld"><span>അപ്‌ലോഡ് ചെയ്ത ശേഷം ലിങ്ക് പേസ്റ്റ് ചെയ്യുക</span><input id="u-${w}" inputmode="url" autocapitalize="none" value="${esc(val||"")}"></label>`;
-  modal(`<h3>⬆️ അപ്‌ലോഡ്</h3><div class="note">${esc(v.title)}</div>${block("raw","📁 Raw വീഡിയോ",RAW_FOLDER,v.raw_link)}${rv?block("review","▶️ എഡിറ്റ് ചെയ്ത വീഡിയോ",REVIEW_FOLDER,v.review_link):""}
+    <div class="note" id="df-${w}" hidden></div>
+    <label class="fld"><span>ലിങ്ക് തനിയെ വന്നില്ലെങ്കിൽ മുകളിലെ ഫയൽ തൊടുക, അല്ലെങ്കിൽ പേസ്റ്റ് ചെയ്യുക</span><input id="u-${w}" inputmode="url" autocapitalize="none" value="${esc(val||"")}"></label>`;
+  modal(`<h3>⬆️ അപ്‌ലോഡ്</h3><div class="note">${esc(v.title)}</div>${block("raw","📁 Raw വീഡിയോ",raw,v.raw_link)}${rv?block("review","▶️ എഡിറ്റ് ചെയ്ത വീഡിയോ",REVIEW_FOLDER,v.review_link):""}
     <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="usave">സേവ് ചെയ്യുക</button></div>`);
+  // files already in the Drive folders: tap one instead of pasting a link
+  sb.from("drive_files").select("folder,name,url").in("folder",[own,"raw","review"]).order("created_at",{ascending:false}).limit(60).then(({data})=>{
+    for(const w of rv?["raw","review"]:["raw"]){
+      const box=$("#df-"+w),list=(data||[]).filter(f=>w==="review"?f.folder==="review":f.folder!=="review").slice(0,8);
+      if(!box||!list.length)continue;
+      box.innerHTML=list.map(f=>`<button type="button" class="btn sec" style="display:block;width:100%;text-align:left;margin:4px 0" data-df="${esc(f.url)}">🎬 ${esc(f.name)}</button>`).join("");
+      box.hidden=false;
+      box.onclick=e=>{const b=e.target.closest("[data-df]");if(b){$("#u-"+w).value=b.dataset.df;toast("✔ തിരഞ്ഞെടുത്തു. സേവ് അമർത്തുക");}};
+    }
+  });
   $("#usave").onclick=async()=>{
     const btn=$("#usave");btn.disabled=true;
     for(const w of rv?["raw","review"]:["raw"]){
