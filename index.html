@@ -293,7 +293,8 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 .chd .cav{width:38px;height:38px;font-size:14px;border:2px solid #fff}
 .cav{font-size:16px}.cav.gr{background:#12964f}.cav.rd{background:#d93636}
 .prof{display:flex;align-items:center;gap:8px;flex:1;min-width:0;background:transparent;color:inherit;text-align:left;padding:0}
-.phead{display:flex;gap:12px;align-items:center;margin-bottom:12px}.phead b{display:block;font-size:16px}.phead small{color:var(--mut)}
+.phead{display:flex;gap:12px;align-items:center;margin-bottom:12px}.phead b{display:block;font-size:16px}.phead small{display:block;color:var(--mut)}
+.phead .pn{flex:1;min-width:0}.kebab{flex:none;align-self:flex-start;width:40px;height:40px;border-radius:50%;background:#eef2f0;color:var(--ink);font-size:24px;font-weight:900;line-height:1}
 #chatFab .hm,#chatFab.tohome .ch{display:none}#chatFab.tohome .hm{display:block}
 .chd .cbm b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chd .cbm small{color:#cfe6da}
 .cicons{display:flex;gap:8px;justify-content:center;padding:8px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
@@ -360,7 +361,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.2</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.3</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -1365,15 +1366,15 @@ function briefForm(v){
   if(!v)return;
   const edit=canBrief(v),noteEdit=canName(v)&&v.stage!=="done";
   const ro=t=>`<div class="note" style="white-space:pre-wrap">${t?esc(t):"—"}</div>`;
-  modal(`<div class="phead"><span class="cav ${cavCls(v)}">${v.video_no?esc(v.video_no):"–"}</span><span><b>${esc(v.title)}</b><small>${esc(nameOf(v.doctor_id))} · ${isReel(v)?"റീൽ":"വീഡിയോ"} · ${STAGES[v.stage].ml}</small></span></div>
+  const canEd=canVno()||canName(v);
+  modal(`<div class="phead"><span class="cav ${cavCls(v)}">${v.video_no?esc(v.video_no):"–"}</span><span class="pn" id="pf-name"><b>${esc(v.title)}</b><small>${esc(nameOf(v.doctor_id))} · ${isReel(v)?"റീൽ":"വീഡിയോ"} · ${STAGES[v.stage].ml}</small></span>${canEd?`<button class="kebab" id="pf-menu" aria-label="തിരുത്തുക">⋮</button>`:""}</div>
     ${briefDefs(v).map(([f,l])=>{const asked=(v.brief_ask||[]).includes(ASKF[f]);return `<div class="fld"><span class="fl">${l}${isAdmin()&&asked?` <em class="askedtag">🙋 ചോദിച്ചത്</em>`:""}${edit?askBtn(ASKF[f],asked):""}</span>${edit?`<textarea id="bf-${f}" rows="${f.endsWith("thumb")?2:3}">${esc(v[f]||"")}</textarea>`:ro(v[f])}</div>`;}).join("")}
     <div class="fld"><span class="fl">📌 മറ്റുള്ളവ</span>${noteEdit?`<textarea id="bf-note" rows="3">${esc(v.note||"")}</textarea>`:ro(v.note)}</div>
     ${linksRow(v)}
     ${canAttach(v)||hasAssets(v)?`<button class="btn sec" id="pf-assets">📎 തമ്പ്നെയിൽ ഫോട്ടോ & SEO</button>`:""}
-    ${canVno()||canName(v)?`<button class="btn sec" id="pf-menu" style="margin-top:8px">✏️ പേര് / നമ്പർ</button>`:""}
     <div class="mrow"><button class="btn sec" data-close>അടയ്ക്കുക</button>${edit||noteEdit?`<button class="btn" id="bfsave">സേവ് ചെയ്യുക</button>`:""}</div>`);
   if($("#pf-assets"))$("#pf-assets").onclick=()=>assetsForm(v);
-  if($("#pf-menu"))$("#pf-menu").onclick=()=>videoMenu(v);
+  if(canEd)$("#pf-menu").onclick=$("#pf-name").onclick=()=>videoMenu(v);
   if(!$("#bfsave"))return;
   const getAsk=edit&&canAsk()?wireAsk(v.brief_ask,{thumb:"bf-brief_thumb",caption:"bf-brief_caption",fb:"bf-brief_fb",fb_thumb:"bf-brief_fb_thumb"}):null;
   $("#bfsave").onclick=async()=>{
