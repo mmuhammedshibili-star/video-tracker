@@ -1,0 +1,3 @@
+-- Applied via Supabase MCP (migration confirm_goes_to_uploader):
+-- vt_set_stage: confirmed goes to ready; a long video confirmed on a _PREVIEW stays confirmed and posts an OK
+-- message for the chat task; trigger vt_final_to_uploader moves it to ready when final_link arrives.

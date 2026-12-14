@@ -361,7 +361,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.3</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.4</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -650,11 +650,12 @@ function bodyCore(v){
 function doctorBody(v,st,mine){
   if(st==="discussion"&&mine){
     if(writingFor===v.id)return changesList(v,false,true)+`<textarea class="cin" id="cin" placeholder="ഓരോ മാറ്റവും ഓരോ വരിയിൽ"></textarea><div class="row2"><button class="big warn" data-savechg="${v.id}">എഡിറ്റർക്ക് അയക്കുക</button><button class="big" style="background:#eef2f0;color:var(--ink);flex:0 0 90px" data-cancel>✕</button></div>`;
-    return changesList(v,false,true)+`<div class="row2">${confirmBtn(`${v.id}:confirmed`,isReel(v)?"✅ കൺഫേം ചെയ്ത് അപ്‌ലോഡർക്ക് അയക്കുക":"✅ കൺഫേം ചെയ്യുക")}<button class="big warn" data-write="${v.id}">✍️ മാറ്റം പറയുക</button></div>`;
+    return changesList(v,false,true)+`<div class="row2">${confirmBtn(`${v.id}:confirmed`,"✅ കൺഫേം ചെയ്ത് അപ്‌ലോഡർക്ക് അയക്കുക")}<button class="big warn" data-write="${v.id}">✍️ മാറ്റം പറയുക</button></div>`;
   }
   if(st==="confirmed"&&mine&&!(v.t_yt_thumb||v.t_fb_thumb||v.t_seo||v.t_fb_video))return waitLine("എഡിറ്റർ: തമ്പ്നെയിൽ, SEO, FB വീഡിയോ")+`<button class="undo" data-mv="${v.id}:discussion">↩ കൺഫേം തിരിച്ചെടുക്കുക</button>`;
-  const who={new:"എഡിറ്റിംഗ് തുടങ്ങിയിട്ടില്ല",editing:"എഡിറ്റർ എഡിറ്റ് ചെയ്യുന്നു",discussion:"ഡിസ്കഷനിൽ",confirmed:`എഡിറ്റർ: ${TASKS.filter(t=>v[t[1]]).length}/4`,ready:`അപ്‌ലോഡർ: ${v.yt_at?"YouTube ✓ ":""}${v.fb_at?"FB ✓ ":""}${v.ig_at?"Insta ✓":""}`,done:"കഴിഞ്ഞു"}[st];
-  return (st==="done"?"":waitLine(who))+changesList(v,false,false)+linksRow(v);
+  const who={new:"എഡിറ്റിംഗ് തുടങ്ങിയിട്ടില്ല",editing:"എഡിറ്റർ എഡിറ്റ് ചെയ്യുന്നു",discussion:"ഡിസ്കഷനിൽ",confirmed:"Full video തയ്യാറാകുന്നു",ready:`അപ്‌ലോഡർ: ${v.yt_at?"YouTube ✓ ":""}${v.fb_at?"FB ✓ ":""}${v.ig_at?"Insta ✓":""}`,done:"കഴിഞ്ഞു"}[st];
+  const back=mine&&(st==="ready"||st==="confirmed")&&!(v.yt_at||v.fb_at||v.ig_at)?`<button class="undo" data-mv="${v.id}:discussion">↩ കൺഫേം തിരിച്ചെടുക്കുക</button>`:"";
+  return (st==="done"?"":waitLine(who))+changesList(v,false,false)+linksRow(v)+back;
 }
 function tilesHtml(v){return `<div class="tiles">${TASKS.map(([k,col,i,l])=>`<button class="tile ${v[col]?"on":""}" data-task="${v.id}:${k}:${v[col]?0:1}" ${v.stage==="ready"&&(v.yt_at||v.fb_at)?"disabled":""}><span class="i">${i}</span>${l}</button>`).join("")}</div>`;}
 function upRow(v,p,name){
@@ -664,15 +665,29 @@ function upRow(v,p,name){
 }
 
 /* ---------- ACTIONS ---------- */
+const noThumb=v=>!(v.yt_thumb_path||v.ig_thumb_path||v.fb_thumb_path||v.brief_thumb||v.brief_fb_thumb);
+/* confirming sends to the uploader, so ask about the thumbnail first */
 async function setStage(id,stage){
+  const v=videos.find(x=>x.id===id);
+  if(stage==="confirmed"&&v&&noThumb(v)){
+    modal(`<h3>🖼️ തമ്പ്നെയിൽ ആഡ് ചെയ്യണ്ടേ?</h3><div class="note">${esc(v.title)}<br>തമ്പ്നെയിൽ ഒന്നും കൊടുത്തിട്ടില്ല.</div>
+      <button class="btn" id="th-add">തമ്പ്നെയിൽ ചേർക്കാം</button><button class="btn sec" id="th-skip" style="margin-top:8px">വേണ്ട, കൺഫേം ചെയ്യൂ</button>`);
+    $("#th-add").onclick=()=>briefForm(v);
+    $("#th-skip").onclick=()=>{closeModal();sendStage(id,stage);};
+    return;
+  }
+  return sendStage(id,stage);
+}
+async function sendStage(id,stage){
   const {error}=await sb.rpc("vt_set_stage",{p_id:id,p_stage:stage});
   if(error){toast(errMsg(error),true);return load(true);}
-  const rl=isReel(videos.find(x=>x.id===id)||{});
-  toast(rl&&stage==="confirmed"?"✔ അപ്‌ലോഡർക്ക് അയച്ചു":"✔ "+STAGES[stage].ml);
-  if(stage==="discussion")notify(id,"discussion");
-  if(stage==="confirmed")notify(id,rl?"ready":"confirmed");
-  if(stage==="ready")notify(id,"ready");
   await load(true);
+  if(stage==="discussion")notify(id,"discussion");
+  if(stage==="ready")notify(id,"ready");
+  if(stage!=="confirmed")return toast("✔ "+STAGES[stage].ml);
+  const ready=videos.find(x=>x.id===id)?.stage==="ready";
+  toast(ready?"✔ അപ്‌ലോഡർക്ക് അയച്ചു":"✔ കൺഫേം ആയി. Full video വന്നാൽ അപ്‌ലോഡർക്ക് പോകും");
+  notify(id,ready?"ready":"confirmed");
 }
 $("#main").addEventListener("click",async e=>{
   const b=e.target.closest("button,input[type=checkbox],[data-tk]");if(!b)return;const d=b.dataset;
