@@ -290,7 +290,11 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 .ncnt{font-style:normal;background:#1fae5b;color:#fff;font-size:11px;font-weight:800;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px}
 #chatv{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:#efe9df}
 .chd{display:flex;align-items:center;gap:8px;background:var(--g);color:#fff;padding:9px 10px 9px 4px}
-.chd .cav{width:38px;height:38px;font-size:12px}
+.chd .cav{width:38px;height:38px;font-size:14px;border:2px solid #fff}
+.cav{font-size:16px}.cav.gr{background:#12964f}.cav.rd{background:#d93636}
+.prof{display:flex;align-items:center;gap:8px;flex:1;min-width:0;background:transparent;color:inherit;text-align:left;padding:0}
+.phead{display:flex;gap:12px;align-items:center;margin-bottom:12px}.phead b{display:block;font-size:16px}.phead small{color:var(--mut)}
+#chatFab .hm,#chatFab.tohome .ch{display:none}#chatFab.tohome .hm{display:block}
 .chd .cbm b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chd .cbm small{color:#cfe6da}
 .cicons{display:flex;gap:8px;justify-content:center;padding:8px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .ci{flex:1;max-width:84px;height:52px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:19px;text-decoration:none}
@@ -342,7 +346,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
     <button class="ib" id="bellBtn" aria-label="Notifications"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot hide" id="bellDot"></span></button>
   </header>
   <main id="main"><div class="loading">…</div></main>
-  <button class="fab cfab hide" id="chatFab" aria-label="ചർച്ച"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 8.5h8M8 11.5h6"/></svg><i class="udot hide" id="chatDot"></i></button>
+  <button class="fab cfab hide" id="chatFab" aria-label="ചർച്ച"><svg class="ch" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 8.5h8M8 11.5h6"/></svg><svg class="hm" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg><i class="udot hide" id="chatDot"></i></button>
   <button class="fab hide" id="fab" aria-label="പുതിയ വീഡിയോ / റീൽ">+</button>
   </section>
 
@@ -356,7 +360,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.1</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.2</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -431,6 +435,7 @@ async function start(){
   $("#diaryItem").classList.toggle("hide",!canDiary());$("#diaryBtn").classList.toggle("hide",!canDiary());$("#ideaBtn").classList.toggle("hide",!canDiary());$("#fab").classList.toggle("hide",isUploader());
   view={doctor:me.role==="doctor"&&!isAdmin()?me.user_id:null,tab:"pending"};
   const qs=new URLSearchParams(location.search),v=qs.get("v"),c=qs.get("c"); if(v) openId=v; if(c){page="chat";chatId=c;}
+  else if(mainPage()==="chat"){if(v){history.pushState({pg:1},"");page="home";}else page="chat";}
   await load();
   initPush();
   diaryTodayCount();
@@ -491,7 +496,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me&&Date.
 setInterval(()=>{if(!document.hidden)checkForChanges();},300000);
 navigator.serviceWorker?.addEventListener("message",e=>{
   if(e.data?.type==="refresh"&&!writingFor)load(true);
-  if(e.data?.type==="open"){const q=new URL(e.data.url).searchParams,id=q.get("v"),dq=q.get("diary"),cq=q.get("c");if(id){page="home";openId=id;load(true);}if(cq){if(page==="home")history.pushState({pg:1},"");page="chat";chatId=cq;load(true);}
+  if(e.data?.type==="open"){const q=new URL(e.data.url).searchParams,id=q.get("v"),dq=q.get("diary"),cq=q.get("c");if(id){if(page===mainPage()&&page!=="home")history.pushState({pg:1},"");page="home";openId=id;load(true);}if(cq){if(page==="home"&&mainPage()==="home")history.pushState({pg:1},"");page="chat";chatId=cq;load(true);}
     if(dq&&canDiary()){dy.sel=dq;const dd=new Date(dq+"T00:00:00");dy.month=new Date(dd.getFullYear(),dd.getMonth(),1);dy.key=null;if($("#diary").classList.contains("hide"))openDiary();else loadDiary(true);}}
 });
 
@@ -531,7 +536,7 @@ function render(){
   }
   let list=base.filter(v=>view.tab==="pending"?pend(v):v.stage==="done");
   list=view.tab==="done"?list.sort((a,b)=>new Date(b.posted_at||b.updated_at)-new Date(a.posted_at||a.updated_at)):sortList(list);
-  const fab=$("#chatFab");fab.classList.remove("hide");fab.classList.toggle("on",page==="chat");
+  const fab=$("#chatFab");fab.classList.remove("hide");fab.classList.toggle("on",page==="chat");fab.classList.toggle("tohome",page==="chat"&&mainPage()==="chat");
   $("#chatDot").classList.toggle("hide",!videos.some(v=>canChat(v)&&unread(v)));
   $("#jobsItem").classList.toggle("hide",!isAdmin());
   if(page==="chat")return paint(h+chatPage(base));
@@ -561,8 +566,10 @@ function mini(v){
     <div class="ms">${esc(nameOf(v.doctor_id))}<br>${fmt(v.created_at)}</div></button>`;
 }
 
+const mainPage=()=>me?.role==="doctor"?"chat":"home";
 const canVno=()=>isAdmin()||isEditor();
 const nextVno=()=>String(videos.reduce((m,x)=>/^\d{1,15}$/.test(x.video_no||"")?Math.max(m,+x.video_no):m,0)+1);
+const cavCls=v=>["ready","done"].includes(v.stage)?"gr":"rd";
 const vnoTag=v=>v.video_no?`<span class="vno">#${esc(v.video_no)}</span> `:"";
 function vnoForm(v){
   if(!v)return;
@@ -766,13 +773,13 @@ async function loadLastMsgs(){
 }
 function goPage(p){
   if(page===p)p="home";
-  if(p==="home"){if(history.state?.pg)history.back();else{page="home";render();}return;}
-  if(page==="home")history.pushState({pg:1},"");
+  if(p===mainPage()){if(history.state?.pg)history.back();else{page=p;openId=null;render();}return;}
+  if(page===mainPage())history.pushState({pg:1},"");
   page=p;openId=null;writingFor=null;armed=null;render();window.scrollTo(0,0);
 }
 window.addEventListener("popstate",()=>{
-  if(pad||page==="home")return;
-  if(!history.state?.pg){page="home";chatId=null;render();}
+  if(pad||(page===mainPage()&&!chatId))return;
+  if(!history.state?.pg){page=mainPage();chatId=null;render();}
   else if(chatId&&!history.state.ch){chatId=null;armed=null;render();}
 });
 function openChat(id){if(!history.state?.ch)history.pushState({pg:1,ch:1},"");chatId=id;armed=null;markSeen(id);render();}
@@ -796,7 +803,7 @@ const icon=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" strok
 function chatRow(v){
   const s=STAGES[v.stage],m=lastAny[v.id],n=newMsgs[v.id]||0;
   return `<button class="crow" style="--k:${isReel(v)?"#c13584":"#2f6fd6"};--c:${s.c}" data-chat="${v.id}">
-    <span class="cav">${v.video_no?esc(v.video_no):"–"}</span>
+    <span class="cav ${cavCls(v)}">${v.video_no?esc(v.video_no):"–"}</span>
     <span class="cbm"><span class="ctop"><span class="cbt">${esc(v.title)}</span><time class="${n?"new":""}">${shortWhen(m?m.created_at:v.created_at)}</time></span>
       <span class="ctop"><span class="cprev">${m?`${m.sender===me.user_id?"നിങ്ങൾ":esc(m.sender_name)}: ${esc(m.body.slice(0,80))}`:`<b>${s.ml}</b>`}</span>${n?`<i class="ncnt">${n}</i>`:""}</span>
       <small>${esc(nameOf(v.doctor_id))} · ${fmt(v.created_at)}</small></span></button>`;
@@ -806,8 +813,8 @@ function chatView(v){
   const b=(cls,attr,ic,label)=>`<button class="ci ${cls}" ${attr}>${ic}<small>${label}</small></button>`;
   return `<div id="chatv" style="--k:${isReel(v)?"#c13584":"#2f6fd6"}">
     <div class="chd"><button class="ib" data-chatback aria-label="പുറകോട്ട്"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
-      <span class="cav">${v.video_no?esc(v.video_no):"–"}</span>
-      <span class="cbm"><b>${esc(v.title)}</b><small>${esc(nameOf(v.doctor_id))} · ${s.ml}</small></span></div>
+      <button class="prof" data-brief="${v.id}" aria-label="വീഡിയോ വിവരങ്ങൾ"><span class="cav ${cavCls(v)}">${v.video_no?esc(v.video_no):"–"}</span>
+      <span class="cbm"><b>${esc(v.title)}</b><small>${esc(nameOf(v.doctor_id))} · ${s.ml}</small></span></button></div>
     <div class="cicons">
       ${isUploader()?"":b(v.raw_link?"on":"",`data-upl="${v.id}"`,icon("up"),"അപ്‌ലോഡ്")}
       ${link?`<a class="ci on" href="${esc(link)}" target="_blank" rel="noopener">${icon("play")}<small>കാണുക</small></a>`:b("","data-nolink",icon("play"),"കാണുക")}
@@ -1356,15 +1363,25 @@ function briefCore(v){
 }
 function briefForm(v){
   if(!v)return;
-  modal(`<h3>📝 എഡിറ്റർക്കുള്ള നിർദ്ദേശം</h3><div class="note">${esc(v.title)}</div>
-    ${briefDefs(v).map(([f,l])=>{const asked=(v.brief_ask||[]).includes(ASKF[f]);return `<div class="fld"><span class="fl">${l}${isAdmin()&&asked?` <em class="askedtag">🙋 ചോദിച്ചത്</em>`:""}${askBtn(ASKF[f],asked)}</span><textarea id="bf-${f}" rows="${f.endsWith("thumb")?2:3}">${esc(v[f]||"")}</textarea></div>`;}).join("")}
-    <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="bfsave">സേവ് ചെയ്യുക</button></div>`);
-  const getAsk=canAsk()?wireAsk(v.brief_ask,{thumb:"bf-brief_thumb",caption:"bf-brief_caption",fb:"bf-brief_fb",fb_thumb:"bf-brief_fb_thumb"}):null;
+  const edit=canBrief(v),noteEdit=canName(v)&&v.stage!=="done";
+  const ro=t=>`<div class="note" style="white-space:pre-wrap">${t?esc(t):"—"}</div>`;
+  modal(`<div class="phead"><span class="cav ${cavCls(v)}">${v.video_no?esc(v.video_no):"–"}</span><span><b>${esc(v.title)}</b><small>${esc(nameOf(v.doctor_id))} · ${isReel(v)?"റീൽ":"വീഡിയോ"} · ${STAGES[v.stage].ml}</small></span></div>
+    ${briefDefs(v).map(([f,l])=>{const asked=(v.brief_ask||[]).includes(ASKF[f]);return `<div class="fld"><span class="fl">${l}${isAdmin()&&asked?` <em class="askedtag">🙋 ചോദിച്ചത്</em>`:""}${edit?askBtn(ASKF[f],asked):""}</span>${edit?`<textarea id="bf-${f}" rows="${f.endsWith("thumb")?2:3}">${esc(v[f]||"")}</textarea>`:ro(v[f])}</div>`;}).join("")}
+    <div class="fld"><span class="fl">📌 മറ്റുള്ളവ</span>${noteEdit?`<textarea id="bf-note" rows="3">${esc(v.note||"")}</textarea>`:ro(v.note)}</div>
+    ${linksRow(v)}
+    ${canAttach(v)||hasAssets(v)?`<button class="btn sec" id="pf-assets">📎 തമ്പ്നെയിൽ ഫോട്ടോ & SEO</button>`:""}
+    ${canVno()||canName(v)?`<button class="btn sec" id="pf-menu" style="margin-top:8px">✏️ പേര് / നമ്പർ</button>`:""}
+    <div class="mrow"><button class="btn sec" data-close>അടയ്ക്കുക</button>${edit||noteEdit?`<button class="btn" id="bfsave">സേവ് ചെയ്യുക</button>`:""}</div>`);
+  if($("#pf-assets"))$("#pf-assets").onclick=()=>assetsForm(v);
+  if($("#pf-menu"))$("#pf-menu").onclick=()=>videoMenu(v);
+  if(!$("#bfsave"))return;
+  const getAsk=edit&&canAsk()?wireAsk(v.brief_ask,{thumb:"bf-brief_thumb",caption:"bf-brief_caption",fb:"bf-brief_fb",fb_thumb:"bf-brief_fb_thumb"}):null;
   $("#bfsave").onclick=async()=>{
     const g=f=>$("#bf-"+f)?.value||"";$("#bfsave").disabled=true;
-    const {error}=await sb.rpc("vt_set_brief",{p_id:v.id,p_thumb:g("brief_thumb"),p_caption:g("brief_caption"),p_fb:g("brief_fb"),p_fb_thumb:g("brief_fb_thumb")});
-    if(error){$("#bfsave").disabled=false;return toast(errMsg(error),true);}
-    if(getAsk)await saveAsk(v.id,getAsk(),v.brief_ask);
+    const fail=e=>{$("#bfsave").disabled=false;toast(errMsg(e),true);};
+    if(edit){const {error}=await sb.rpc("vt_set_brief",{p_id:v.id,p_thumb:g("brief_thumb"),p_caption:g("brief_caption"),p_fb:g("brief_fb"),p_fb_thumb:g("brief_fb_thumb")});
+      if(error)return fail(error);if(getAsk)await saveAsk(v.id,getAsk(),v.brief_ask);}
+    if(noteEdit&&g("note").trim()!==(v.note||"").trim()){const {error}=await sb.rpc("vt_edit_video",{p_id:v.id,p_title:v.title,p_note:g("note")});if(error)return fail(error);}
     closeModal();toast("✔ സേവ് ചെയ്തു");load(true);
   };
 }
