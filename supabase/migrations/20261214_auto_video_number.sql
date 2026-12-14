@@ -1,0 +1,3 @@
+-- Applied via Supabase MCP (migration auto_video_number_and_claude_shorts):
+-- trigger vt_auto_vno gives every new video the next number unless one was typed;
+-- vt_add_short(title, parent_video_id, review_link) lets Claude add a reel cut from a long video.

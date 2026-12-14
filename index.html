@@ -356,7 +356,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.0</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.1</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -562,11 +562,12 @@ function mini(v){
 }
 
 const canVno=()=>isAdmin()||isEditor();
+const nextVno=()=>String(videos.reduce((m,x)=>/^\d{1,15}$/.test(x.video_no||"")?Math.max(m,+x.video_no):m,0)+1);
 const vnoTag=v=>v.video_no?`<span class="vno">#${esc(v.video_no)}</span> `:"";
 function vnoForm(v){
   if(!v)return;
   modal(`<h3>🔢 വീഡിയോ നമ്പർ</h3><div class="note">${esc(v.title)}<br>Drive-ലെ വീഡിയോ ഫയലിന് ഇട്ട അതേ നമ്പർ ചേർക്കുക.</div>
-    <label class="fld"><span>നമ്പർ</span><input id="vno" maxlength="20" inputmode="numeric" placeholder="ഉദാ: 125" value="${esc(v.video_no||"")}"></label>
+    <label class="fld"><span>നമ്പർ</span><input id="vno" maxlength="20" inputmode="numeric" placeholder="ഉദാ: 125" value="${esc(v.video_no||nextVno())}"></label>
     <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="vnosave">സേവ് ചെയ്യുക</button></div>`);
   setTimeout(()=>$("#vno").focus(),60);
   $("#vnosave").onclick=async()=>{
@@ -1375,12 +1376,13 @@ $("#modal").addEventListener("click",e=>{if(e.target.hasAttribute("data-close"))
 
 function addForm(pre={}){
   const docs=doctors(),pick=isAdmin()||isEditor();
+  const suggested=nextVno();
   const def=pre.doctor||view.doctor||(me.role==="doctor"?me.user_id:docs[0]?.user_id);
   const sel={telegram:true,system:false};
   let kind=pre.kind||(kindF==="reel"?"reel":"video");
   modal(`<h3>പുതിയത് ചേർക്കുക</h3>
     <div class="fld"><span>ഇനം</span><div class="pick"><button data-kd="video" class="${kind==="video"?"on":""}">🎬 വീഡിയോ</button><button data-kd="reel" class="${kind==="reel"?"on":""}">🎞️ റീൽ</button></div></div>
-    ${canVno()?`<label class="fld"><span>🔢 വീഡിയോ നമ്പർ (വേണമെങ്കിൽ)</span><input id="vnew" maxlength="20" inputmode="numeric" placeholder="ഉദാ: 125"></label>`:""}
+    ${canVno()?`<label class="fld"><span>🔢 വീഡിയോ നമ്പർ (അടുത്തത്, മാറ്റാം)</span><input id="vnew" maxlength="20" inputmode="numeric" value="${suggested}"></label>`:""}
     <label class="fld"><span>പേര്</span><input id="vt" maxlength="140" placeholder="ഉദാ: പ്രോസ്റ്റേറ്റ് വീക്കം" value="${esc(pre.title||"")}"></label>
     <div class="sech" style="margin-top:6px">📝 എഡിറ്റർക്കുള്ള വിവരങ്ങൾ <small style="color:var(--mut);font-weight:600">(വേണമെങ്കിൽ)</small></div>
     <div class="fld"><span class="fl"><i id="b1l" style="font-style:normal">${kind==="reel"?"🖼️ തമ്പ്നെയിലിൽ വരേണ്ട കണ്ടന്റ്":"▶ YouTube തമ്പ്നെയിലിൽ വരേണ്ട കണ്ടന്റ്"}</i>${askBtn("thumb")}</span><textarea id="b1" rows="2" placeholder="ഉദാ: വലിയ അക്ഷരത്തിൽ: ഈ 3 ലക്ഷണങ്ങൾ ശ്രദ്ധിക്കൂ"></textarea></div>
@@ -1410,7 +1412,7 @@ function addForm(pre={}){
     $("#vsave").disabled=true;
     const {data,error}=await sb.rpc("vt_add_video",{p_title:title,p_doctor:$("#vd")?.value||def,p_source:sel.telegram&&sel.system?"both":sel.system?"system":"telegram",p_direct:direct,p_kind:kind});
     if(error){toast(errMsg(error),true);$("#vsave").disabled=false;return;}
-    if(num){const r=await sb.rpc("vt_set_vno",{p_id:data,p_no:num});if(r.error)toast("നമ്പർ സേവ് ആയില്ല: "+errMsg(r.error),true);}
+    if(num&&num!==suggested){const r=await sb.rpc("vt_set_vno",{p_id:data,p_no:num});if(r.error)toast("നമ്പർ സേവ് ആയില്ല: "+errMsg(r.error),true);}
     const br=["b1","b2","b3","b4"].map(id=>$("#"+id).value.trim());
     if(br.some(Boolean)){const r2=await sb.rpc("vt_set_brief",{p_id:data,p_thumb:br[0],p_caption:br[1],p_fb:kind==="reel"?"":br[2],p_fb_thumb:kind==="reel"?"":br[3]});if(r2.error)toast("നിർദ്ദേശം സേവ് ആയില്ല: "+errMsg(r2.error),true);}
     const ak=getAsk?getAsk().filter(k=>kind!=="reel"||["thumb","caption"].includes(k)):[];
