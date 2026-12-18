@@ -369,7 +369,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.7</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.8</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -490,7 +490,7 @@ async function load(silent){
     ]);
     if(t.error)throw t.error;if(v.error)throw v.error;
     team=t.data;videos=v.data;if(!s.error)lastStamp=s.data;
-    if(isUploader()||isAdmin()){const cr=await sb.from("carousels").select("*").order("created_at",{ascending:false}).limit(60);if(!cr.error)carousels=cr.data;}
+    if(isUploader()||isAdmin()||isEditor()){const cr=await sb.from("carousels").select("*").order("created_at",{ascending:false}).limit(60);if(!cr.error)carousels=cr.data;}
     const ids=videos.filter(x=>x.stage==="discussion"||x.stage==="editing").map(x=>x.id);
     changes={};
     if(ids.length){const c=await sb.from("video_changes").select("id,video_id,body,done").in("video_id",ids).order("created_at");if(!c.error)c.data.forEach(r=>(changes[r.video_id]||=[]).push(r));}
@@ -549,7 +549,7 @@ function render(){
   list=view.tab==="done"?list.sort((a,b)=>new Date(b.posted_at||b.updated_at)-new Date(a.posted_at||a.updated_at)):sortList(list);
   const fab=$("#chatFab");fab.classList.remove("hide");fab.classList.toggle("on",page==="chat");fab.classList.toggle("tohome",page==="chat"&&mainPage()==="chat");
   $("#chatDot").classList.toggle("hide",!videos.some(v=>canChat(v)&&unread(v)));
-  $("#jobsItem").classList.toggle("hide",!isAdmin());$("#carItem").classList.toggle("hide",!(isAdmin()||isUploader()));
+  $("#jobsItem").classList.toggle("hide",!isAdmin());$("#carItem").classList.toggle("hide",!(isAdmin()||isUploader()||isEditor()));
   if(page==="carousel")return paint(carPage());
   if(page==="chat")return paint(h+chatPage(base));
   if(page==="jobs"){
@@ -566,14 +566,44 @@ const carDone=c=>c.ig_at&&c.fb_at&&c.yt_at;
 const carUrl=p=>`${SB_URL}/storage/v1/object/public/vt-carousel/${p}`;
 function carPage(){
   const nP=carousels.filter(c=>!carDone(c)).length,nD=carousels.length-nP;
-  const list=carousels.filter(c=>carTab==="done"?carDone(c):!carDone(c));
+  const today=new Date(Date.now()+5.5*36e5).toISOString().slice(0,10),canMark=isAdmin()||isUploader(),canEd=isAdmin()||isEditor();
+  const list=carousels.filter(c=>carTab==="done"?carDone(c):!carDone(c)).sort((a,b)=>carTab==="done"?(b.day>a.day?1:-1):(a.day>b.day?1:a.day<b.day?-1:new Date(a.created_at)-new Date(b.created_at)));
   const pl=[["ig","Instagram"],["fb","Facebook"],["yt","YouTube"]];
-  return `<div class="sechead"><h2>📸 കാരൗസൽ</h2><button class="lnk" data-carback>← ഹോം</button></div>
+  return `<div class="sechead"><h2>📸 കാരൗസൽ</h2><button class="lnk" data-carback>← ഹോം</button></div>${(isAdmin()||isEditor())?`<button class="btn" data-caradd style="margin-bottom:10px">➕ പുതിയ കാരൗസൽ ചേർക്കുക</button>`:""}
   <div class="seg pu"><button data-ctab2="pending" class="${carTab==="pending"?"on":""}">⏳ Pending <span>${nP}</span></button><button data-ctab2="done" class="${carTab==="done"?"on":""}">✅ Uploaded <span>${nD}</span></button></div>`+
-  (list.length?list.map(c=>`<div class="card carc"><div class="cart"><b>${esc(c.title)}</b><small>${fmt(c.day)}</small></div>
+  (list.length?list.map(c=>`<div class="card carc"><div class="cart"><b>${esc(c.title)}</b><small>${c.day===today?"<b style='color:#12964f'>ഇന്ന് പോസ്റ്റ് ചെയ്യാൻ</b> · ":c.day<today&&!carDone(c)?"<b style='color:#d93636'>വൈകി</b> · ":""}${fmt(c.day)} · ${esc(c.made_by||"Claude")}</small></div>
     <div class="cstrip">${(c.images||[]).map((p,i)=>`<a href="${carUrl(p)}" target="_blank" rel="noopener"><img loading="lazy" src="${carUrl(p)}" alt="${i+1}"></a>`).join("")}</div>
     <button class="btn" data-carshare="${c.id}">⬇ ${(c.images||[]).length} ചിത്രങ്ങളും സേവ് / ഷെയർ ചെയ്യുക</button>
-    <div class="cplat">${pl.map(([k,l])=>`<button data-carmark="${c.id}:${k}" class="${c[k+"_at"]?"on":""}">${c[k+"_at"]?"✓ ":""}${l}</button>`).join("")}</div></div>`).join(""):`<div class="empty">ഒന്നുമില്ല</div>`);
+    ${canMark?`<div class="cplat">${pl.map(([k,l])=>`<button data-carmark="${c.id}:${k}" class="${c[k+"_at"]?"on":""}">${c[k+"_at"]?"✓ ":""}${l}</button>`).join("")}</div>`:""}${canEd&&!c.ig_at&&!c.fb_at&&!c.yt_at?`<button class="lnk" data-cardel="${c.id}" style="margin-top:8px;color:#d93636">🗑 ഡിലീറ്റ്</button>`:""}</div>`).join(""):`<div class="empty">ഒന്നുമില്ല</div>`);
+}
+function carAddForm(){
+  const today=new Date(Date.now()+5.5*36e5).toISOString().slice(0,10);
+  modal(`<h3>➕ പുതിയ കാരൗസൽ</h3>
+    <label class="fld"><span>പേര്</span><input id="cat" maxlength="140" placeholder="ഉദാ: പ്രമേഹം നിയന്ത്രിക്കാൻ 5 വഴികൾ"></label>
+    <label class="fld"><span>പോസ്റ്റ് ചെയ്യേണ്ട ദിവസം</span><input id="cad" type="date" value="${today}"></label>
+    <label class="fld"><span>ചിത്രങ്ങൾ (ക്രമത്തിൽ തിരഞ്ഞെടുക്കുക)</span><input id="caf" type="file" accept="image/*" multiple></label>
+    <div id="cap" style="color:var(--mut);font-size:13px;margin:4px 0"></div>
+    <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="casave">ചേർക്കുക</button></div>`);
+  $("#caf").onchange=()=>{$("#cap").textContent=$("#caf").files.length+" ചിത്രങ്ങൾ";};
+  $("#casave").onclick=async()=>{
+    const title=$("#cat").value.trim(),files=[...$("#caf").files];
+    if(!title)return toast("പേര് എഴുതൂ",true);if(!files.length)return toast("ചിത്രങ്ങൾ തിരഞ്ഞെടുക്കൂ",true);if(files.length>20)return toast("പരമാവധി 20 ചിത്രങ്ങൾ",true);
+    $("#casave").disabled=true;
+    try{
+      const r=await sb.rpc("vt_carousel_add",{p_title:title,p_day:$("#cad").value||null});if(r.error)throw r.error;const id=r.data,day=$("#cad").value||today,paths=[];
+      for(let i=0;i<files.length;i++){
+        $("#cap").textContent=`അപ്‌ലോഡ് ചെയ്യുന്നു ${i+1}/${files.length}…`;
+        const blob=await carJpeg(files[i]),path=`${day}/${id}/${i+1}.jpg`;
+        const u=await sb.storage.from("vt-carousel").upload(path,blob,{contentType:"image/jpeg",upsert:true,cacheControl:"31536000"});if(u.error)throw u.error;paths.push(path);
+      }
+      const r2=await sb.rpc("vt_carousel_images",{p_id:id,p_paths:paths});if(r2.error)throw r2.error;
+      closeModal();toast("✔ കാരൗസൽ ചേർത്തു");load(true);
+    }catch(e){toast(errMsg(e),true);$("#casave").disabled=false;}
+  };
+}
+async function carJpeg(file){
+  const bm=await createImageBitmap(file),m=1350,k=Math.min(1,m/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);
+  c.getContext("2d").drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,"image/jpeg",.88));
 }
 async function carShare(id){
   const c=carousels.find(x=>x.id===id);if(!c)return;
@@ -747,6 +777,10 @@ $("#main").addEventListener("click",async e=>{
   if(d.carback!==undefined)return goPage("home");
   if(d.ctab2){carTab=d.ctab2;return render();}
   if(d.carshare)return carShare(d.carshare);
+  if(d.caradd!==undefined)return carAddForm();
+  if(d.cardel){const c=carousels.find(x=>x.id===d.cardel);if(!c||!confirm("ഈ കാരൗസൽ ഡിലീറ്റ് ചെയ്യണോ?"))return;
+    if((c.images||[]).length)await sb.storage.from("vt-carousel").remove(c.images).catch(()=>{});
+    const {error}=await sb.rpc("vt_carousel_delete",{p_id:c.id});if(error)return toast(errMsg(error),true);carousels=carousels.filter(x=>x.id!==c.id);return render();}
   if(d.carmark){const [id,k]=d.carmark.split(":"),c=carousels.find(x=>x.id===id);if(!c)return;const on=!c[k+"_at"];
     const {error}=await sb.rpc("vt_carousel_mark",{p_id:id,p_platform:k,p_done:on});if(error)return toast(errMsg(error),true);c[k+"_at"]=on?new Date().toISOString():null;return render();}
   if(d.open){openId=openId===d.open?null:d.open;writingFor=null;armed=null;render();if(openId)setTimeout(()=>document.getElementById("bar-"+openId)?.scrollIntoView({block:"start",behavior:"smooth"}),40);return;}
