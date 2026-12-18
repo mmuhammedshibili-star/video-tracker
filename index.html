@@ -369,7 +369,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.10</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.11</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -778,6 +778,7 @@ $("#main").addEventListener("click",async e=>{
   if(d.ctab2){carTab=d.ctab2;return render();}
   if(d.carshare)return carShare(d.carshare);
   if(d.caradd!==undefined)return carAddForm();
+  if(d.cargo!==undefined)return goPage("carousel");
   if(d.cardel){const c=carousels.find(x=>x.id===d.cardel);if(!c||!confirm("ഈ കാരൗസൽ ഡിലീറ്റ് ചെയ്യണോ?"))return;
     if((c.images||[]).length)await sb.storage.from("vt-carousel").remove(c.images).catch(()=>{});
     const {error}=await sb.rpc("vt_carousel_delete",{p_id:c.id});if(error)return toast(errMsg(error),true);carousels=carousels.filter(x=>x.id!==c.id);return render();}
@@ -1347,7 +1348,10 @@ function planCard(){
   };
   if(planOpen===null)planOpen=isUploader();
   const show=d=>!view.doctor||d===view.doctor;
-  const rows=(show(plan.long_doctor)?row(plan.long_video,plan.long_doctor,false):"")+(show(plan.reel_doctor)?row(plan.reel_video,plan.reel_doctor,true):"");
+  const todayI=new Date(Date.now()+5.5*36e5).toISOString().slice(0,10);
+  const cq=carousels.filter(c=>!carDone(c)).sort((a,b)=>a.day>b.day?1:a.day<b.day?-1:new Date(a.created_at)-new Date(b.created_at))[0];
+  const carRow=cq&&cq.day<=todayI?`<button class="prow" style="--k:#e08a00" data-cargo><div class="pk">📸 കാരൗസൽ${cq.day<todayI?" · വൈകി":""}</div><div class="pt">${esc(cq.title)}</div><div class="pp">${[["ig_at","Instagram"],["fb_at","Facebook"],["yt_at","YouTube Community"]].map(([f,l])=>`<span class="${cq[f]?"on":""}">${cq[f]?"✓":"○"} ${l}</span>`).join("")}</div></button>`:`<div class="prow miss" style="--k:#e08a00"><div class="pk">📸 കാരൗസൽ</div><div class="pt">ഇന്നത്തേത് ഇല്ല</div></div>`;
+  const rows=(show(plan.long_doctor)?row(plan.long_video,plan.long_doctor,false):"")+(show(plan.reel_doctor)?row(plan.reel_video,plan.reel_doctor,true):"")+(view.doctor?"":carRow);
   return `<div class="plan"><button class="planh" data-planfold><b>📅 ഇന്ന് അപ്‌ലോഡ് ചെയ്യാനുള്ളത് <small>${fmt(plan.day)}</small></b><span>${planOpen?"▲":"▼"}</span></button>${planOpen?rows||`<div class="cempty">ഒന്നുമില്ല</div>`:""}</div>`;
 }
 const SRC_ML={none:"പൊതുവായത് (വീഡിയോ ഇല്ല)",reel_edit:"പെൻഡിങ് റീൽ എഡിറ്റ്",long_edit:"പെൻഡിങ് ലോങ് വീഡിയോ എഡിറ്റ്",reel_assets:"റീൽ തമ്പ്നെയിൽ & SEO",long_assets:"ലോങ് വീഡിയോ തമ്പ്നെയിൽ & SEO"};
