@@ -292,7 +292,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 .chd{display:flex;align-items:center;gap:8px;background:var(--g);color:#fff;padding:9px 10px 9px 4px}
 .chd .cav{width:38px;height:38px;font-size:14px;border:2px solid #fff}
 .crow.reel{background:rgba(255,105,180,.2)}.crow.reel:active{background:rgba(255,105,180,.32)}
-.cfil{display:flex;gap:6px;overflow-x:auto;margin:0 0 8px;padding-bottom:2px}.cfil button{flex:none;background:#fff;border:1.5px solid var(--line);color:var(--ink);border-radius:16px;padding:6px 11px;font-weight:700;font-size:12.5px}.cfil button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.cfil{display:flex;gap:6px;overflow-x:auto;margin:0 0 8px;padding-bottom:2px;scrollbar-width:none}.cfil::-webkit-scrollbar{display:none}.cfil button{flex:none;background:#fff;border:1.5px solid var(--line);color:var(--ink);border-radius:16px;padding:6px 11px;font-weight:700;font-size:12.5px}.cfil button.on{background:var(--g);color:#fff;border-color:var(--g)}
 .carc{padding:12px;margin-bottom:12px;background:#fff;border:1px solid var(--line);border-radius:14px}.cart{display:flex;flex-direction:column;margin-bottom:8px}.cart small{color:var(--mut)}.cstrip{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.cstrip img{height:110px;width:110px;object-fit:cover;border-radius:8px;display:block}
 .cplat{display:flex;gap:6px;margin-top:10px}.cplat button{flex:1;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 4px;font-weight:700;font-size:13px;color:var(--ink)}.cplat button.on{background:#12964f;border-color:#12964f;color:#fff}
 .clbtn{flex:none;background:#fff;color:var(--g);border-radius:18px;padding:7px 11px;font-weight:800;font-size:12.5px;display:flex;align-items:center;gap:5px}
@@ -369,7 +369,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.12</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.13</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -869,6 +869,7 @@ function goPage(p){
   page=p;openId=null;writingFor=null;armed=null;render();window.scrollTo(0,0);
 }
 window.addEventListener("popstate",()=>{
+  if(!$("#modal").classList.contains("hide")){hideModal();return;}
   if(pad||(page===mainPage()&&!chatId))return;
   if(!history.state?.pg){page=mainPage();chatId=null;render();}
   else if(chatId&&!history.state.ch){chatId=null;armed=null;render();}
@@ -1494,8 +1495,9 @@ function briefForm(v){
 }
 
 /* ---------- MODALS ---------- */
-function modal(html){$("#mbox").innerHTML=html;$("#modal").classList.remove("hide");}
-function closeModal(){$("#modal").classList.add("hide");$("#mbox").innerHTML="";}
+function modal(html){$("#mbox").innerHTML=html;if($("#modal").classList.contains("hide")&&!history.state?.m)history.pushState({...(history.state||{}),m:1},"");$("#modal").classList.remove("hide");}
+function hideModal(){$("#modal").classList.add("hide");$("#mbox").innerHTML="";}
+function closeModal(){if(history.state?.m){history.back();return;}hideModal();}
 $("#modal").addEventListener("click",e=>{if(e.target.hasAttribute("data-close"))closeModal();});
 
 function addForm(pre={}){
