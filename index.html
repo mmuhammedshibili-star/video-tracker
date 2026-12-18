@@ -369,7 +369,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.8</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.9</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -588,17 +588,17 @@ function carAddForm(){
   $("#casave").onclick=async()=>{
     const title=$("#cat").value.trim(),files=[...$("#caf").files];
     if(!title)return toast("പേര് എഴുതൂ",true);if(!files.length)return toast("ചിത്രങ്ങൾ തിരഞ്ഞെടുക്കൂ",true);if(files.length>20)return toast("പരമാവധി 20 ചിത്രങ്ങൾ",true);
-    $("#casave").disabled=true;
+    $("#casave").disabled=true;let id=null;
     try{
-      const r=await sb.rpc("vt_carousel_add",{p_title:title,p_day:$("#cad").value||null});if(r.error)throw r.error;const id=r.data,day=$("#cad").value||today,paths=[];
+      const r=await sb.rpc("vt_carousel_add",{p_title:title,p_day:$("#cad").value||null});if(r.error)throw r.error;id=r.data;const day=$("#cad").value||today,paths=[];
       for(let i=0;i<files.length;i++){
         $("#cap").textContent=`അപ്‌ലോഡ് ചെയ്യുന്നു ${i+1}/${files.length}…`;
         const blob=await carJpeg(files[i]),path=`${day}/${id}/${i+1}.jpg`;
-        const u=await sb.storage.from("vt-carousel").upload(path,blob,{contentType:"image/jpeg",upsert:true,cacheControl:"31536000"});if(u.error)throw u.error;paths.push(path);
+        const u=await sb.storage.from("vt-carousel").upload(path,blob,{contentType:"image/jpeg",upsert:false,cacheControl:"31536000"});if(u.error)throw u.error;paths.push(path);
       }
       const r2=await sb.rpc("vt_carousel_images",{p_id:id,p_paths:paths});if(r2.error)throw r2.error;
       closeModal();toast("✔ കാരൗസൽ ചേർത്തു");load(true);
-    }catch(e){toast(errMsg(e),true);$("#casave").disabled=false;}
+    }catch(e){if(id)await sb.rpc("vt_carousel_delete",{p_id:id}).catch(()=>{});toast(errMsg(e),true);$("#casave").disabled=false;}
   };
 }
 async function carJpeg(file){
