@@ -369,7 +369,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.11</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.12</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -671,7 +671,7 @@ function bar(v){
 }
 const confirmBtn=(key,label,cls="")=>`<button class="big ${cls} ${armed===key?"armed":""}" data-arm="${key}">${armed===key?"✔ ഉറപ്പാണോ? ഒന്നുകൂടി അമർത്തുക":label}</button>`;
 const waitLine=t=>`<div class="wait">⏳ ${t}</div>`;
-const SRC={telegram:"📨 Telegram",system:"💻 System",both:"📨 Telegram + 💻 System"};
+const SRC={telegram:"📁 Google Drive",system:"💻 System",both:"📁 Google Drive + 💻 System"};
 const src=v=>`<div class="wait" style="padding-top:0">${SRC[v.source]||SRC.telegram}</div>`;
 
 function changesList(v,canTick,canDel){
@@ -1515,7 +1515,7 @@ function addForm(pre={}){
       <div class="fld"><span class="fl">f FB വീഡിയോക്കുള്ള കണ്ടന്റ്${askBtn("fb")}</span><textarea id="b3" rows="3"></textarea></div>
       <div class="fld"><span class="fl">f FB തമ്പ്നെയിൽ കണ്ടന്റ്${askBtn("fb_thumb")}</span><textarea id="b4" rows="2"></textarea></div>
     </div>
-    <div class="fld"><span>ഫയൽ എവിടെ? (രണ്ടും തിരഞ്ഞെടുക്കാം)</span><div class="pick"><button data-src="telegram" class="on">📨 Telegram</button><button data-src="system">💻 System</button></div></div>
+    <div class="fld"><span>ഫയൽ എവിടെ? (രണ്ടും തിരഞ്ഞെടുക്കാം)</span><div class="pick"><button data-src="telegram" class="on">📁 Google Drive</button><button data-src="system">💻 System</button></div></div>
     ${me.role==="doctor"||isAdmin()?`<div class="pick"><button data-direct>⏩ എഡിറ്റർ വേണ്ട, നേരിട്ട് അപ്‌ലോഡർക്ക് അയക്കുക</button></div>`:""}
     ${pick?`<label class="fld"><span>ഡോക്ടർ</span><select id="vd">${docs.map(d=>`<option value="${d.user_id}" ${d.user_id===def?"selected":""}>${esc(d.display_name)}</option>`).join("")}</select></label>`:""}
     <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="vsave">ചേർക്കുക</button></div>`);
