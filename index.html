@@ -291,6 +291,10 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 #chatv{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:#efe9df}
 .chd{display:flex;align-items:center;gap:8px;background:var(--g);color:#fff;padding:9px 10px 9px 4px}
 .chd .cav{width:38px;height:38px;font-size:14px;border:2px solid #fff}
+.crow.reel{background:rgba(255,105,180,.2)}.crow.reel:active{background:rgba(255,105,180,.32)}
+.clbtn{flex:none;background:#fff;color:var(--g);border-radius:18px;padding:7px 11px;font-weight:800;font-size:12.5px;display:flex;align-items:center;gap:5px}
+.clbar{display:flex;justify-content:flex-end;margin:0 0 8px}.clbar .clbtn{background:var(--g);color:#fff;padding:9px 14px}
+.svline{display:flex;gap:8px;align-items:center;background:#f1f5f3;border:1.5px dashed var(--g);border-radius:12px;padding:10px 12px;margin:10px 0}.svline b{flex:1;word-break:break-word;font-size:15px}
 .cav{font-size:16px}.cav.gr{background:#12964f}.cav.rd{background:#d93636}
 .prof{display:flex;align-items:center;gap:8px;flex:1;min-width:0;background:transparent;color:inherit;text-align:left;padding:0}
 .phead{display:flex;gap:12px;align-items:center;margin-bottom:12px}.phead b{display:block;font-size:16px}.phead small{display:block;color:var(--mut)}
@@ -361,7 +365,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.4</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.5</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -699,6 +703,7 @@ $("#main").addEventListener("click",async e=>{
   if(d.send)return sendMsg(d.send,b);
   if(d.chat)return openChat(d.chat);
   if(d.chatback!==undefined)return closeChat();
+  if(d.claudechat!==undefined)return openClaude();
   if(d.mic)return startRec(d.mic);
   if(d.recx!==undefined)return stopRec(false);
   if(d.recsend!==undefined)return stopRec(true);
@@ -816,9 +821,15 @@ function msgsHtml(id){
 }
 const IC={up:`<path d="M12 19V5M5 12l7-7 7 7"/>`,play:`<path d="M7 4l13 8-13 8z"/>`,ok:`<path d="M4 12.5l5 5L20 6.5"/>`};
 const icon=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+const CLBTN=`<button class="clbtn" data-claudechat aria-label="Claude ചാറ്റ്"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></svg>Claude</button>`;
+function openClaude(){
+  let u="";try{u=localStorage.getItem("vt_claude_url")||"";}catch{}
+  if(!u){u=(prompt("വീഡിയോ എഡിറ്റ് നടക്കുന്ന Claude ചാറ്റിന്റെ ലിങ്ക് ഒട്ടിക്കൂ")||"").trim();if(!/^https?:\/\//.test(u))return;try{localStorage.setItem("vt_claude_url",u);}catch{}}
+  window.open(u,"_blank","noopener");
+}
 function chatRow(v){
   const s=STAGES[v.stage],m=lastAny[v.id],n=newMsgs[v.id]||0;
-  return `<button class="crow" style="--k:${isReel(v)?"#c13584":"#2f6fd6"};--c:${s.c}" data-chat="${v.id}">
+  return `<button class="crow ${isReel(v)?"reel":""}" style="--k:${isReel(v)?"#c13584":"#2f6fd6"};--c:${s.c}" data-chat="${v.id}">
     <span class="cav ${cavCls(v)}">${v.video_no?esc(v.video_no):"–"}</span>
     <span class="cbm"><span class="ctop"><span class="cbt">${esc(v.title)}</span><time class="${n?"new":""}">${shortWhen(m?m.created_at:v.created_at)}</time></span>
       <span class="ctop"><span class="cprev">${m?`${m.sender===me.user_id?"നിങ്ങൾ":esc(m.sender_name)}: ${esc(m.body.slice(0,80))}`:`<b>${s.ml}</b>`}</span>${n?`<i class="ncnt">${n}</i>`:""}</span>
@@ -830,7 +841,7 @@ function chatView(v){
   return `<div id="chatv" style="--k:${isReel(v)?"#c13584":"#2f6fd6"}">
     <div class="chd"><button class="ib" data-chatback aria-label="പുറകോട്ട്"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
       <button class="prof" data-brief="${v.id}" aria-label="വീഡിയോ വിവരങ്ങൾ"><span class="cav ${cavCls(v)}">${v.video_no?esc(v.video_no):"–"}</span>
-      <span class="cbm"><b>${esc(v.title)}</b><small>${esc(nameOf(v.doctor_id))} · ${s.ml}</small></span></button></div>
+      <span class="cbm"><b>${esc(v.title)}</b><small>${esc(nameOf(v.doctor_id))} · ${s.ml}</small></span></button>${isAdmin()?CLBTN:""}</div>
     <div class="cicons">
       ${isUploader()?"":b(v.raw_link?"on":"",`data-upl="${v.id}"`,icon("up"),"അപ്‌ലോഡ്")}
       ${link?`<a class="ci on" href="${esc(link)}" target="_blank" rel="noopener">${icon("play")}<small>കാണുക</small></a>`:b("","data-nolink",icon("play"),"കാണുക")}
@@ -905,7 +916,7 @@ $("#main").addEventListener("change",async e=>{
 
 function chatPage(base){
   const nP=base.filter(v=>v.stage!=="done").length;
-  let h=`<div class="seg pu"><button data-ctab="pending" class="${chatTab==="pending"?"on":""}">💬 Pending <span>${nP}</span></button><button data-ctab="done" class="${chatTab==="done"?"on":""}">✅ Uploaded <span>${base.length-nP}</span></button></div>`;
+  let h=(isAdmin()?`<div class="clbar">${CLBTN}</div>`:"")+`<div class="seg pu"><button data-ctab="pending" class="${chatTab==="pending"?"on":""}">💬 Pending <span>${nP}</span></button><button data-ctab="done" class="${chatTab==="done"?"on":""}">✅ Uploaded <span>${base.length-nP}</span></button></div>`;
   const t=v=>new Date(lastAny[v.id]?.created_at||v.created_at);
   const list=base.filter(v=>canChat(v)&&(chatTab==="done"?v.stage==="done":v.stage!=="done")).sort((a,b)=>t(b)-t(a));
   const open=chatId&&videos.find(v=>v.id===chatId&&canChat(v));
@@ -1450,8 +1461,15 @@ function addForm(pre={}){
     if(br.some(Boolean)){const r2=await sb.rpc("vt_set_brief",{p_id:data,p_thumb:br[0],p_caption:br[1],p_fb:kind==="reel"?"":br[2],p_fb_thumb:kind==="reel"?"":br[3]});if(r2.error)toast("നിർദ്ദേശം സേവ് ആയില്ല: "+errMsg(r2.error),true);}
     const ak=getAsk?getAsk().filter(k=>kind!=="reel"||["thumb","caption"].includes(k)):[];
     if(ak.length)await saveAsk(data,ak,[]);
-    closeModal();toast(direct?"⏩ അപ്‌ലോഡർക്ക് അയച്ചു":"✔ എഡിറ്റർക്ക് അയച്ചു");notify(data,direct?"ready":"new");if(pre.onDone)pre.onDone(data);load(true);
+    closeModal();toast(direct?"⏩ അപ്‌ലോഡർക്ക് അയച്ചു":"✔ എഡിറ്റർക്ക് അയച്ചു");notify(data,direct?"ready":"new");if(pre.onDone)pre.onDone(data);
+    let vn=num;if(!vn){const q=await sb.from("videos").select("video_no").eq("id",data).single();vn=q.data?.video_no||"";}
+    saveNameModal(vn,title);load(true);
   };
+}
+function saveNameModal(no,title){
+  const line=`Video ${no||"?"}: ${title}`;
+  modal(`<h3>💾 ഈ പേരിൽ തന്നെ വീഡിയോ സേവ് ചെയ്യൂ</h3><div class="svline"><b>${esc(line)}</b><button class="btn" id="svcp" style="width:auto;padding:9px 14px">📋 Copy</button></div><div class="mrow"><button class="btn" data-close>ശരി</button></div>`);
+  $("#svcp").onclick=async e=>{if(await copyText(line)){e.target.textContent="✓ Copied";}else toast("Copy ആയില്ല",true);};
 }
 const canName=v=>isAdmin()||v.doctor_id===me.user_id||v.created_by===me.user_id;
 function videoMenu(v){
