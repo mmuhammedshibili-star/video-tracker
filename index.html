@@ -292,6 +292,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 .chd{display:flex;align-items:center;gap:8px;background:var(--g);color:#fff;padding:9px 10px 9px 4px}
 .chd .cav{width:38px;height:38px;font-size:14px;border:2px solid #fff}
 .crow.reel{background:rgba(255,105,180,.2)}.crow.reel:active{background:rgba(255,105,180,.32)}
+.cfil{display:flex;gap:6px;overflow-x:auto;margin:0 0 8px;padding-bottom:2px}.cfil button{flex:none;background:#fff;border:1.5px solid var(--line);color:var(--ink);border-radius:16px;padding:6px 11px;font-weight:700;font-size:12.5px}.cfil button.on{background:var(--g);color:#fff;border-color:var(--g)}
 .clbtn{flex:none;background:#fff;color:var(--g);border-radius:18px;padding:7px 11px;font-weight:800;font-size:12.5px;display:flex;align-items:center;gap:5px}
 .clbar{display:flex;justify-content:flex-end;margin:0 0 8px}.clbar .clbtn{background:var(--g);color:#fff;padding:9px 14px}
 .svline{display:flex;gap:8px;align-items:center;background:#f1f5f3;border:1.5px dashed var(--g);border-radius:12px;padding:10px 12px;margin:10px 0}.svline b{flex:1;word-break:break-word;font-size:15px}
@@ -365,7 +366,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.5</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.6</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -390,6 +391,7 @@ const LATE_HOURS = 48;
 
 let me=null, team=[], videos=[], changes={};
 let view={doctor:null,tab:"pending"};
+let chatF="all"; // all|video|reel|noraw|review
 let kindF="all"; // all | video | reel
 const isReel=v=>v.kind==="reel";
 let openId=null, writingFor=null, lastLoad=0, busy=false, lastStamp=null, armed=null;
@@ -702,8 +704,9 @@ $("#main").addEventListener("click",async e=>{
   if(d.kind){kindF=d.kind;openId=null;return render();}
   if(d.send)return sendMsg(d.send,b);
   if(d.chat)return openChat(d.chat);
+  if(d.cfil){chatF=d.cfil;return render();}
   if(d.chatback!==undefined)return closeChat();
-  if(d.claudechat!==undefined)return openClaude();
+  if(d.claudechat!==undefined)return openClaude(d.claudechat);
   if(d.mic)return startRec(d.mic);
   if(d.recx!==undefined)return stopRec(false);
   if(d.recsend!==undefined)return stopRec(true);
@@ -821,10 +824,13 @@ function msgsHtml(id){
 }
 const IC={up:`<path d="M12 19V5M5 12l7-7 7 7"/>`,play:`<path d="M7 4l13 8-13 8z"/>`,ok:`<path d="M4 12.5l5 5L20 6.5"/>`};
 const icon=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
-const CLBTN=`<button class="clbtn" data-claudechat aria-label="Claude ചാറ്റ്"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></svg>Claude</button>`;
-function openClaude(){
-  let u="";try{u=localStorage.getItem("vt_claude_url")||"";}catch{}
-  if(!u){u=(prompt("വീഡിയോ എഡിറ്റ് നടക്കുന്ന Claude ചാറ്റിന്റെ ലിങ്ക് ഒട്ടിക്കൂ")||"").trim();if(!/^https?:\/\//.test(u))return;try{localStorage.setItem("vt_claude_url",u);}catch{}}
+const CLBTN=`<button class="clbtn" data-claudechat="" aria-label="Claude ചാറ്റ്"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></svg>Claude</button>`;
+async function openClaude(id){
+  const v=id?videos.find(x=>x.id===id):null;let u=v?.claude_url||"",g="";
+  try{g=localStorage.getItem("vt_claude_url")||"";}catch{}
+  if(!u)u=g;
+  if(!u){u=(prompt((v?`"${v.title}" ന്റെ `:"")+"Claude ചാറ്റ് ലിങ്ക് ഒട്ടിക്കൂ")||"").trim();if(!/^https:\/\//.test(u))return;
+    if(v){const r=await sb.rpc("vt_set_claude_url",{p_id:v.id,p_url:u});if(r.error)return toast(errMsg(r.error),true);v.claude_url=u;}else{try{localStorage.setItem("vt_claude_url",u);}catch{}}}
   window.open(u,"_blank","noopener");
 }
 function chatRow(v){
@@ -841,7 +847,7 @@ function chatView(v){
   return `<div id="chatv" style="--k:${isReel(v)?"#c13584":"#2f6fd6"}">
     <div class="chd"><button class="ib" data-chatback aria-label="പുറകോട്ട്"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
       <button class="prof" data-brief="${v.id}" aria-label="വീഡിയോ വിവരങ്ങൾ"><span class="cav ${cavCls(v)}">${v.video_no?esc(v.video_no):"–"}</span>
-      <span class="cbm"><b>${esc(v.title)}</b><small>${esc(nameOf(v.doctor_id))} · ${s.ml}</small></span></button>${isAdmin()?CLBTN:""}</div>
+      <span class="cbm"><b>${esc(v.title)}</b><small>${esc(nameOf(v.doctor_id))} · ${s.ml}</small></span></button>${isAdmin()?CLBTN.replace('data-claudechat=""',`data-claudechat="${v.id}"`):""}</div>
     <div class="cicons">
       ${isUploader()?"":b(v.raw_link?"on":"",`data-upl="${v.id}"`,icon("up"),"അപ്‌ലോഡ്")}
       ${link?`<a class="ci on" href="${esc(link)}" target="_blank" rel="noopener">${icon("play")}<small>കാണുക</small></a>`:b("","data-nolink",icon("play"),"കാണുക")}
@@ -918,7 +924,10 @@ function chatPage(base){
   const nP=base.filter(v=>v.stage!=="done").length;
   let h=(isAdmin()?`<div class="clbar">${CLBTN}</div>`:"")+`<div class="seg pu"><button data-ctab="pending" class="${chatTab==="pending"?"on":""}">💬 Pending <span>${nP}</span></button><button data-ctab="done" class="${chatTab==="done"?"on":""}">✅ Uploaded <span>${base.length-nP}</span></button></div>`;
   const t=v=>new Date(lastAny[v.id]?.created_at||v.created_at);
-  const list=base.filter(v=>canChat(v)&&(chatTab==="done"?v.stage==="done":v.stage!=="done")).sort((a,b)=>t(b)-t(a));
+  const FM={video:v=>!isReel(v),reel:isReel,noraw:v=>!v.raw_link&&!["confirmed","ready","done"].includes(v.stage),review:v=>v.stage==="discussion"};
+  const FL=[["all","എല്ലാം"],["video","🎬 ലോങ്"],["reel","🎞️ ഷോർട്ട്"],["noraw","📁 റോ അയച്ചില്ല"],["review","👀 റിവ്യൂ"]];
+  if(chatTab!=="done")h+=`<div class="cfil">${FL.map(([k,l])=>`<button data-cfil="${k}" class="${chatF===k?"on":""}">${l}</button>`).join("")}</div>`;
+  const list=base.filter(v=>canChat(v)&&(chatTab==="done"?v.stage==="done":v.stage!=="done"&&(chatF==="all"||FM[chatF](v)))).sort((a,b)=>t(b)-t(a));
   const open=chatId&&videos.find(v=>v.id===chatId&&canChat(v));
   return h+(list.length?`<div class="clist">${list.map(chatRow).join("")}</div>`:`<div class="empty">ഒന്നുമില്ല</div>`)+(open?chatView(open):"");
 }
@@ -1479,6 +1488,7 @@ function videoMenu(v){
     ${canName(v)?`<label class="fld"><span>പേര്</span><input id="et" maxlength="140" value="${esc(v.title)}"></label>`:""}
     ${isAdmin()?`<label class="fld"><span>ഇനം</span><select id="ek" ${locked?"disabled":""}><option value="video" ${isReel(v)?"":"selected"}>🎬 വീഡിയോ</option><option value="reel" ${isReel(v)?"selected":""}>🎞️ റീൽ</option></select></label>
     <label class="fld"><span>ഡോക്ടർ</span><select id="ed">${doctors().map(d=>`<option value="${d.user_id}" ${d.user_id===v.doctor_id?"selected":""}>${esc(d.display_name)}</option>`).join("")}</select></label>`:""}
+    ${isAdmin()?`<label class="fld"><span>🔗 ഈ വീഡിയോയുടെ Claude ചാറ്റ് ലിങ്ക്</span><input id="ecu" maxlength="500" placeholder="https://claude.ai/..." value="${esc(v.claude_url||"")}"></label>`:""}
     <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="esave">സേവ് ചെയ്യുക</button></div>
     ${isAdmin()?`<label class="fld" style="margin-top:14px"><span>Stage</span><select id="es">${ORDER.map(st=>`<option value="${st}" ${st===v.stage?"selected":""}>${STAGES[st].ml}</option>`).join("")}</select></label><button class="btn sec" id="estage">Stage മാറ്റുക</button>`:""}
     ${canDel?`<button class="btn" id="edel" style="background:var(--red);margin-top:14px">🗑 Delete</button>`:""}`);
@@ -1491,6 +1501,7 @@ function videoMenu(v){
     if(title!==v.title)calls.push(["vt_edit_video",{p_id:v.id,p_title:title,p_note:v.note}]);
     if(num!==(v.video_no||""))calls.push(["vt_set_vno",{p_id:v.id,p_no:num}]);
     if($("#ek")&&($("#ek").value!==(isReel(v)?"reel":"video")||$("#ed").value!==v.doctor_id))calls.push(["vt_set_kind_doctor",{p_id:v.id,p_kind:$("#ek").value,p_doctor:$("#ed").value}]);
+    if($("#ecu")&&$("#ecu").value.trim()!==(v.claude_url||""))calls.push(["vt_set_claude_url",{p_id:v.id,p_url:$("#ecu").value.trim()}]);
     $("#esave").disabled=true;
     for(const [fn,args] of calls){const {error}=await sb.rpc(fn,args);if(error){$("#esave").disabled=false;return toast(errMsg(error),true);}}
     closeModal();toast("✔ സേവ് ചെയ്തു");load(true);
