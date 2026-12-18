@@ -293,6 +293,8 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 .chd .cav{width:38px;height:38px;font-size:14px;border:2px solid #fff}
 .crow.reel{background:rgba(255,105,180,.2)}.crow.reel:active{background:rgba(255,105,180,.32)}
 .cfil{display:flex;gap:6px;overflow-x:auto;margin:0 0 8px;padding-bottom:2px}.cfil button{flex:none;background:#fff;border:1.5px solid var(--line);color:var(--ink);border-radius:16px;padding:6px 11px;font-weight:700;font-size:12.5px}.cfil button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.carc{padding:12px;margin-bottom:12px;background:#fff;border:1px solid var(--line);border-radius:14px}.cart{display:flex;flex-direction:column;margin-bottom:8px}.cart small{color:var(--mut)}.cstrip{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.cstrip img{height:110px;width:110px;object-fit:cover;border-radius:8px;display:block}
+.cplat{display:flex;gap:6px;margin-top:10px}.cplat button{flex:1;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 4px;font-weight:700;font-size:13px;color:var(--ink)}.cplat button.on{background:#12964f;border-color:#12964f;color:#fff}
 .clbtn{flex:none;background:#fff;color:var(--g);border-radius:18px;padding:7px 11px;font-weight:800;font-size:12.5px;display:flex;align-items:center;gap:5px}
 .clbar{display:flex;justify-content:flex-end;margin:0 0 8px}.clbar .clbtn{background:var(--g);color:#fff;padding:9px 14px}
 .svline{display:flex;gap:8px;align-items:center;background:#f1f5f3;border:1.5px dashed var(--g);border-radius:12px;padding:10px 12px;margin:10px 0}.svline b{flex:1;word-break:break-word;font-size:15px}
@@ -360,13 +362,14 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 <nav class="drawer" id="drawer">
   <div class="dhead"><b id="dname"></b><small id="drole"></small></div>
   <button class="ditem hide" data-go="jobs" id="jobsItem">📋 ജോലികൾ</button>
+  <button class="ditem hide" data-go="carousel" id="carItem">📸 കാരൗസൽ</button>
   <button class="ditem hide" data-go="diary" id="diaryItem">📔 ഡയറി</button>
   <button class="ditem" data-go="bell">🔔 Notification</button>
   <button class="ditem" data-go="refresh">🔄 പുതുക്കുക</button>
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.6</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.7</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -487,6 +490,7 @@ async function load(silent){
     ]);
     if(t.error)throw t.error;if(v.error)throw v.error;
     team=t.data;videos=v.data;if(!s.error)lastStamp=s.data;
+    if(isUploader()||isAdmin()){const cr=await sb.from("carousels").select("*").order("created_at",{ascending:false}).limit(60);if(!cr.error)carousels=cr.data;}
     const ids=videos.filter(x=>x.stage==="discussion"||x.stage==="editing").map(x=>x.id);
     changes={};
     if(ids.length){const c=await sb.from("video_changes").select("id,video_id,body,done").in("video_id",ids).order("created_at");if(!c.error)c.data.forEach(r=>(changes[r.video_id]||=[]).push(r));}
@@ -545,7 +549,8 @@ function render(){
   list=view.tab==="done"?list.sort((a,b)=>new Date(b.posted_at||b.updated_at)-new Date(a.posted_at||a.updated_at)):sortList(list);
   const fab=$("#chatFab");fab.classList.remove("hide");fab.classList.toggle("on",page==="chat");fab.classList.toggle("tohome",page==="chat"&&mainPage()==="chat");
   $("#chatDot").classList.toggle("hide",!videos.some(v=>canChat(v)&&unread(v)));
-  $("#jobsItem").classList.toggle("hide",!isAdmin());
+  $("#jobsItem").classList.toggle("hide",!isAdmin());$("#carItem").classList.toggle("hide",!(isAdmin()||isUploader()));
+  if(page==="carousel")return paint(carPage());
   if(page==="chat")return paint(h+chatPage(base));
   if(page==="jobs"){
     const jobs=(tasks.length?tasksCard():`<div class="empty">ഇന്ന് എഡിറ്റർക്ക് ജോലി ഇല്ല<br><button class="lnk" data-duties>ഡ്യൂട്ടികൾ സെറ്റ് ചെയ്യുക</button></div>`)+askCard()+stuckCard();
@@ -556,6 +561,28 @@ function render(){
   const col=(k,label,arr)=>`<div class="col"><div class="colh" style="--k:${k}">${label}<span>${arr.length}</span></div>${arr.length?arr.map(mini).join(""):`<div class="cempty">${view.tab==="done"?"ഒന്നുമില്ല":"ഒന്നുമില്ല 🎉"}</div>`}</div>`;
   h+=`<div class="cols">${col("#2f6fd6","Long Videos",list.filter(v=>!isReel(v)))}${col("#c13584","Reels",list.filter(isReel))}</div>`;
   paint(h);
+}
+const carDone=c=>c.ig_at&&c.fb_at&&c.yt_at;
+const carUrl=p=>`${SB_URL}/storage/v1/object/public/vt-carousel/${p}`;
+function carPage(){
+  const nP=carousels.filter(c=>!carDone(c)).length,nD=carousels.length-nP;
+  const list=carousels.filter(c=>carTab==="done"?carDone(c):!carDone(c));
+  const pl=[["ig","Instagram"],["fb","Facebook"],["yt","YouTube"]];
+  return `<div class="sechead"><h2>📸 കാരൗസൽ</h2><button class="lnk" data-carback>← ഹോം</button></div>
+  <div class="seg pu"><button data-ctab2="pending" class="${carTab==="pending"?"on":""}">⏳ Pending <span>${nP}</span></button><button data-ctab2="done" class="${carTab==="done"?"on":""}">✅ Uploaded <span>${nD}</span></button></div>`+
+  (list.length?list.map(c=>`<div class="card carc"><div class="cart"><b>${esc(c.title)}</b><small>${fmt(c.day)}</small></div>
+    <div class="cstrip">${(c.images||[]).map((p,i)=>`<a href="${carUrl(p)}" target="_blank" rel="noopener"><img loading="lazy" src="${carUrl(p)}" alt="${i+1}"></a>`).join("")}</div>
+    <button class="btn" data-carshare="${c.id}">⬇ ${(c.images||[]).length} ചിത്രങ്ങളും സേവ് / ഷെയർ ചെയ്യുക</button>
+    <div class="cplat">${pl.map(([k,l])=>`<button data-carmark="${c.id}:${k}" class="${c[k+"_at"]?"on":""}">${c[k+"_at"]?"✓ ":""}${l}</button>`).join("")}</div></div>`).join(""):`<div class="empty">ഒന്നുമില്ല</div>`);
+}
+async function carShare(id){
+  const c=carousels.find(x=>x.id===id);if(!c)return;
+  try{
+    toast("ചിത്രങ്ങൾ എടുക്കുന്നു…");
+    const files=await Promise.all((c.images||[]).map(async(p,i)=>new File([await (await fetch(carUrl(p))).blob()],`carousel_${c.day}_${i+1}.jpg`,{type:"image/jpeg"})));
+    if(navigator.canShare&&navigator.canShare({files}))return await navigator.share({files,title:c.title});
+  }catch(e){if(e&&e.name==="AbortError")return;}
+  (c.images||[]).forEach((p,i)=>{const a=document.createElement("a");a.href=carUrl(p);a.download=`carousel_${c.day}_${i+1}.jpg`;a.target="_blank";document.body.appendChild(a);a.click();a.remove();});
 }
 function paint(h){
   const typing=document.activeElement?.dataset?.draft, pos=typing?document.activeElement.selectionStart:0;
@@ -717,6 +744,11 @@ $("#main").addEventListener("click",async e=>{
   if(d.ok)return confirmVideo(d.ok);
   if(d.planfold!==undefined){planOpen=!planOpen;return render();}
   if(d.jobsback!==undefined)return goPage("home");
+  if(d.carback!==undefined)return goPage("home");
+  if(d.ctab2){carTab=d.ctab2;return render();}
+  if(d.carshare)return carShare(d.carshare);
+  if(d.carmark){const [id,k]=d.carmark.split(":"),c=carousels.find(x=>x.id===id);if(!c)return;const on=!c[k+"_at"];
+    const {error}=await sb.rpc("vt_carousel_mark",{p_id:id,p_platform:k,p_done:on});if(error)return toast(errMsg(error),true);c[k+"_at"]=on?new Date().toISOString():null;return render();}
   if(d.open){openId=openId===d.open?null:d.open;writingFor=null;armed=null;render();if(openId)setTimeout(()=>document.getElementById("bar-"+openId)?.scrollIntoView({block:"start",behavior:"smooth"}),40);return;}
   if(d.arm){
     if(armed!==d.arm){armed=d.arm;render();setTimeout(()=>{if(armed===d.arm){armed=null;render();}},3500);return;}
@@ -1267,6 +1299,7 @@ $("#diary").addEventListener("click",async e=>{
 $("#diary").addEventListener("change",e=>{if(e.target.id==="dydoc"){dy.doc=e.target.value;dy.key=null;loadDiary();}});
 
 /* ---------- EDITOR DAILY TASKS ---------- */
+let carousels=[],carTab="pending";
 let tasks=[],duties=[],streak=0,tkOpen=null,plan=null;
 /* today's upload plan: one doctor's long video (YouTube + Facebook) + the other doctor's reel */
 function planCard(){
@@ -1575,7 +1608,7 @@ const drawer=$("#drawer"),scrim=$("#scrim");
 const toggleDrawer=o=>{drawer.classList.toggle("open",o);scrim.classList.toggle("hide",!o);};
 $("#menuBtn").onclick=()=>toggleDrawer(true);scrim.onclick=()=>toggleDrawer(false);
 drawer.addEventListener("click",async e=>{const g=e.target.closest("[data-go]")?.dataset.go;if(!g)return;toggleDrawer(false);
-  if(g==="jobs"){if(page!=="jobs")goPage("jobs");return;}if(g==="bell")enablePush();if(g==="refresh"){await load();toast("Updated");}if(g==="diary")openDiary();if(g==="team")teamForm();
+  if(g==="jobs"){if(page!=="jobs")goPage("jobs");return;}if(g==="carousel"){if(page!=="carousel")goPage("carousel");return;}if(g==="bell")enablePush();if(g==="refresh"){await load();toast("Updated");}if(g==="diary")openDiary();if(g==="team")teamForm();
   if(g==="logout"){if(!confirm("Logout ചെയ്യണോ?"))return;
     try{const reg=await navigator.serviceWorker?.getRegistration();const sub=await reg?.pushManager.getSubscription();if(sub){await api("vt-push",{action:"unsubscribe",endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe();}}catch{}
     await sb.auth.signOut();location.reload();}});
