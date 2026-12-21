@@ -21,14 +21,14 @@ Deno.serve(async (req: Request) => {
   }
   const id = req.headers.get("x-video-id") ?? "";
   if (!UUID.test(id)) return reply(400, { error: "bad video id" });
-  const { data: v } = await sb.from("videos").select("id,play_path").eq("id", id).maybeSingle();
+  const { data: v } = await sb.from("videos").select("id,play_path,play_ver").eq("id", id).maybeSingle();
   if (!v) return reply(404, { error: "no such video" });
   const buf = new Uint8Array(await req.arrayBuffer());
   if (buf.length < 1000 || buf.length > 95_000_000) return reply(413, { error: "size " + buf.length });
   const path = `${id}/${Date.now()}.mp4`;
   const up = await sb.storage.from("vt-play").upload(path, buf, { contentType: "video/mp4", cacheControl: "31536000" });
   if (up.error) return reply(500, { error: up.error.message });
-  const { error } = await sb.from("videos").update({ play_path: path, play_at: new Date().toISOString() }).eq("id", id);
+  const { error } = await sb.from("videos").update({ play_path: path, play_at: new Date().toISOString(), play_ver: (v.play_ver ?? 0) + 1 }).eq("id", id);
   if (error) { await sb.storage.from("vt-play").remove([path]); return reply(500, { error: error.message }); }
   if (v.play_path && v.play_path !== path) await sb.storage.from("vt-play").remove([v.play_path]);
   return reply(200, { ok: true, path, bytes: buf.length });
