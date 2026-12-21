@@ -386,7 +386,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.15</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.16</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -950,13 +950,20 @@ function chatView(v){
 /* ---- in-chat video player (v3.14): plays the Drive preview/final, "ഇ" drops the current time into the message ---- */
 const driveId=u=>{const m=/\/d\/([\w-]{10,})/.exec(u||"")||/[?&]id=([\w-]{10,})/.exec(u||"");return m?m[1]:"";};
 const tsLinks=t=>t.replace(/⏱\s?(\d{1,2}):(\d{2})(?::(\d{2}))?/g,(a,x,y,z)=>{const sec=z!==undefined?(+x)*3600+(+y)*60+(+z):(+x)*60+(+y);return `<button class="tsl" data-seek="${sec}">${a}</button>`;});
-function plSlot(v,link){const id=driveId(link);return id?`<div id="plslot" data-plvid="${v.id}" data-plsrc="${id}"></div>`:"";}
+function plSlot(v,link){const id=driveId(link);return (id||v.play_path)?`<div id="plslot" data-plvid="${v.id}" data-plsrc="${esc(v.play_path||"")}" data-pldrive="${id}"></div>`:"";}
+/* the small 720p play copy lives in the app's own storage; downloaded once, then kept on the phone */
+async function playBlobUrl(path){
+  const key=new URL("play-media/"+path,location.href).href;let cache=null,blob=null;
+  try{cache=await caches.open("vt-play");const hit=await cache.match(key);if(hit)blob=await hit.blob();}catch{}
+  if(!blob){const {data,error}=await sb.storage.from("vt-play").download(path);if(error)throw error;blob=data;try{await cache?.put(key,new Response(blob,{headers:{"Content-Type":"video/mp4"}}));}catch{}}
+  return URL.createObjectURL(blob);
+}
 const PLY={vid:null,src:null,el:null,speed:1,hidden:false,pos:{}};
 const tfmt=n=>{n=Math.max(0,Math.floor(n||0));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${m}:${String(s).padStart(2,"0")}`;};
-function plBuild(vid,src){
+function plBuild(vid,src,drive){
   const el=document.createElement("div");el.className="plr";
   el.innerHTML=`<div class="pbar"><span>▶ വീഡിയോ</span><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></div>
-  <div class="plbody" ${PLY.hidden?"hidden":""}><div class="pv"><video playsinline preload="metadata" src="https://drive.usercontent.google.com/download?id=${src}&export=download&confirm=t"></video><span class="ptime">0:00 / 0:00</span><span class="pmsg" hidden>ലോഡ് ആകുന്നു…</span></div>
+  <div class="plbody" ${PLY.hidden?"hidden":""}><div class="pv"><video playsinline preload="metadata"></video><span class="ptime">0:00 / 0:00</span><span class="pmsg" hidden>ലോഡ് ആകുന്നു…</span></div>
   <input type="range" min="0" max="1000" value="0" step="1" aria-label="ടൈംലൈൻ">
   <div class="pctl"><button data-pl="back">⏪5</button><button class="pp" data-pl="pp">▶</button><button data-pl="fwd">5⏩</button>
   <span class="sp"><button data-pl="sp1">1x</button><button data-pl="sp1.5">1.5x</button><button data-pl="sp2">2x</button><button data-pl="sp3">3x</button></span>
@@ -969,20 +976,23 @@ function plBuild(vid,src){
   v.addEventListener("waiting",()=>{msg.hidden=false;msg.textContent="ലോഡ് ആകുന്നു…";});v.addEventListener("playing",()=>msg.hidden=true);v.addEventListener("canplay",()=>msg.hidden=true);v.addEventListener("seeked",()=>msg.hidden=true);
   v.addEventListener("error",()=>{ // Drive refused direct streaming (very big file): use Drive's own player
     if(el.dataset.fb)return;el.dataset.fb="1";
-    el.querySelector(".pv").innerHTML=`<iframe src="https://drive.google.com/file/d/${src}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
-    el.querySelector("input").hidden=true;el.querySelector(".pctl").innerHTML=`<span style="font-size:12px;color:var(--mut);padding:4px 6px">ഈ വീഡിയോ വലുതായതിനാൽ സാധാ പ്ലെയറിലാണ്. സമയം കൈകൊണ്ട് എഴുതുക (ഉദാ: ⏱ 0:23 – ...)</span>`;
+    el.querySelector(".pv").innerHTML=drive?`<iframe src="https://drive.google.com/file/d/${drive}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`:`<div class="pmsg" style="position:static;height:20vh">വീഡിയോ ലോഡ് ആയില്ല</div>`;
+    el.querySelector("input").hidden=true;el.querySelector(".pctl").innerHTML=`<span style="font-size:12px;color:var(--mut);padding:4px 6px">ഈ വീഡിയോയുടെ ചെറിയ പ്ലേ കോപ്പി ഇതുവരെ തയ്യാറായിട്ടില്ല (ലാപ്ടോപ് ഓൺ ആണെങ്കിൽ കുറച്ച് കഴിഞ്ഞ് വരും). അതുവരെ സമയം കൈകൊണ്ട് എഴുതുക (ഉദാ: ⏱ 0:23 – ...)</span>`;
   });
   rg.addEventListener("input",()=>{drag=true;if(v.duration)v.currentTime=rg.value/1000*v.duration;});rg.addEventListener("change",()=>{drag=false;});
   v.addEventListener("click",()=>{v.paused?v.play():v.pause();});
   v.playbackRate=PLY.speed;v.addEventListener("loadedmetadata",()=>{v.playbackRate=PLY.speed;});
-  el._v=v;PLY.vid=vid;PLY.src=src;PLY.el=el;plSpeedUi();return el;
+  el._v=v;PLY.vid=vid;PLY.src=src;PLY.el=el;plSpeedUi();
+  if(src){msg.hidden=false;msg.textContent="ലോഡ് ആകുന്നു…";playBlobUrl(src).then(u=>{v.src=u;v.load();}).catch(()=>v.dispatchEvent(new Event("error")));}
+  else v.dispatchEvent(new Event("error"));
+  return el;
 }
 function plSpeedUi(){if(!PLY.el)return;PLY.el.querySelectorAll("[data-pl^=sp]").forEach(b=>b.classList.toggle("on",+b.dataset.pl.slice(2)===PLY.speed));}
 function plSync(){
   const slot=document.getElementById("plslot");
   if(!slot){if(PLY.el?._v&&!PLY.el._v.paused)PLY.el._v.pause();return;}
-  const vid=slot.dataset.plvid,src=slot.dataset.plsrc;
-  if(!PLY.el||PLY.vid!==vid||PLY.src!==src){PLY.el?._v?.pause();plBuild(vid,src);}
+  const vid=slot.dataset.plvid,src=slot.dataset.plsrc,drive=slot.dataset.pldrive;
+  if(!PLY.el||PLY.vid!==vid||PLY.src!==src){PLY.el?._v?.pause();plBuild(vid,src,drive);}
   if(slot.firstChild!==PLY.el)slot.replaceChildren(PLY.el);
 }
 new MutationObserver(plSync).observe($("#main"),{childList:true,subtree:true});
