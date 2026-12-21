@@ -320,13 +320,16 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 .plr .ptime{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:700;padding:1px 6px;border-radius:8px;pointer-events:none;font-variant-numeric:tabular-nums}
 .plr .pmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;text-align:center;padding:10px;pointer-events:none}
 .plr input[type=range]{display:block;width:100%;margin:0;height:14px;accent-color:#25c26e;background:#1b2a24}
-.plr .pctl{display:flex;gap:4px;align-items:center;padding:5px 6px;background:#fff;flex-wrap:nowrap}
-.plr .pctl button{flex:none;height:36px;min-width:38px;padding:0 6px;border-radius:10px;background:#eef2f0;color:var(--ink);font-weight:800;font-size:13px}
+.plr .pctl{display:flex;gap:3px;align-items:center;padding:5px 6px;background:#fff;flex-wrap:nowrap}
+.plr .pctl button{flex:none;height:36px;min-width:34px;padding:0 5px;border-radius:10px;background:#eef2f0;color:var(--ink);font-weight:800;font-size:13px}
 .plr .pctl button.on{background:var(--g);color:#fff}
-.plr .pctl .pp{background:var(--g);color:#fff;min-width:44px;font-size:17px}
-.plr .pctl .pe{margin-left:auto;background:#e08a00;color:#fff;font-size:20px;font-weight:900;min-width:48px}
+.plr .pctl .pp{background:var(--g);color:#fff;min-width:38px;font-size:17px}
+.plr .pctl .pe{background:#e08a00;color:#fff;font-size:19px;font-weight:900;min-width:40px}
+.plr .pctl .pr{margin-left:auto;background:#c0392b;color:#fff;font-size:19px;font-weight:900;min-width:40px}
+.plr .pctl .pr.cut{background:#fff;color:#c0392b;box-shadow:inset 0 0 0 2px #c0392b;animation:prb 1s infinite}
+@keyframes prb{50%{opacity:.55}}
 .plr .pctl .sp{display:flex;gap:3px}
-.plr .pctl .sp button{min-width:30px;padding:0 4px;font-size:12px}
+.plr .pctl .sp button{min-width:28px;padding:0 3px;font-size:12px}
 .tsl{display:inline;background:#e6f4ec;color:#0b6b3a;border-radius:8px;padding:0 5px;font-weight:800;font-size:inherit}
 .msgs{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:5px;overscroll-behavior:contain}
 .day{align-self:center;background:#fff;color:var(--mut);font-size:11.5px;padding:3px 10px;border-radius:8px;margin:4px 0;box-shadow:0 1px 1px rgba(0,0,0,.08)}
@@ -386,7 +389,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.19</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.20</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -949,16 +952,17 @@ function chatView(v){
 }
 /* ---- in-chat video player (v3.14): plays the Drive preview/final, "ഇ" drops the current time into the message ---- */
 const driveId=u=>{const m=/\/d\/([\w-]{10,})/.exec(u||"")||/[?&]id=([\w-]{10,})/.exec(u||"");return m?m[1]:"";};
-const tsLinks=t=>t.replace(/⏱\s?(\d{1,2}):(\d{2})(?::(\d{2}))?/g,(a,x,y,z)=>{const sec=z!==undefined?(+x)*3600+(+y)*60+(+z):(+x)*60+(+y);return `<button class="tsl" data-seek="${sec}">${a}</button>`;});
+const tsLinks=t=>t.replace(/✂\s?(\d{1,2}):(\d{2})\s?[–-]\s?\d{1,2}:\d{2}/g,(a,x,y)=>`<button class="tsl" data-seek="${(+x)*60+(+y)}" style="background:#fdeceb;color:#a52a1f">${a}</button>`).replace(/⏱\s?(\d{1,2}):(\d{2})(?::(\d{2}))?/g,(a,x,y,z)=>{const sec=z!==undefined?(+x)*3600+(+y)*60+(+z):(+x)*60+(+y);return `<button class="tsl" data-seek="${sec}">${a}</button>`;});
 function plSlot(v,link){if(!(me.role==="doctor"||isAdmin()))return "";const id=driveId(link);return (id||v.play_path)?`<div id="plslot" data-plvid="${v.id}" data-plsrc="${esc(v.play_path||"")}" data-pldrive="${id}"></div>`:"";}
 /* the small 720p play copy lives in the app's own storage; downloaded once, then kept on the phone */
 async function playBlobUrl(path){
   const key=new URL("play-media/"+path,location.href).href;let cache=null,blob=null;
   try{cache=await caches.open("vt-play");const hit=await cache.match(key);if(hit)blob=await hit.blob();}catch{}
   if(!blob){const {data,error}=await sb.storage.from("vt-play").download(path);if(error)throw error;blob=data;try{await cache?.put(key,new Response(blob,{headers:{"Content-Type":"video/mp4"}}));}catch{}}
+  try{if(cache){const id=path.split("/")[0];for(const k of await cache.keys()){if(k.url.includes("play-media/"+id+"/")&&k.url!==key)await cache.delete(k);}}}catch{}
   return URL.createObjectURL(blob);
 }
-const PLY={vid:null,src:null,el:null,speed:1,hidden:false,pos:{}};
+const PLY={cut:null,cutVid:null,vid:null,src:null,el:null,speed:1,hidden:false,pos:{}};
 const tfmt=n=>{n=Math.max(0,Math.floor(n||0));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${m}:${String(s).padStart(2,"0")}`;};
 function plBuild(vid,src,drive){
   const el=document.createElement("div");el.className="plr";
@@ -967,7 +971,7 @@ function plBuild(vid,src,drive){
   <input type="range" min="0" max="1000" value="0" step="1" aria-label="ടൈംലൈൻ">
   <div class="pctl"><button data-pl="back">−5s</button><button class="pp" data-pl="pp">▶︎</button><button data-pl="fwd">+5s</button>
   <span class="sp"><button data-pl="sp1">1x</button><button data-pl="sp1.5">1.5x</button><button data-pl="sp2">2x</button><button data-pl="sp3">3x</button></span>
-  <button class="pe" data-pl="mark" aria-label="ഇപ്പോഴത്തെ സമയം ചാറ്റിൽ ചേർക്കുക">E</button></div></div>`;
+  <button class="pr" data-pl="cut" aria-label="നീക്കേണ്ട ഭാഗം: തുടക്കം/അവസാനം">R</button><button class="pe" data-pl="mark" aria-label="ഇപ്പോഴത്തെ സമയം ചാറ്റിൽ ചേർക്കുക">E</button></div></div>`;
   const v=el.querySelector("video"),rg=el.querySelector("input"),tm=el.querySelector(".ptime"),pp=el.querySelector(".pp"),msg=el.querySelector(".pmsg");
   let drag=false;
   const upd=()=>{tm.textContent=`${tfmt(v.currentTime)} / ${tfmt(v.duration)}`;if(!drag&&v.duration)rg.value=Math.round(v.currentTime/v.duration*1000);PLY.pos[vid]=v.currentTime;};
@@ -995,10 +999,20 @@ function plSync(){
   const slot=document.getElementById("plslot");
   if(!slot){if(PLY.el?._v&&!PLY.el._v.paused)PLY.el._v.pause();return;}
   const vid=slot.dataset.plvid,src=slot.dataset.plsrc,drive=slot.dataset.pldrive;
-  if(!PLY.el||PLY.vid!==vid||PLY.src!==src){PLY.el?._v?.pause();plBuild(vid,src,drive);}
+  if(!PLY.el||PLY.vid!==vid||PLY.src!==src){const upd=PLY.el&&PLY.vid===vid&&PLY.src&&PLY.src!==src;PLY.el?._v?.pause();PLY.cut=null;if(upd){delete PLY.pos[vid];toast("പുതിയ എഡിറ്റ് ചെയ്ത വീഡിയോ വന്നു");}plBuild(vid,src,drive);}
   if(slot.firstChild!==PLY.el)slot.replaceChildren(PLY.el);
 }
 new MutationObserver(plSync).observe($("#main"),{childList:true,subtree:true});
+function plAdd(t){const id=PLY.vid;if(!id)return;const cur=drafts[id]||"";drafts[id]=cur+(cur&&!cur.endsWith("\n")?"\n":"")+t;
+  const ta=document.getElementById("msg-"+id);
+  if(ta){ta.value=drafts[id];ta.parentNode.classList.toggle("has",!!ta.value.trim());ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);}}
+function plCut(b){
+  const v=PLY.el?._v;if(!v)return;
+  if(PLY.cut==null||PLY.cutVid!==PLY.vid){PLY.cut=v.currentTime;PLY.cutVid=PLY.vid;b.textContent="✂";b.classList.add("cut");toast("തുടക്കം "+tfmt(PLY.cut)+" · അവസാനം എത്തുമ്പോൾ ✂ അമർത്തുക");return;}
+  let a=PLY.cut,e=v.currentTime;if(e<a)[a,e]=[e,a];
+  PLY.cut=null;b.textContent="R";b.classList.remove("cut");v.pause();
+  plAdd(`✂ ${tfmt(a)}–${tfmt(e)} നീക്കണം`+" – ");
+}
 function plMark(){
   const v=PLY.el?._v,id=PLY.vid;if(!v||!id)return;
   const t=`⏱ ${tfmt(v.currentTime)} – `;v.pause();
@@ -1016,6 +1030,7 @@ $("#main").addEventListener("click",e=>{
   else if(a==="fwd")v.currentTime=Math.min(v.duration||1e9,v.currentTime+5);
   else if(a.startsWith("sp")){PLY.speed=+a.slice(2);v.playbackRate=PLY.speed;plSpeedUi();}
   else if(a==="mark")plMark();
+  else if(a==="cut")plCut(b);
   else if(a==="hide"){PLY.hidden=!PLY.hidden;PLY.el.querySelector(".plbody").hidden=PLY.hidden;b.textContent=PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക";if(PLY.hidden)v.pause();}
 });
 const mmss=n=>`${Math.floor(n/60)}:${String(n%60).padStart(2,"0")}`;
