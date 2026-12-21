@@ -389,7 +389,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.21</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.22</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -524,6 +524,9 @@ async function checkForChanges(){
   if(data!==lastStamp)await load(true);
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me&&Date.now()-lastLoad>60000)checkForChanges();});
+const APP_VER="v3.22";
+async function chkVer(){try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const APP_VER="(v[\d.]+)"/);if(m&&m[1]!==APP_VER){toast("പുതിയ വേർഷൻ "+m[1]+" — റിഫ്രഷ് ചെയ്യുന്നു");setTimeout(()=>location.reload(),900);}}catch{}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkVer();});setTimeout(chkVer,4000);
 setInterval(()=>{if(!document.hidden)checkForChanges();},300000);
 navigator.serviceWorker?.addEventListener("message",e=>{
   if(e.data?.type==="refresh"&&!writingFor)load(true);
@@ -966,7 +969,7 @@ const PLY={cut:null,cutVid:null,vid:null,src:null,el:null,speed:1,hidden:false,p
 const tfmt=n=>{n=Math.max(0,Math.floor(n||0));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${m}:${String(s).padStart(2,"0")}`;};
 function plBuild(vid,src,drive){
   const el=document.createElement("div");el.className="plr";
-  el.innerHTML=`<div class="pbar"><span>വീഡിയോ</span><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></div>
+  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.22</small></span><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></div>
   <div class="plbody" ${PLY.hidden?"hidden":""}><div class="pv"><video playsinline preload="metadata"></video><span class="ptime">0:00 / 0:00</span><span class="pmsg" hidden>ലോഡ് ആകുന്നു…</span></div>
   <input type="range" min="0" max="1000" value="0" step="1" aria-label="ടൈംലൈൻ">
   <div class="pctl"><button data-pl="back">−5s</button><button class="pp" data-pl="pp">▶︎</button><button data-pl="fwd">+5s</button>
@@ -977,10 +980,11 @@ function plBuild(vid,src,drive){
   const upd=()=>{tm.textContent=`${tfmt(v.currentTime)} / ${tfmt(v.duration)}`;if(!drag&&v.duration)rg.value=Math.round(v.currentTime/v.duration*1000);PLY.pos[vid]=v.currentTime;};
   v.addEventListener("timeupdate",()=>{upd();if(!v.paused&&v.readyState>=3)msg.hidden=true;});v.addEventListener("loadedmetadata",()=>{msg.hidden=true;if(PLY.pos[vid])v.currentTime=PLY.pos[vid];upd();});
   v.addEventListener("play",()=>pp.textContent="⏸︎");v.addEventListener("pause",()=>pp.textContent="▶︎");
-  const okHide=()=>{if(v.readyState>=2)msg.hidden=true;};
+  const okHide=()=>{if(v.readyState>=2||v.paused&&v.currentTime>0)msg.hidden=true;};
   v.addEventListener("waiting",()=>{setTimeout(()=>{if(v.readyState<3&&!v.paused){msg.hidden=false;msg.textContent="ലോഡ് ആകുന്നു…";}},700);});
   ["playing","canplay","canplaythrough","seeked","loadeddata","pause","timeupdate","progress"].forEach(ev=>v.addEventListener(ev,okHide));
-  setInterval(()=>{if(!msg.hidden&&el._p&&v.readyState>=2)msg.hidden=true;},400);
+  setInterval(()=>{if(!msg.hidden&&(v.readyState>=2||(v.paused&&el._p&&v.currentTime>0)))msg.hidden=true;},300);
+  v.addEventListener("click",()=>setTimeout(okHide,300));
   v.addEventListener("error",()=>{ // Drive refused direct streaming (very big file): use Drive's own player
     if(el.dataset.fb)return;el.dataset.fb="1";
     el.querySelector(".pv").innerHTML=drive?`<iframe src="https://drive.google.com/file/d/${drive}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`:`<div class="pmsg" style="position:static;height:20vh">വീഡിയോ ലോഡ് ആയില്ല</div>`;
