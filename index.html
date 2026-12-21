@@ -318,6 +318,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 .plr video{display:block;width:100%;max-height:30vh;background:#000;object-fit:contain}
 .plr iframe{display:block;width:100%;height:30vh;border:0;background:#000}
 .plr .ptime{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:700;padding:1px 6px;border-radius:8px;pointer-events:none;font-variant-numeric:tabular-nums}
+.plr [hidden]{display:none!important}
 .plr .pmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;text-align:center;padding:10px;pointer-events:none}
 .plr input[type=range]{display:block;width:100%;margin:0;height:14px;accent-color:#25c26e;background:#1b2a24}
 .plr .pctl{display:flex;gap:3px;align-items:center;padding:5px 6px;background:#fff;flex-wrap:nowrap}
@@ -389,7 +390,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.22</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.23</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -524,7 +525,7 @@ async function checkForChanges(){
   if(data!==lastStamp)await load(true);
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me&&Date.now()-lastLoad>60000)checkForChanges();});
-const APP_VER="v3.22";
+const APP_VER="v3.23";
 async function chkVer(){try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const APP_VER="(v[\d.]+)"/);if(m&&m[1]!==APP_VER){toast("പുതിയ വേർഷൻ "+m[1]+" — റിഫ്രഷ് ചെയ്യുന്നു");setTimeout(()=>location.reload(),900);}}catch{}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkVer();});setTimeout(chkVer,4000);
 setInterval(()=>{if(!document.hidden)checkForChanges();},300000);
@@ -969,7 +970,7 @@ const PLY={cut:null,cutVid:null,vid:null,src:null,el:null,speed:1,hidden:false,p
 const tfmt=n=>{n=Math.max(0,Math.floor(n||0));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${m}:${String(s).padStart(2,"0")}`;};
 function plBuild(vid,src,drive){
   const el=document.createElement("div");el.className="plr";
-  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.22</small></span><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></div>
+  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.23</small></span><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></div>
   <div class="plbody" ${PLY.hidden?"hidden":""}><div class="pv"><video playsinline preload="metadata"></video><span class="ptime">0:00 / 0:00</span><span class="pmsg" hidden>ലോഡ് ആകുന്നു…</span></div>
   <input type="range" min="0" max="1000" value="0" step="1" aria-label="ടൈംലൈൻ">
   <div class="pctl"><button data-pl="back">−5s</button><button class="pp" data-pl="pp">▶︎</button><button data-pl="fwd">+5s</button>
