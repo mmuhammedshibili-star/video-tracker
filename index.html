@@ -386,7 +386,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.17</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.18</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -950,7 +950,7 @@ function chatView(v){
 /* ---- in-chat video player (v3.14): plays the Drive preview/final, "ഇ" drops the current time into the message ---- */
 const driveId=u=>{const m=/\/d\/([\w-]{10,})/.exec(u||"")||/[?&]id=([\w-]{10,})/.exec(u||"");return m?m[1]:"";};
 const tsLinks=t=>t.replace(/⏱\s?(\d{1,2}):(\d{2})(?::(\d{2}))?/g,(a,x,y,z)=>{const sec=z!==undefined?(+x)*3600+(+y)*60+(+z):(+x)*60+(+y);return `<button class="tsl" data-seek="${sec}">${a}</button>`;});
-function plSlot(v,link){const id=driveId(link);return (id||v.play_path)?`<div id="plslot" data-plvid="${v.id}" data-plsrc="${esc(v.play_path||"")}" data-pldrive="${id}"></div>`:"";}
+function plSlot(v,link){if(!(me.role==="doctor"||isAdmin()))return "";const id=driveId(link);return (id||v.play_path)?`<div id="plslot" data-plvid="${v.id}" data-plsrc="${esc(v.play_path||"")}" data-pldrive="${id}"></div>`:"";}
 /* the small 720p play copy lives in the app's own storage; downloaded once, then kept on the phone */
 async function playBlobUrl(path){
   const key=new URL("play-media/"+path,location.href).href;let cache=null,blob=null;
