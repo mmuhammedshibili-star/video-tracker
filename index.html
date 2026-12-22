@@ -391,7 +391,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.25</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.26</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -526,7 +526,7 @@ async function checkForChanges(){
   if(data!==lastStamp)await load(true);
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me&&Date.now()-lastLoad>60000)checkForChanges();});
-const APP_VER="v3.25";
+const APP_VER="v3.26";
 async function chkVer(){try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const APP_VER="(v[\d.]+)"/);if(m&&m[1]!==APP_VER){toast("പുതിയ വേർഷൻ "+m[1]+" — റിഫ്രഷ് ചെയ്യുന്നു");setTimeout(()=>location.reload(),900);}}catch{}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkVer();});setTimeout(chkVer,4000);
 setInterval(()=>{if(!document.hidden)checkForChanges();},300000);
@@ -971,7 +971,7 @@ const PLY={cut:null,cutVid:null,vid:null,src:null,el:null,speed:1,hidden:false,p
 const tfmt=n=>{n=Math.max(0,Math.floor(n||0));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${m}:${String(s).padStart(2,"0")}`;};
 function plBuild(vid,src,drive,ver){
   const el=document.createElement("div");el.className="plr";
-  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.25</small></span><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></div>
+  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.26</small></span><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></div>
   <div class="plbody" ${PLY.hidden?"hidden":""}><div class="pv"><video playsinline preload="metadata"></video>${ver?`<span class="pver">v${esc(String(ver))}</span>`:""}<span class="ptime">0:00 / 0:00</span><span class="pmsg" hidden>ലോഡ് ആകുന്നു…</span></div>
   <input type="range" min="0" max="1000" value="0" step="1" aria-label="ടൈംലൈൻ">
   <div class="pctl"><button data-pl="back">−5s</button><button class="pp" data-pl="pp">▶︎</button><button data-pl="fwd">+5s</button>
@@ -1130,9 +1130,17 @@ function uploadForm(v){
   // files already in the Drive folders: tap one instead of pasting a link
   sb.from("drive_files").select("folder,name,url").in("folder",[own,"raw","review"]).order("created_at",{ascending:false}).limit(60).then(({data})=>{
     for(const w of rv?["raw","review"]:["raw"]){
-      const box=$("#df-"+w),list=(data||[]).filter(f=>w==="review"?f.folder==="review":f.folder!=="review").slice(0,8);
+      const box=$("#df-"+w);
+      // files already linked to some video (in either field) are not offered again, except this video's own
+      const used=new Set();videos.forEach(x=>{if(x.id!==v.id){if(x.raw_link)used.add(x.raw_link);if(x.review_link)used.add(x.review_link);if(x.final_link)used.add(x.final_link);}});
+      const list=(data||[]).filter(f=>(w==="review"?f.folder==="review":f.folder!=="review")&&!used.has(f.url)).slice(0,8);
       if(!box||!list.length)continue;
-      box.innerHTML=list.map(f=>`<button type="button" class="btn sec" style="display:block;width:100%;text-align:left;margin:4px 0" data-df="${esc(f.url)}">🎬 ${esc(f.name)}</button>`).join("");
+      // auto-pick the file named "Video <no>: ..." when exactly one matches and nothing is chosen yet
+      const pre=new RegExp("^\\s*video\\s*"+String(v.video_no||"@@").replace(/[^\w]/g,"")+"\\s*[:：\\-_ ]","i");
+      const hit=list.filter(f=>pre.test(f.name));
+      const inp=$("#u-"+w);
+      if(hit.length===1&&inp&&!inp.value.trim()){inp.value=hit[0].url;toast("✔ ഫയൽ തനിയെ തിരഞ്ഞെടുത്തു: "+hit[0].name.slice(0,40));}
+      box.innerHTML=list.map(f=>`<button type="button" class="btn sec" style="display:block;width:100%;text-align:left;margin:4px 0${hit.length===1&&hit[0]===f?";outline:2px solid var(--g);background:#e6f4ec":""}" data-df="${esc(f.url)}">${hit.length===1&&hit[0]===f?"✅":"🎬"} ${esc(f.name)}</button>`).join("");
       box.hidden=false;
       box.onclick=e=>{const b=e.target.closest("[data-df]");if(b){$("#u-"+w).value=b.dataset.df;toast("✔ തിരഞ്ഞെടുത്തു. സേവ് അമർത്തുക");}};
     }
