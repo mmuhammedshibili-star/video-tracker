@@ -391,7 +391,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.24</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.25</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -526,7 +526,7 @@ async function checkForChanges(){
   if(data!==lastStamp)await load(true);
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me&&Date.now()-lastLoad>60000)checkForChanges();});
-const APP_VER="v3.24";
+const APP_VER="v3.25";
 async function chkVer(){try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const APP_VER="(v[\d.]+)"/);if(m&&m[1]!==APP_VER){toast("പുതിയ വേർഷൻ "+m[1]+" — റിഫ്രഷ് ചെയ്യുന്നു");setTimeout(()=>location.reload(),900);}}catch{}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkVer();});setTimeout(chkVer,4000);
 setInterval(()=>{if(!document.hidden)checkForChanges();},300000);
@@ -971,7 +971,7 @@ const PLY={cut:null,cutVid:null,vid:null,src:null,el:null,speed:1,hidden:false,p
 const tfmt=n=>{n=Math.max(0,Math.floor(n||0));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${m}:${String(s).padStart(2,"0")}`;};
 function plBuild(vid,src,drive,ver){
   const el=document.createElement("div");el.className="plr";
-  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.24</small></span><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></div>
+  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.25</small></span><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></div>
   <div class="plbody" ${PLY.hidden?"hidden":""}><div class="pv"><video playsinline preload="metadata"></video>${ver?`<span class="pver">v${esc(String(ver))}</span>`:""}<span class="ptime">0:00 / 0:00</span><span class="pmsg" hidden>ലോഡ് ആകുന്നു…</span></div>
   <input type="range" min="0" max="1000" value="0" step="1" aria-label="ടൈംലൈൻ">
   <div class="pctl"><button data-pl="back">−5s</button><button class="pp" data-pl="pp">▶︎</button><button data-pl="fwd">+5s</button>
@@ -1121,7 +1121,8 @@ function uploadForm(v){
   const doc=/sahla/i.test(team.find(m=>m.user_id===v.doctor_id)?.display_name||"")?"sahla":"shibili";
   const own=`${doc}_${v.kind==="reel"?"reel":"long"}`;
   if(rv||me.role==="doctor")raw=RAW_SUB[own];
-  const block=(w,title,folder,val)=>`<div class="sech">${title}</div><a class="btn sec ulink" href="${folder}" target="_blank" rel="noopener">⬆️ Drive ഫോൾഡർ തുറന്ന് അപ്‌ലോഡ് ചെയ്യുക</a>
+  const nm=`Video ${v.video_no||"?"}: ${v.title}`;
+  const block=(w,title,folder,val)=>`<div class="sech">${title}</div>${w==="raw"?`<div class="svline"><b>${esc(nm)}</b><button type="button" class="btn" id="nmcp" style="width:auto;padding:9px 14px">📋 Copy</button></div><div class="note" style="margin:2px 0 6px">ഡ്രൈവിൽ ഈ പേരിൽ തന്നെ ഫയൽ ഇടുക</div>`:""}<a class="btn sec ulink" href="${folder}" target="_blank" rel="noopener">⬆️ Drive ഫോൾഡർ തുറന്ന് അപ്‌ലോഡ് ചെയ്യുക</a>
     <div class="note" id="df-${w}" hidden></div>
     <label class="fld"><span>ലിങ്ക് തനിയെ വന്നില്ലെങ്കിൽ മുകളിലെ ഫയൽ തൊടുക, അല്ലെങ്കിൽ പേസ്റ്റ് ചെയ്യുക</span><input id="u-${w}" inputmode="url" autocapitalize="none" value="${esc(val||"")}"></label>`;
   modal(`<h3>⬆️ അപ്‌ലോഡ്</h3><div class="note">${esc(v.title)}</div>${block("raw","📁 Raw വീഡിയോ",raw,v.raw_link)}${rv?block("review","▶️ എഡിറ്റ് ചെയ്ത വീഡിയോ",REVIEW_FOLDER,v.review_link):""}
@@ -1136,6 +1137,7 @@ function uploadForm(v){
       box.onclick=e=>{const b=e.target.closest("[data-df]");if(b){$("#u-"+w).value=b.dataset.df;toast("✔ തിരഞ്ഞെടുത്തു. സേവ് അമർത്തുക");}};
     }
   });
+  {const c=$("#nmcp");if(c)c.onclick=async e=>{if(await copyText(nm)){e.target.textContent="✓ Copied";}else toast("Copy ആയില്ല",true);};}
   $("#usave").onclick=async()=>{
     const btn=$("#usave");btn.disabled=true;
     for(const w of rv?["raw","review"]:["raw"]){
