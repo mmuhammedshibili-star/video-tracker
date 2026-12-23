@@ -246,6 +246,8 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40}
 .drawer{position:fixed;top:0;left:0;bottom:0;width:270px;max-width:82%;background:#fff;z-index:41;padding:18px 0;transform:translateX(-100%);transition:transform .2s;display:flex;flex-direction:column}
 .drawer.open{transform:none}
+.nxt{margin:8px 14px 4px;padding:8px 10px;border:1px solid #e3e8e5;border-radius:10px;background:#f6f9f7;font-size:12px;line-height:1.35}
+.nxt:empty{display:none}.nxt b{font-size:12px}.nxt .d{margin-top:6px;font-weight:700}.nxt .r{display:flex;gap:6px;color:#333}.nxt .r i{font-style:normal;color:#7c8a83;min-width:34px}.nxt .w{color:#b26a00}
 .dhead{padding:0 18px 14px;border-bottom:1px solid var(--line);margin-bottom:6px}
 .dhead b{display:block;font-size:16px}
 .dhead small{color:var(--mut)}
@@ -383,6 +385,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 <div class="scrim hide" id="scrim"></div>
 <nav class="drawer" id="drawer">
   <div class="dhead"><b id="dname"></b><small id="drole"></small></div>
+  <div id="nextEdit" class="nxt"></div>
   <button class="ditem hide" data-go="jobs" id="jobsItem">📋 ജോലികൾ</button>
   <button class="ditem hide" data-go="carousel" id="carItem">📸 കാരൗസൽ</button>
   <button class="ditem hide" data-go="diary" id="diaryItem">📔 ഡയറി</button>
@@ -391,7 +394,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.26</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.27</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -526,7 +529,7 @@ async function checkForChanges(){
   if(data!==lastStamp)await load(true);
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me&&Date.now()-lastLoad>60000)checkForChanges();});
-const APP_VER="v3.26";
+const APP_VER="v3.27";
 async function chkVer(){try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const APP_VER="(v[\d.]+)"/);if(m&&m[1]!==APP_VER){toast("പുതിയ വേർഷൻ "+m[1]+" — റിഫ്രഷ് ചെയ്യുന്നു");setTimeout(()=>location.reload(),900);}}catch{}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkVer();});setTimeout(chkVer,4000);
 setInterval(()=>{if(!document.hidden)checkForChanges();},300000);
@@ -971,7 +974,7 @@ const PLY={cut:null,cutVid:null,vid:null,src:null,el:null,speed:1,hidden:false,p
 const tfmt=n=>{n=Math.max(0,Math.floor(n||0));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${m}:${String(s).padStart(2,"0")}`;};
 function plBuild(vid,src,drive,ver){
   const el=document.createElement("div");el.className="plr";
-  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.26</small></span><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></div>
+  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.27</small></span><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></div>
   <div class="plbody" ${PLY.hidden?"hidden":""}><div class="pv"><video playsinline preload="metadata"></video>${ver?`<span class="pver">v${esc(String(ver))}</span>`:""}<span class="ptime">0:00 / 0:00</span><span class="pmsg" hidden>ലോഡ് ആകുന്നു…</span></div>
   <input type="range" min="0" max="1000" value="0" step="1" aria-label="ടൈംലൈൻ">
   <div class="pctl"><button data-pl="back">−5s</button><button class="pp" data-pl="pp">▶︎</button><button data-pl="fwd">+5s</button>
@@ -1771,7 +1774,17 @@ async function enablePush(){
 
 /* ---------- MENU ---------- */
 const drawer=$("#drawer"),scrim=$("#scrim");
-const toggleDrawer=o=>{drawer.classList.toggle("open",o);scrim.classList.toggle("hide",!o);};
+async function loadNext(){
+  const el=$("#nextEdit");if(!el)return;
+  const {data,error}=await sb.from("vt_next_edit").select("*");if(error||!data){el.innerHTML="";return;}
+  const by={};data.forEach(r=>{(by[r.display_name]=by[r.display_name]||[]).push(r);});
+  const row=r=>{const k=r.kind==="reel"?"Reel":"Long";
+    if(r.waiting_stage)return `<div class="r w"><i>${k}</i><span>waiting: #${esc(r.waiting_on_video_no||"?")} (${esc(r.waiting_stage)})</span></div>`;
+    if(!r.video_id)return `<div class="r"><i>${k}</i><span>nothing pending</span></div>`;
+    return `<div class="r"><i>${k}</i><span>#${esc(r.video_no||"?")} ${esc(r.title)}</span></div>`;};
+  el.innerHTML="<b>Next to edit</b>"+Object.entries(by).map(([n,rs])=>`<div class="d">${esc(n)}</div>`+rs.sort((a,b)=>a.kind<b.kind?1:-1).map(row).join("")).join("");
+}
+const toggleDrawer=o=>{drawer.classList.toggle("open",o);scrim.classList.toggle("hide",!o);if(o)loadNext();};
 $("#menuBtn").onclick=()=>toggleDrawer(true);scrim.onclick=()=>toggleDrawer(false);
 drawer.addEventListener("click",async e=>{const g=e.target.closest("[data-go]")?.dataset.go;if(!g)return;toggleDrawer(false);
   if(g==="jobs"){if(page!=="jobs")goPage("jobs");return;}if(g==="carousel"){if(page!=="carousel")goPage("carousel");return;}if(g==="bell")enablePush();if(g==="refresh"){await load();toast("Updated");}if(g==="diary")openDiary();if(g==="team")teamForm();

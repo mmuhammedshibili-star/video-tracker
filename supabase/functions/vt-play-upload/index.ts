@@ -19,6 +19,18 @@ Deno.serve(async (req: Request) => {
     }
     return reply(200, { ok: true, removed: rows.length });
   }
+  if (req.headers.get("x-action") === "media") {
+    // lists the photos / voice notes of one video's chat with 1-hour download links (for the editing tasks)
+    const vid = req.headers.get("x-video-id") ?? "";
+    if (!UUID.test(vid)) return reply(400, { error: "bad video id" });
+    const { data: ms } = await sb.from("video_messages").select("id,created_at,sender_name,body,media_path,media_type").eq("video_id", vid).not("media_path", "is", null).order("created_at");
+    const out = [];
+    for (const m of ms ?? []) {
+      const { data: u } = await sb.storage.from("vt-chat").createSignedUrl(m.media_path as string, 3600);
+      out.push({ id: m.id, created_at: m.created_at, sender: m.sender_name, type: m.media_type, caption: m.body, ext: (m.media_path as string).split(".").pop(), url: u?.signedUrl ?? null });
+    }
+    return reply(200, { ok: true, media: out });
+  }
   const id = req.headers.get("x-video-id") ?? "";
   if (!UUID.test(id)) return reply(400, { error: "bad video id" });
   const { data: v } = await sb.from("videos").select("id,play_path,play_ver").eq("id", id).maybeSingle();
