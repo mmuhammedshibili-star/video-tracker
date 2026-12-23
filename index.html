@@ -316,7 +316,8 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 .plr{background:#000;flex:none}
 .plr .pbar{display:flex;align-items:center;justify-content:space-between;background:#1b2a24;color:#cfe6da;font-size:11px;font-weight:700;padding:2px 10px}
 #chatv.plow #plslot{order:5}#chatv.plow .chatin{order:6}#chatv.plow .plr video{max-height:24vh}#chatv.plow .plr iframe{height:24vh}
-@media (max-height:560px){#chatv.plow .cicons,#chatv.plow .chint{display:none}#chatv.plow .plr video{max-height:20vh}#chatv.plow .plr iframe{height:20vh}#chatv.plow .plr .pctl{padding:3px 6px}}
+#chatv .msgs{min-height:0}
+#chatv.kb .cicons,#chatv.kb .chint{display:none}#chatv.kb .plr video{max-height:calc(var(--vh,600px)*.27)}#chatv.kb .plr iframe{height:calc(var(--vh,600px)*.27)}#chatv.kb .plr .pctl{padding:3px 6px}#chatv.kb .chd{padding-top:5px;padding-bottom:5px}
 .plr .pbar{touch-action:none;user-select:none;-webkit-user-select:none}
 .plr .pbar button{background:transparent;color:#cfe6da;font-size:12px;font-weight:800;padding:2px 6px}
 .plr .pv{position:relative;background:#000;display:flex;justify-content:center}
@@ -534,7 +535,7 @@ async function checkForChanges(){
   if(data!==lastStamp)await load(true);
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me&&Date.now()-lastLoad>60000)checkForChanges();});
-const APP_VER="v3.31";
+const APP_VER="v3.32";
 async function chkVer(){try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const APP_VER="(v[\d.]+)"/);if(m&&m[1]!==APP_VER){toast("New version "+m[1]+" — refreshing");setTimeout(()=>location.reload(),900);}}catch{}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkVer();});setTimeout(chkVer,4000);
 setInterval(()=>{if(!document.hidden)checkForChanges();},300000);
@@ -975,11 +976,11 @@ async function playBlobUrl(path){
   try{if(cache){const id=path.split("/")[0];for(const k of await cache.keys()){if(k.url.includes("play-media/"+id+"/")&&k.url!==key)await cache.delete(k);}}}catch{}
   return URL.createObjectURL(blob);
 }
-const PLY={low:(()=>{try{return localStorage.getItem("vt_plow")!=="0"}catch{return true}})(),cut:null,cutVid:null,vid:null,src:null,el:null,speed:1,hidden:false,pos:{}};
+const PLY={low:(()=>{try{return localStorage.getItem("vt_plow2")==="1"}catch{return false}})(),cut:null,cutVid:null,vid:null,src:null,el:null,speed:1,hidden:false,pos:{}};
 const tfmt=n=>{n=Math.max(0,Math.floor(n||0));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${m}:${String(s).padStart(2,"0")}`;};
 function plBuild(vid,src,drive,ver){
   const el=document.createElement("div");el.className="plr";
-  el.innerHTML=`<div class="pbar"><span>Video <small style="opacity:.5;font-weight:600">v3.31</small></span><span style="display:flex;gap:4px"><button data-pl="dock">${PLY.low?"⬆ Move up":"⬇ Move down"}</button><button data-pl="hide">${PLY.hidden?"Show":"Minimize"}</button></span></div>
+  el.innerHTML=`<div class="pbar"><span>Video <small style="opacity:.5;font-weight:600">v3.32</small></span><span style="display:flex;gap:4px"><button data-pl="dock">${PLY.low?"⬆ Move up":"⬇ Move down"}</button><button data-pl="hide">${PLY.hidden?"Show":"Minimize"}</button></span></div>
   <div class="plbody" ${PLY.hidden?"hidden":""}><div class="pv"><video playsinline preload="metadata"></video>${ver?`<span class="pver">v${esc(String(ver))}</span>`:""}<span class="ptime">0:00 / 0:00</span><span class="pmsg" hidden>Loading…</span></div>
   <input type="range" min="0" max="1000" value="0" step="1" aria-label="Timeline">
   <div class="pctl"><button data-pl="back">−5s</button><button class="pp" data-pl="pp">▶︎</button><button data-pl="fwd">+5s</button>
@@ -1017,13 +1018,14 @@ function plBuild(vid,src,drive,ver){
   return el;
 }
 function plSpeedUi(){if(!PLY.el)return;PLY.el.querySelectorAll("[data-pl^=sp]").forEach(b=>b.classList.toggle("on",+b.dataset.pl.slice(2)===PLY.speed));}
+const FIT={max:0};
 function fitChat(){const c=document.getElementById("chatv"),vv=window.visualViewport;if(!c)return;
-  if(vv){c.style.top=vv.offsetTop+"px";c.style.bottom="auto";c.style.height=vv.height+"px";}
+  if(vv){FIT.max=Math.max(FIT.max,vv.height,window.innerHeight);c.style.top=vv.offsetTop+"px";c.style.bottom="auto";c.style.height=vv.height+"px";c.style.setProperty("--vh",vv.height+"px");c.classList.toggle("kb",vv.height<FIT.max-150);}
   if(window.scrollY)window.scrollTo(0,0);}
 if(window.visualViewport){visualViewport.addEventListener("resize",fitChat);visualViewport.addEventListener("scroll",fitChat);}
 document.addEventListener("focusin",()=>setTimeout(fitChat,250));
 function plDock(low){
-  PLY.low=low;try{localStorage.setItem("vt_plow",low?"1":"0")}catch{}
+  PLY.low=low;try{localStorage.setItem("vt_plow2",low?"1":"0")}catch{}
   document.getElementById("chatv")?.classList.toggle("plow",low);
   const b=PLY.el?.querySelector('[data-pl="dock"]');if(b)b.textContent=low?"⬆ Move up":"⬇ Move down";
   const m=document.querySelector("#chatv .msgs");if(m)m.scrollTop=m.scrollHeight;
