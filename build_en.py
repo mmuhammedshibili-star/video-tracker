@@ -175,6 +175,8 @@ add('''
 തുറക്കാൻ പറ്റിയില്ല => Could not open
 തുറക്കുക => Open
 കാണിക്കുക => Show
+⬇ താഴേക്ക് => ⬇ Move down
+⬆ മുകളിലേക്ക് => ⬆ Move up
 കാണുക => View
 ചെറുതാക്കുക => Minimize
 അയക്കുന്നു… => Sending…
