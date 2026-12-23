@@ -338,6 +338,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 .msgs{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:5px;overscroll-behavior:contain}
 .day{align-self:center;background:#fff;color:var(--mut);font-size:11.5px;padding:3px 10px;border-radius:8px;margin:4px 0;box-shadow:0 1px 1px rgba(0,0,0,.08)}
 .msg{align-self:flex-start;max-width:82%;background:#fff;border-radius:4px 12px 12px 12px;padding:6px 9px 4px;font-size:14.5px;white-space:pre-wrap;word-break:break-word;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+.msg.terr{background:#fff1f0;border:1px solid #f0b4af;color:#c4281c;font-weight:600}.msg.terr b{color:#c4281c}
 .msg.me{align-self:flex-end;background:#d9fdd3;border-radius:12px 4px 12px 12px}
 .msg b{display:block;font-size:11.5px;color:var(--g3)}
 .msg small{display:block;text-align:right;font-size:10px;color:var(--mut)}
@@ -394,7 +395,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.28</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.29</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -530,7 +531,7 @@ async function checkForChanges(){
   if(data!==lastStamp)await load(true);
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me&&Date.now()-lastLoad>60000)checkForChanges();});
-const APP_VER="v3.28";
+const APP_VER="v3.29";
 async function chkVer(){try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const APP_VER="(v[\d.]+)"/);if(m&&m[1]!==APP_VER){toast("പുതിയ വേർഷൻ "+m[1]+" — റിഫ്രഷ് ചെയ്യുന്നു");setTimeout(()=>location.reload(),900);}}catch{}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkVer();});setTimeout(chkVer,4000);
 setInterval(()=>{if(!document.hidden)checkForChanges();},300000);
@@ -917,7 +918,7 @@ function msgsHtml(id){
   return l.map(m=>{const d=dayOf(m.created_at),sep=d!==prev?`<div class="day">${d}</div>`:"";prev=d;const mine=m.sender===me.user_id;
     const content=m.media_path?(m.media_type==="image"?`<img class="mimg" data-media="${esc(m.media_path)}" alt="Screenshot">`:`<button class="maud" data-audio="${esc(m.media_path)}">▶ ${esc(m.body)}</button>`):
       m.media_type?`<i class="gone">${esc(m.body)} · മായ്ച്ചു</i>`:tsLinks(esc(m.body));
-    return `${sep}<div class="msg ${mine?"me":""}">${mine?"":`<b>${esc(m.sender_name)}</b>`}${content}<small>${hm(m.created_at)}</small></div>`;}).join("");
+    return `${sep}<div class="msg ${mine?"me":""} ${m.admin_only?"terr":""}">${m.admin_only?`<b>⚠ Technical error · only you see this</b>`:mine?"":`<b>${esc(m.sender_name)}</b>`}${content}<small>${hm(m.created_at)}</small></div>`;}).join("");
 }
 const IC={up:`<path d="M12 19V5M5 12l7-7 7 7"/>`,play:`<path d="M7 4l13 8-13 8z"/>`,ok:`<path d="M4 12.5l5 5L20 6.5"/>`};
 const icon=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
@@ -975,7 +976,7 @@ const PLY={cut:null,cutVid:null,vid:null,src:null,el:null,speed:1,hidden:false,p
 const tfmt=n=>{n=Math.max(0,Math.floor(n||0));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${m}:${String(s).padStart(2,"0")}`;};
 function plBuild(vid,src,drive,ver){
   const el=document.createElement("div");el.className="plr";
-  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.28</small></span><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></div>
+  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.29</small></span><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></div>
   <div class="plbody" ${PLY.hidden?"hidden":""}><div class="pv"><video playsinline preload="metadata"></video>${ver?`<span class="pver">v${esc(String(ver))}</span>`:""}<span class="ptime">0:00 / 0:00</span><span class="pmsg" hidden>ലോഡ് ആകുന്നു…</span></div>
   <input type="range" min="0" max="1000" value="0" step="1" aria-label="ടൈംലൈൻ">
   <div class="pctl"><button data-pl="back">−5s</button><button class="pp" data-pl="pp">▶︎</button><button data-pl="fwd">+5s</button>
@@ -1174,7 +1175,7 @@ async function confirmVideo(id){
 }
 async function loadChat(id){
   const have=chats[id],since=have?.length?have.at(-1).created_at:null;
-  let q=sb.from("video_messages").select("id,sender,sender_name,body,created_at,media_path,media_type").eq("video_id",id);
+  let q=sb.from("video_messages").select("id,sender,sender_name,body,created_at,media_path,media_type,admin_only").eq("video_id",id);
   if(since)q=q.gt("created_at",since);
   const {data,error}=await q.order("created_at",{ascending:false}).limit(100);
   if(error)return;
