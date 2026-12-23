@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ml">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -378,23 +378,23 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
     <button class="ib" id="bellBtn" aria-label="Notifications"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot hide" id="bellDot"></span></button>
   </header>
   <main id="main"><div class="loading">…</div></main>
-  <button class="fab cfab hide" id="chatFab" aria-label="ചർച്ച"><svg class="ch" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 8.5h8M8 11.5h6"/></svg><svg class="hm" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg><i class="udot hide" id="chatDot"></i></button>
-  <button class="fab hide" id="fab" aria-label="പുതിയ വീഡിയോ / റീൽ">+</button>
+  <button class="fab cfab hide" id="chatFab" aria-label="Chats"><svg class="ch" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 8.5h8M8 11.5h6"/></svg><svg class="hm" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg><i class="udot hide" id="chatDot"></i></button>
+  <button class="fab hide" id="fab" aria-label="New video / reel">+</button>
   </section>
 
 <div class="scrim hide" id="scrim"></div>
 <nav class="drawer" id="drawer">
   <div class="dhead"><b id="dname"></b><small id="drole"></small></div>
   <div id="nextEdit" class="nxt"></div>
-  <button class="ditem hide" data-go="jobs" id="jobsItem">📋 ജോലികൾ</button>
-  <button class="ditem hide" data-go="carousel" id="carItem">📸 കാരൗസൽ</button>
-  <button class="ditem hide" data-go="diary" id="diaryItem">📔 ഡയറി</button>
+  <button class="ditem hide" data-go="jobs" id="jobsItem">📋 Tasks</button>
+  <button class="ditem hide" data-go="carousel" id="carItem">📸 Carousel</button>
+  <button class="ditem hide" data-go="diary" id="diaryItem">📔 Diary</button>
   <button class="ditem" data-go="bell">🔔 Notification</button>
-  <button class="ditem" data-go="refresh">🔄 പുതുക്കുക</button>
+  <button class="ditem" data-go="refresh">🔄 Refresh</button>
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.27</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.28</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -405,16 +405,16 @@ const DOMAIN = "team.misriyya.healthcare";
 const sb = supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true,autoRefreshToken:true,storageKey:"misriyya-video-auth"}});
 
 const STAGES = {
-  new:        {ml:"പുതിയത്",          c:"#d6453d"},
-  editing:    {ml:"എഡിറ്റിംഗ്",         c:"#2f6fd6"},
-  discussion: {ml:"ഡിസ്കഷൻ",          c:"#7a4cc9"},
-  confirmed:  {ml:"തമ്പ്നെയിൽ & SEO",  c:"#118a8a"},
-  ready:      {ml:"അപ്‌ലോഡ് ചെയ്യാൻ",   c:"#1f7a55"},
-  done:       {ml:"കഴിഞ്ഞു",            c:"#7c8a83"}
+  new:        {ml:"New",          c:"#d6453d"},
+  editing:    {ml:"Editing",         c:"#2f6fd6"},
+  discussion: {ml:"Review",          c:"#7a4cc9"},
+  confirmed:  {ml:"Thumbnail & SEO",  c:"#118a8a"},
+  ready:      {ml:"Ready to upload",   c:"#1f7a55"},
+  done:       {ml:"done",            c:"#7c8a83"}
 };
 const ORDER = ["new","editing","discussion","confirmed","ready","done"];
-const ROLE_ML = {doctor:"ഡോക്ടർ",editor:"എഡിറ്റർ",uploader:"അപ്‌ലോഡർ"};
-const TASKS = [["yt_thumb","t_yt_thumb","🖼️","YouTube തമ്പ്നെയിൽ"],["fb_thumb","t_fb_thumb","🖼️","FB തമ്പ്നെയിൽ"],["seo","t_seo","🔎","SEO"],["fb_video","t_fb_video","🎞️","FB വീഡിയോ"]];
+const ROLE_ML = {doctor:"Doctor",editor:"Editor",uploader:"Uploader"};
+const TASKS = [["yt_thumb","t_yt_thumb","🖼️","YouTube Thumbnail"],["fb_thumb","t_fb_thumb","🖼️","FB Thumbnail"],["seo","t_seo","🔎","SEO"],["fb_video","t_fb_video","🎞️","FB Video"]];
 const LATE_HOURS = 48;
 
 let me=null, team=[], videos=[], changes={};
@@ -434,15 +434,15 @@ const isUploader=()=>me?.role==="uploader";
 const isDoctorOf=v=>me?.role==="doctor"&&(v.doctor_id===me.user_id||isAdmin());
 
 function toast(m,bad){const t=document.createElement("div");t.className="toast"+(bad?" bad":"");t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),bad?3800:2000);}
-function ago(ts){const m=Math.max(0,(Date.now()-new Date(ts))/6e4);if(m<60)return Math.round(m)+" മിനിറ്റ്";const h=m/60;if(h<24)return Math.round(h)+" മണിക്കൂർ";return Math.round(h/24)+" ദിവസം";}
+function ago(ts){const m=Math.max(0,(Date.now()-new Date(ts))/6e4);if(m<60)return Math.round(m)+" min";const h=m/60;if(h<24)return Math.round(h)+" h";return Math.round(h/24)+" d";}
 function fmt(ts){return new Date(ts).toLocaleDateString("en-GB");} // dd/mm/yyyy
 const dmy=k=>{const [y,m,d]=k.split("-");return `${d}/${m}/${y}`;};
 function errMsg(e){const m=(e&&(e.message||e.error))||String(e);
-  if(/not confirmed/.test(m))return "ഡോക്ടർ ഇതുവരെ കൺഫേം ചെയ്തിട്ടില്ല";
-  if(/upload already/.test(m))return "അപ്‌ലോഡ് തുടങ്ങിക്കഴിഞ്ഞു";
-  if(/not ready/.test(m))return "ഇത് അപ്‌ലോഡിന് റെഡിയായിട്ടില്ല";
-  if(/Not allowed/.test(m))return "ഇത് ചെയ്യാൻ പറ്റില്ല. Refresh ചെയ്യൂ.";
-  if(/Failed to fetch|NetworkError/i.test(m))return "നെറ്റ് കണക്ഷൻ ഇല്ല";
+  if(/not confirmed/.test(m))return "The doctor has not confirmed yet";
+  if(/upload already/.test(m))return "Upload already started";
+  if(/not ready/.test(m))return "This is not ready for upload";
+  if(/Not allowed/.test(m))return "Not allowed. Please refresh.";
+  if(/Failed to fetch|NetworkError/i.test(m))return "No internet connection";
   return m;}
 
 /* ---------- AUTH ---------- */
@@ -453,7 +453,7 @@ $("#loginForm").addEventListener("submit",async e=>{
   $("#lerr").textContent="";$("#lbtn").disabled=true;
   const {error}=await sb.auth.signInWithPassword({email:u.includes("@")?u:`${u}@${DOMAIN}`,password:p});
   $("#lbtn").disabled=false;
-  if(error){$("#lerr").textContent=/fetch/i.test(error.message)?"നെറ്റ് കണക്ഷൻ ഇല്ല":"Username അല്ലെങ്കിൽ password തെറ്റാണ്";return;}
+  if(error){$("#lerr").textContent=/fetch/i.test(error.message)?"No internet connection":"Wrong username or password";return;}
   start();
 });
 async function start(){
@@ -461,8 +461,9 @@ async function start(){
   if(!session){const {data:needs}=await sb.rpc("vt_needs_setup");if(needs===true){showSetup();return;}showLogin();return;}
   const {data,error}=await sb.rpc("vt_me_row");
   if(error){if(/JWT|auth/i.test(error.message)){await sb.auth.signOut();showLogin();}else showLogin(errMsg(error));return;}
-  if(!data||!data.user_id){await sb.auth.signOut();showLogin("ഈ അക്കൗണ്ട് ഓഫ് ആണ്. Admin-നോട് ചോദിക്കൂ.");return;}
+  if(!data||!data.user_id){await sb.auth.signOut();showLogin("This account is off. Ask the admin.");return;}
   me=data;
+  {const ML=document.documentElement.lang==="ml";if((me.role==="editor")!==ML){const u=new URL(ML?"index.html":"ml.html",location.href);u.search=location.search;u.hash=location.hash;location.replace(u.href);return;}}
   $("#login").classList.add("hide");$("#app").classList.remove("hide");
   const roleTxt=ROLE_ML[me.role]+(me.is_admin?" · Admin":"");
   $("#hname").textContent=me.display_name;$("#dname").textContent=me.display_name;$("#drole").textContent=roleTxt;
@@ -479,11 +480,11 @@ async function start(){
 function showLogin(msg){$("#app").classList.add("hide");$("#login").classList.remove("hide");$("#lerr").textContent=msg||"";}
 function showSetup(){
   setupMode=true;$("#app").classList.add("hide");$("#login").classList.remove("hide");
-  $("#loginForm").innerHTML=`<div class="brand">MISRIYYA HEALTH CARE</div><div class="sub">ആദ്യ സെറ്റപ്പ് · Admin</div>
-    <label class="fld"><span>പേര്</span><input id="sn" value="Dr. Muhammed Shibili" required></label>
+  $("#loginForm").innerHTML=`<div class="brand">MISRIYYA HEALTH CARE</div><div class="sub">First setup · Admin</div>
+    <label class="fld"><span>Name</span><input id="sn" value="Dr. Muhammed Shibili" required></label>
     <label class="fld"><span>Username</span><input id="su" autocapitalize="none" required></label>
     <label class="fld"><span>Password</span><input id="sp" type="password" required></label>
-    <button class="btn" id="sbtn" type="submit">തുടങ്ങാം</button><div class="err" id="lerr"></div>`;
+    <button class="btn" id="sbtn" type="submit">Get started</button><div class="err" id="lerr"></div>`;
   $("#loginForm").onsubmit=async e=>{e.preventDefault();$("#sbtn").disabled=true;
     const u=$("#su").value.trim().toLowerCase();
     try{await api("team-admin",{action:"setup",display_name:$("#sn").value,username:u,password:$("#sp").value});
@@ -529,8 +530,8 @@ async function checkForChanges(){
   if(data!==lastStamp)await load(true);
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me&&Date.now()-lastLoad>60000)checkForChanges();});
-const APP_VER="v3.27";
-async function chkVer(){try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const APP_VER="(v[\d.]+)"/);if(m&&m[1]!==APP_VER){toast("പുതിയ വേർഷൻ "+m[1]+" — റിഫ്രഷ് ചെയ്യുന്നു");setTimeout(()=>location.reload(),900);}}catch{}}
+const APP_VER="v3.28";
+async function chkVer(){try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const APP_VER="(v[\d.]+)"/);if(m&&m[1]!==APP_VER){toast("New version "+m[1]+" — refreshing");setTimeout(()=>location.reload(),900);}}catch{}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkVer();});setTimeout(chkVer,4000);
 setInterval(()=>{if(!document.hidden)checkForChanges();},300000);
 navigator.serviceWorker?.addEventListener("message",e=>{
@@ -558,14 +559,14 @@ function sortList(list){
 function render(){
   if(writingFor&&document.getElementById("cin"))return;
   let h="";
-  if(pushState==="off") h+=`<div class="nbar">🔔 പുതിയ പണി ഫോണിൽ അറിയാൻ<button data-bell>ഓൺ ആക്കുക</button></div>`;
+  if(pushState==="off") h+=`<div class="nbar">🔔 Get new-task alerts on your phone<button data-bell>Turn on</button></div>`;
   const pend=v=>isUploader()?v.stage==="ready":v.stage!=="done";
   // doctor buttons (tap again = all)
   const ownOnly=me.role==="doctor"&&!isAdmin();if(ownOnly)view.doctor=me.user_id;
   if(!ownOnly)h+=`<div class="docs">`+doctors().map(d=>{
     const mine=videos.filter(v=>v.doctor_id===d.user_id);
     const n=mine.filter(needsMe).length,tot=mine.filter(pend).length;
-    return `<button class="dbtn ${view.doctor===d.user_id?"on":""}" data-doc="${d.user_id}"><b>${esc(d.display_name)}</b><small>${tot} പെൻഡിങ്</small>${n?`<span class="badge">${n}</span>`:""}</button>`;}).join("")+`</div>`;
+    return `<button class="dbtn ${view.doctor===d.user_id?"on":""}" data-doc="${d.user_id}"><b>${esc(d.display_name)}</b><small>${tot} pending</small>${n?`<span class="badge">${n}</span>`:""}</button>`;}).join("")+`</div>`;
   const base=videos.filter(v=>!view.doctor||v.doctor_id===view.doctor);
   const nP=base.filter(pend).length,nD=base.filter(v=>v.stage==="done").length;
   if(page==="home")h+=`<div class="seg pu"><button data-tab="pending" class="${view.tab==="pending"?"on":""}">⏳ Pending <span>${nP}</span></button><button data-tab="done" class="${view.tab==="done"?"on":""}">✅ Uploaded <span>${nD}</span></button></div>`;
@@ -581,12 +582,12 @@ function render(){
   if(page==="carousel")return paint(carPage());
   if(page==="chat")return paint(h+chatPage(base));
   if(page==="jobs"){
-    const jobs=(tasks.length?tasksCard():`<div class="empty">ഇന്ന് എഡിറ്റർക്ക് ജോലി ഇല്ല<br><button class="lnk" data-duties>ഡ്യൂട്ടികൾ സെറ്റ് ചെയ്യുക</button></div>`)+askCard()+stuckCard();
-    return paint(`<div class="sechead"><h2>📋 ജോലികൾ</h2><button class="lnk" data-jobsback>← ഹോം</button></div>`+jobs);
+    const jobs=(tasks.length?tasksCard():`<div class="empty">No tasks for the editor today<br><button class="lnk" data-duties>Set up duties</button></div>`)+askCard()+stuckCard();
+    return paint(`<div class="sechead"><h2>📋 Tasks</h2><button class="lnk" data-jobsback>← Home</button></div>`+jobs);
   }
   const ov=openId&&videos.find(v=>v.id===openId);
   if(ov)h+=`<div class="detail">${bar(ov)}</div>`;
-  const col=(k,label,arr)=>`<div class="col"><div class="colh" style="--k:${k}">${label}<span>${arr.length}</span></div>${arr.length?arr.map(mini).join(""):`<div class="cempty">${view.tab==="done"?"ഒന്നുമില്ല":"ഒന്നുമില്ല 🎉"}</div>`}</div>`;
+  const col=(k,label,arr)=>`<div class="col"><div class="colh" style="--k:${k}">${label}<span>${arr.length}</span></div>${arr.length?arr.map(mini).join(""):`<div class="cempty">${view.tab==="done"?"Nothing here":"Nothing here 🎉"}</div>`}</div>`;
   h+=`<div class="cols">${col("#2f6fd6","Long Videos",list.filter(v=>!isReel(v)))}${col("#c13584","Reels",list.filter(isReel))}</div>`;
   paint(h);
 }
@@ -597,35 +598,35 @@ function carPage(){
   const today=new Date(Date.now()+5.5*36e5).toISOString().slice(0,10),canMark=isAdmin()||isUploader(),canEd=isAdmin()||isEditor();
   const list=carousels.filter(c=>carTab==="done"?carDone(c):!carDone(c)).sort((a,b)=>carTab==="done"?(b.day>a.day?1:-1):(a.day>b.day?1:a.day<b.day?-1:new Date(a.created_at)-new Date(b.created_at)));
   const pl=[["ig","Instagram"],["fb","Facebook"],["yt","YouTube"]];
-  return `<div class="sechead"><h2>📸 കാരൗസൽ</h2><button class="lnk" data-carback>← ഹോം</button></div>${(isAdmin()||isEditor())?`<button class="btn" data-caradd style="margin-bottom:10px">➕ പുതിയ കാരൗസൽ ചേർക്കുക</button>`:""}
+  return `<div class="sechead"><h2>📸 Carousel</h2><button class="lnk" data-carback>← Home</button></div>${(isAdmin()||isEditor())?`<button class="btn" data-caradd style="margin-bottom:10px">➕ Add new carousel</button>`:""}
   <div class="seg pu"><button data-ctab2="pending" class="${carTab==="pending"?"on":""}">⏳ Pending <span>${nP}</span></button><button data-ctab2="done" class="${carTab==="done"?"on":""}">✅ Uploaded <span>${nD}</span></button></div>`+
-  (list.length?list.map(c=>`<div class="card carc"><div class="cart"><b>${esc(c.title)}</b><small>${c.day===today?"<b style='color:#12964f'>ഇന്ന് പോസ്റ്റ് ചെയ്യാൻ</b> · ":c.day<today&&!carDone(c)?"<b style='color:#d93636'>വൈകി</b> · ":""}${fmt(c.day)} · ${esc(c.made_by||"Claude")}</small></div>
+  (list.length?list.map(c=>`<div class="card carc"><div class="cart"><b>${esc(c.title)}</b><small>${c.day===today?"<b style='color:#12964f'>Post today</b> · ":c.day<today&&!carDone(c)?"<b style='color:#d93636'>Late</b> · ":""}${fmt(c.day)} · ${esc(c.made_by||"Claude")}</small></div>
     <div class="cstrip">${(c.images||[]).map((p,i)=>`<a href="${carUrl(p)}" target="_blank" rel="noopener"><img loading="lazy" src="${carUrl(p)}" alt="${i+1}"></a>`).join("")}</div>
-    <button class="btn" data-carshare="${c.id}">⬇ ${(c.images||[]).length} ചിത്രങ്ങളും സേവ് / ഷെയർ ചെയ്യുക</button>
-    ${canMark?`<div class="cplat">${pl.map(([k,l])=>`<button data-carmark="${c.id}:${k}" class="${c[k+"_at"]?"on":""}">${c[k+"_at"]?"✓ ":""}${l}</button>`).join("")}</div>`:""}${canEd&&!c.ig_at&&!c.fb_at&&!c.yt_at?`<button class="lnk" data-cardel="${c.id}" style="margin-top:8px;color:#d93636">🗑 ഡിലീറ്റ്</button>`:""}</div>`).join(""):`<div class="empty">ഒന്നുമില്ല</div>`);
+    <button class="btn" data-carshare="${c.id}">⬇ ${(c.images||[]).length} images: save / share</button>
+    ${canMark?`<div class="cplat">${pl.map(([k,l])=>`<button data-carmark="${c.id}:${k}" class="${c[k+"_at"]?"on":""}">${c[k+"_at"]?"✓ ":""}${l}</button>`).join("")}</div>`:""}${canEd&&!c.ig_at&&!c.fb_at&&!c.yt_at?`<button class="lnk" data-cardel="${c.id}" style="margin-top:8px;color:#d93636">🗑 Delete</button>`:""}</div>`).join(""):`<div class="empty">Nothing here</div>`);
 }
 function carAddForm(){
   const today=new Date(Date.now()+5.5*36e5).toISOString().slice(0,10);
-  modal(`<h3>➕ പുതിയ കാരൗസൽ</h3>
-    <label class="fld"><span>പേര്</span><input id="cat" maxlength="140" placeholder="ഉദാ: പ്രമേഹം നിയന്ത്രിക്കാൻ 5 വഴികൾ"></label>
-    <label class="fld"><span>പോസ്റ്റ് ചെയ്യേണ്ട ദിവസം</span><input id="cad" type="date" value="${today}"></label>
-    <label class="fld"><span>ചിത്രങ്ങൾ (ക്രമത്തിൽ തിരഞ്ഞെടുക്കുക)</span><input id="caf" type="file" accept="image/*" multiple></label>
+  modal(`<h3>➕ New carousel</h3>
+    <label class="fld"><span>Name</span><input id="cat" maxlength="140" placeholder="e.g. 5 ways to control diabetes"></label>
+    <label class="fld"><span>Day to post</span><input id="cad" type="date" value="${today}"></label>
+    <label class="fld"><span>Images (select in order)</span><input id="caf" type="file" accept="image/*" multiple></label>
     <div id="cap" style="color:var(--mut);font-size:13px;margin:4px 0"></div>
-    <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="casave">ചേർക്കുക</button></div>`);
-  $("#caf").onchange=()=>{$("#cap").textContent=$("#caf").files.length+" ചിത്രങ്ങൾ";};
+    <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="casave">Add</button></div>`);
+  $("#caf").onchange=()=>{$("#cap").textContent=$("#caf").files.length+" images";};
   $("#casave").onclick=async()=>{
     const title=$("#cat").value.trim(),files=[...$("#caf").files];
-    if(!title)return toast("പേര് എഴുതൂ",true);if(!files.length)return toast("ചിത്രങ്ങൾ തിരഞ്ഞെടുക്കൂ",true);if(files.length>20)return toast("പരമാവധി 20 ചിത്രങ്ങൾ",true);
+    if(!title)return toast("Enter a name",true);if(!files.length)return toast("Select images",true);if(files.length>20)return toast("Maximum 20 images",true);
     $("#casave").disabled=true;let id=null;
     try{
       const r=await sb.rpc("vt_carousel_add",{p_title:title,p_day:$("#cad").value||null});if(r.error)throw r.error;id=r.data;const day=$("#cad").value||today,paths=[];
       for(let i=0;i<files.length;i++){
-        $("#cap").textContent=`അപ്‌ലോഡ് ചെയ്യുന്നു ${i+1}/${files.length}…`;
+        $("#cap").textContent=`Uploading ${i+1}/${files.length}…`;
         const blob=await carJpeg(files[i]),path=`${day}/${id}/${i+1}.jpg`;
         const u=await sb.storage.from("vt-carousel").upload(path,blob,{contentType:"image/jpeg",upsert:false,cacheControl:"31536000"});if(u.error)throw u.error;paths.push(path);
       }
       const r2=await sb.rpc("vt_carousel_images",{p_id:id,p_paths:paths});if(r2.error)throw r2.error;
-      closeModal();toast("✔ കാരൗസൽ ചേർത്തു");load(true);
+      closeModal();toast("✔ Carousel added");load(true);
     }catch(e){if(id)await sb.rpc("vt_carousel_delete",{p_id:id}).catch(()=>{});toast(errMsg(e),true);$("#casave").disabled=false;}
   };
 }
@@ -636,7 +637,7 @@ async function carJpeg(file){
 async function carShare(id){
   const c=carousels.find(x=>x.id===id);if(!c)return;
   try{
-    toast("ചിത്രങ്ങൾ എടുക്കുന്നു…");
+    toast("Loading images…");
     const files=await Promise.all((c.images||[]).map(async(p,i)=>new File([await (await fetch(carUrl(p))).blob()],`carousel_${c.day}_${i+1}.jpg`,{type:"image/jpeg"})));
     if(navigator.canShare&&navigator.canShare({files}))return await navigator.share({files,title:c.title});
   }catch(e){if(e&&e.name==="AbortError")return;}
@@ -654,7 +655,7 @@ function paint(h){
 function mini(v){
   const s=STAGES[v.stage],reel=isReel(v),pc=pendingChanges(v);
   return `<button class="mini ${needsMe(v)?"mine":""} ${openId===v.id?"sel":""}" style="--k:${reel?"#c13584":"#2f6fd6"};--c:${s.c}" data-open="${v.id}">
-    <div class="mt">${vnoTag(v)}${esc(v.title)}</div><span class="chip">${s.ml}</span>${pc?`<span class="cnt">${pc} മാറ്റം</span>`:""}
+    <div class="mt">${vnoTag(v)}${esc(v.title)}</div><span class="chip">${s.ml}</span>${pc?`<span class="cnt">${pc} changes</span>`:""}
     <div class="ms">${esc(nameOf(v.doctor_id))}<br>${fmt(v.created_at)}</div></button>`;
 }
 
@@ -665,18 +666,18 @@ const cavCls=v=>["ready","done"].includes(v.stage)?"gr":"rd";
 const vnoTag=v=>v.video_no?`<span class="vno">#${esc(v.video_no)}</span> `:"";
 function vnoForm(v){
   if(!v)return;
-  modal(`<h3>🔢 വീഡിയോ നമ്പർ</h3><div class="note">${esc(v.title)}<br>Drive-ലെ വീഡിയോ ഫയലിന് ഇട്ട അതേ നമ്പർ ചേർക്കുക.</div>
-    <label class="fld"><span>നമ്പർ</span><input id="vno" maxlength="20" inputmode="numeric" placeholder="ഉദാ: 125" value="${esc(v.video_no||nextVno())}"></label>
-    <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="vnosave">സേവ് ചെയ്യുക</button></div>`);
+  modal(`<h3>🔢 Video number</h3><div class="note">${esc(v.title)}<br>Use the same number as on the video file in Drive.</div>
+    <label class="fld"><span>Number</span><input id="vno" maxlength="20" inputmode="numeric" placeholder="e.g. 125" value="${esc(v.video_no||nextVno())}"></label>
+    <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="vnosave">Save</button></div>`);
   setTimeout(()=>$("#vno").focus(),60);
   $("#vnosave").onclick=async()=>{
     const n=$("#vno").value.trim().replace(/^#/,"");
     const dup=n&&videos.find(x=>x.id!==v.id&&(x.video_no||"").toLowerCase()===n.toLowerCase());
-    if(dup&&!confirm(`#${n} എന്ന നമ്പർ "${dup.title}" എന്ന വീഡിയോക്ക് ഉണ്ട്. എന്നാലും ഇതിനും ഇടണോ?`))return;
+    if(dup&&!confirm(`Number #${n} is already used by "${dup.title}". Use it for this one too?`))return;
     $("#vnosave").disabled=true;
     const {error}=await sb.rpc("vt_set_vno",{p_id:v.id,p_no:n});
     if(error){$("#vnosave").disabled=false;return toast(errMsg(error),true);}
-    closeModal();toast("✔ സേവ് ചെയ്തു");load(true);
+    closeModal();toast("✔ Saved");load(true);
   };
 }
 function bar(v){
@@ -685,19 +686,19 @@ function bar(v){
   let h=`<div class="bar ${open?"open":""} ${needsMe(v)?"mine":""}" style="--k:${reel?"#c13584":"#2f6fd6"};--c:${s.c}" id="bar-${v.id}">
     <span class="ktag">${reel?"REEL":"LONG VIDEO"}</span>
     <button class="bhead" data-open="${v.id}"><div class="bmain"><div class="btitle">${vnoTag(v)}${esc(v.title)}</div>
-      <div class="bstat"><span class="chip">${s.ml}${up}</span>${pc?` <span class="cnt">${pc} മാറ്റം</span>`:""}</div>
-      <div class="bsub">${esc(nameOf(v.doctor_id))} · ചേർത്തത് ${fmt(v.created_at)}</div></div>
+      <div class="bstat"><span class="chip">${s.ml}${up}</span>${pc?` <span class="cnt">${pc} changes</span>`:""}</div>
+      <div class="bsub">${esc(nameOf(v.doctor_id))} · Added ${fmt(v.created_at)}</div></div>
       <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>`;
   if(open){
     h+=`<div class="bbody"><div class="steps">${ORDER.map((st,i)=>`<i class="${i<idx?"done":i===idx?"cur":""}"></i>`).join("")}</div>`;
-    if(canVno())h+=`<button class="vnoedit" data-vno="${v.id}">🔢 വീഡിയോ നമ്പർ: <b>${v.video_no?esc(v.video_no):"ചേർക്കുക"}</b> ✏️</button>`;
+    if(canVno())h+=`<button class="vnoedit" data-vno="${v.id}">🔢 Video number: <b>${v.video_no?esc(v.video_no):"Add"}</b> ✏️</button>`;
     h+=body(v);
     if(isAdmin()||(v.doctor_id===me.user_id&&v.stage==="new"))h+=`<div class="more"><button class="lnk" data-menu="${v.id}">⋯</button></div>`;
     h+=`</div>`;
   }
   return h+`</div>`;
 }
-const confirmBtn=(key,label,cls="")=>`<button class="big ${cls} ${armed===key?"armed":""}" data-arm="${key}">${armed===key?"✔ ഉറപ്പാണോ? ഒന്നുകൂടി അമർത്തുക":label}</button>`;
+const confirmBtn=(key,label,cls="")=>`<button class="big ${cls} ${armed===key?"armed":""}" data-arm="${key}">${armed===key?"✔ Sure? Press once more":label}</button>`;
 const waitLine=t=>`<div class="wait">⏳ ${t}</div>`;
 const SRC={telegram:"📁 Google Drive",system:"💻 System",both:"📁 Google Drive + 💻 System"};
 const src=v=>`<div class="wait" style="padding-top:0">${SRC[v.source]||SRC.telegram}</div>`;
@@ -713,19 +714,19 @@ function linksRow(v){
 
 function body(v){
   if(isUploader()&&!['ready','done'].includes(v.stage))return bodyCore(v);
-  if(isUploader()&&(v.final_link||v.review_link))return `<a class="btn sec ulink" href="${esc(v.final_link||v.review_link)}" target="_blank" rel="noopener">▶️ Drive-ലെ വീഡിയോ</a>`+briefHtml(v)+assetChip(v)+bodyCore(v);
+  if(isUploader()&&(v.final_link||v.review_link))return `<a class="btn sec ulink" href="${esc(v.final_link||v.review_link)}" target="_blank" rel="noopener">▶️ Video in Drive</a>`+briefHtml(v)+assetChip(v)+bodyCore(v);
   return briefHtml(v)+assetChip(v)+bodyCore(v);
 }
 function bodyCore(v){
   const st=v.stage;
   /* EDITOR */
   if(isEditor()){
-    if(st==="new")return src(v)+confirmBtn(`${v.id}:editing`,"▶ എഡിറ്റിംഗ് തുടങ്ങുക");
-    if(st==="editing")return confirmBtn(`${v.id}:discussion`,"📤 ഡിസ്കഷനിലേക്ക് അയക്കുക")+changesList(v,true,false)+`<button class="undo" data-mv="${v.id}:new">↩ "പുതിയത്" ആക്കി മാറ്റുക</button>`;
-    if(st==="discussion")return changesList(v,true,false)+waitLine("ഡോക്ടറുടെ കൺഫേം")+`<button class="undo" data-mv="${v.id}:editing">↩ എഡിറ്റിംഗിലേക്ക് തിരിച്ചയക്കുക</button>`;
-    if(st==="confirmed"&&!(v.t_yt_thumb||v.t_fb_thumb||v.t_seo||v.t_fb_video))return tilesHtml(v)+`<button class="undo" data-mv="${v.id}:discussion">↩ കൺഫേം തിരിച്ചെടുക്കുക</button>`;
-    if(isReel(v)&&st==="ready")return waitLine("അപ്‌ലോഡർ");
-    if(st==="confirmed"||st==="ready")return tilesHtml(v)+(st==="ready"?waitLine("അപ്‌ലോഡർ"):"");
+    if(st==="new")return src(v)+confirmBtn(`${v.id}:editing`,"▶ Start editing");
+    if(st==="editing")return confirmBtn(`${v.id}:discussion`,"📤 Send to review")+changesList(v,true,false)+`<button class="undo" data-mv="${v.id}:new">↩ Move back to "New"</button>`;
+    if(st==="discussion")return changesList(v,true,false)+waitLine("Doctor's confirmation")+`<button class="undo" data-mv="${v.id}:editing">↩ Send back to editing</button>`;
+    if(st==="confirmed"&&!(v.t_yt_thumb||v.t_fb_thumb||v.t_seo||v.t_fb_video))return tilesHtml(v)+`<button class="undo" data-mv="${v.id}:discussion">↩ Withdraw confirmation</button>`;
+    if(isReel(v)&&st==="ready")return waitLine("Uploader");
+    if(st==="confirmed"||st==="ready")return tilesHtml(v)+(st==="ready"?waitLine("Uploader"):"");
     return linksRow(v);
   }
   /* UPLOADER */
@@ -735,24 +736,24 @@ function bodyCore(v){
   }
   /* DOCTOR (incl. admin) */
   const mine=isDoctorOf(v);
-  const direct=(mine&&["new","editing","discussion","confirmed"].includes(st)&&writingFor!==v.id)?confirmBtn(`${v.id}:direct`,"⏩ നേരിട്ട് അപ്‌ലോഡർക്ക് അയക്കുക","skip"):"";
+  const direct=(mine&&["new","editing","discussion","confirmed"].includes(st)&&writingFor!==v.id)?confirmBtn(`${v.id}:direct`,"⏩ Send directly to uploader","skip"):"";
   return doctorBody(v,st,mine)+direct;
 }
 function doctorBody(v,st,mine){
   if(st==="discussion"&&mine){
-    if(writingFor===v.id)return changesList(v,false,true)+`<textarea class="cin" id="cin" placeholder="ഓരോ മാറ്റവും ഓരോ വരിയിൽ"></textarea><div class="row2"><button class="big warn" data-savechg="${v.id}">എഡിറ്റർക്ക് അയക്കുക</button><button class="big" style="background:#eef2f0;color:var(--ink);flex:0 0 90px" data-cancel>✕</button></div>`;
-    return changesList(v,false,true)+`<div class="row2">${confirmBtn(`${v.id}:confirmed`,"✅ കൺഫേം ചെയ്ത് അപ്‌ലോഡർക്ക് അയക്കുക")}<button class="big warn" data-write="${v.id}">✍️ മാറ്റം പറയുക</button></div>`;
+    if(writingFor===v.id)return changesList(v,false,true)+`<textarea class="cin" id="cin" placeholder="One change per line"></textarea><div class="row2"><button class="big warn" data-savechg="${v.id}">Send to editor</button><button class="big" style="background:#eef2f0;color:var(--ink);flex:0 0 90px" data-cancel>✕</button></div>`;
+    return changesList(v,false,true)+`<div class="row2">${confirmBtn(`${v.id}:confirmed`,"✅ Confirm and send to uploader")}<button class="big warn" data-write="${v.id}">✍️ Request changes</button></div>`;
   }
-  if(st==="confirmed"&&mine&&!(v.t_yt_thumb||v.t_fb_thumb||v.t_seo||v.t_fb_video))return waitLine("എഡിറ്റർ: തമ്പ്നെയിൽ, SEO, FB വീഡിയോ")+`<button class="undo" data-mv="${v.id}:discussion">↩ കൺഫേം തിരിച്ചെടുക്കുക</button>`;
-  const who={new:"എഡിറ്റിംഗ് തുടങ്ങിയിട്ടില്ല",editing:"എഡിറ്റർ എഡിറ്റ് ചെയ്യുന്നു",discussion:"ഡിസ്കഷനിൽ",confirmed:"Full video തയ്യാറാകുന്നു",ready:`അപ്‌ലോഡർ: ${v.yt_at?"YouTube ✓ ":""}${v.fb_at?"FB ✓ ":""}${v.ig_at?"Insta ✓":""}`,done:"കഴിഞ്ഞു"}[st];
-  const back=mine&&(st==="ready"||st==="confirmed")&&!(v.yt_at||v.fb_at||v.ig_at)?`<button class="undo" data-mv="${v.id}:discussion">↩ കൺഫേം തിരിച്ചെടുക്കുക</button>`:"";
+  if(st==="confirmed"&&mine&&!(v.t_yt_thumb||v.t_fb_thumb||v.t_seo||v.t_fb_video))return waitLine("Editor: thumbnail, SEO, FB video")+`<button class="undo" data-mv="${v.id}:discussion">↩ Withdraw confirmation</button>`;
+  const who={new:"Editing not started",editing:"Editor is editing",discussion:"In review",confirmed:"Full video is being prepared",ready:`Uploader: ${v.yt_at?"YouTube ✓ ":""}${v.fb_at?"FB ✓ ":""}${v.ig_at?"Insta ✓":""}`,done:"done"}[st];
+  const back=mine&&(st==="ready"||st==="confirmed")&&!(v.yt_at||v.fb_at||v.ig_at)?`<button class="undo" data-mv="${v.id}:discussion">↩ Withdraw confirmation</button>`:"";
   return (st==="done"?"":waitLine(who))+changesList(v,false,false)+linksRow(v)+back;
 }
 function tilesHtml(v){return `<div class="tiles">${TASKS.map(([k,col,i,l])=>`<button class="tile ${v[col]?"on":""}" data-task="${v.id}:${k}:${v[col]?0:1}" ${v.stage==="ready"&&(v.yt_at||v.fb_at)?"disabled":""}><span class="i">${i}</span>${l}</button>`).join("")}</div>`;}
 function upRow(v,p,name){
   const at=v[p+"_at"],link=v[p+"_link"];
-  if(at)return `<div class="up ${p} done"><span class="pl">${name}</span><span class="st">✓</span>${link?`<a href="${esc(link)}" target="_blank" rel="noopener">ലിങ്ക്</a>`:""}<button class="lnk" data-unup="${v.id}:${p}">↩</button></div>`;
-  return `<div class="up ${p}"><span class="pl">${name}</span><input id="ln-${p}-${v.id}" placeholder="ലിങ്ക്" inputmode="url" autocapitalize="none"><button class="ok" data-up="${v.id}:${p}">സേവ് ചെയ്യുക</button></div>`;
+  if(at)return `<div class="up ${p} done"><span class="pl">${name}</span><span class="st">✓</span>${link?`<a href="${esc(link)}" target="_blank" rel="noopener">Link</a>`:""}<button class="lnk" data-unup="${v.id}:${p}">↩</button></div>`;
+  return `<div class="up ${p}"><span class="pl">${name}</span><input id="ln-${p}-${v.id}" placeholder="Link" inputmode="url" autocapitalize="none"><button class="ok" data-up="${v.id}:${p}">Save</button></div>`;
 }
 
 /* ---------- ACTIONS ---------- */
@@ -761,8 +762,8 @@ const noThumb=v=>!(v.yt_thumb_path||v.ig_thumb_path||v.fb_thumb_path||v.brief_th
 async function setStage(id,stage){
   const v=videos.find(x=>x.id===id);
   if(stage==="confirmed"&&v&&noThumb(v)){
-    modal(`<h3>🖼️ തമ്പ്നെയിൽ ആഡ് ചെയ്യണ്ടേ?</h3><div class="note">${esc(v.title)}<br>തമ്പ്നെയിൽ ഒന്നും കൊടുത്തിട്ടില്ല.</div>
-      <button class="btn" id="th-add">തമ്പ്നെയിൽ ചേർക്കാം</button><button class="btn sec" id="th-skip" style="margin-top:8px">വേണ്ട, കൺഫേം ചെയ്യൂ</button>`);
+    modal(`<h3>🖼️ Add a thumbnail?</h3><div class="note">${esc(v.title)}<br>No thumbnail added yet.</div>
+      <button class="btn" id="th-add">Add thumbnail</button><button class="btn sec" id="th-skip" style="margin-top:8px">No, just confirm</button>`);
     $("#th-add").onclick=()=>briefForm(v);
     $("#th-skip").onclick=()=>{closeModal();sendStage(id,stage);};
     return;
@@ -777,7 +778,7 @@ async function sendStage(id,stage){
   if(stage==="ready")notify(id,"ready");
   if(stage!=="confirmed")return toast("✔ "+STAGES[stage].ml);
   const ready=videos.find(x=>x.id===id)?.stage==="ready";
-  toast(ready?"✔ അപ്‌ലോഡർക്ക് അയച്ചു":"✔ കൺഫേം ആയി. Full video വന്നാൽ അപ്‌ലോഡർക്ക് പോകും");
+  toast(ready?"✔ Sent to uploader":"✔ Confirmed. It goes to the uploader when the full video is ready");
   notify(id,ready?"ready":"confirmed");
 }
 $("#main").addEventListener("click",async e=>{
@@ -795,10 +796,10 @@ $("#main").addEventListener("click",async e=>{
   if(d.mic)return startRec(d.mic);
   if(d.recx!==undefined)return stopRec(false);
   if(d.recsend!==undefined)return stopRec(true);
-  if(d.audio){try{const a=new Audio(await mediaUrl(d.audio));a.controls=true;a.className="aud";b.replaceWith(a);a.play().catch(()=>{});}catch{toast("തുറക്കാൻ പറ്റിയില്ല",true);}return;}
+  if(d.audio){try{const a=new Audio(await mediaUrl(d.audio));a.controls=true;a.className="aud";b.replaceWith(a);a.play().catch(()=>{});}catch{toast("Could not open",true);}return;}
   if(d.ctab){chatTab=d.ctab;return render();}
   if(d.upl)return uploadForm(videos.find(v=>v.id===d.upl));
-  if(d.nolink!==undefined)return toast("എഡിറ്റ് ചെയ്ത വീഡിയോ ഇതുവരെ വന്നിട്ടില്ല");
+  if(d.nolink!==undefined)return toast("The edited video has not arrived yet");
   if(d.ok)return confirmVideo(d.ok);
   if(d.planfold!==undefined){planOpen=!planOpen;return render();}
   if(d.jobsback!==undefined)return goPage("home");
@@ -807,7 +808,7 @@ $("#main").addEventListener("click",async e=>{
   if(d.carshare)return carShare(d.carshare);
   if(d.caradd!==undefined)return carAddForm();
   if(d.cargo!==undefined)return goPage("carousel");
-  if(d.cardel){const c=carousels.find(x=>x.id===d.cardel);if(!c||!confirm("ഈ കാരൗസൽ ഡിലീറ്റ് ചെയ്യണോ?"))return;
+  if(d.cardel){const c=carousels.find(x=>x.id===d.cardel);if(!c||!confirm("Delete this carousel?"))return;
     if((c.images||[]).length)await sb.storage.from("vt-carousel").remove(c.images).catch(()=>{});
     const {error}=await sb.rpc("vt_carousel_delete",{p_id:c.id});if(error)return toast(errMsg(error),true);carousels=carousels.filter(x=>x.id!==c.id);return render();}
   if(d.carmark){const [id,k]=d.carmark.split(":"),c=carousels.find(x=>x.id===id);if(!c)return;const on=!c[k+"_at"];
@@ -816,18 +817,18 @@ $("#main").addEventListener("click",async e=>{
   if(d.arm){
     if(armed!==d.arm){armed=d.arm;render();setTimeout(()=>{if(armed===d.arm){armed=null;render();}},3500);return;}
     armed=null;const [id,st]=d.arm.split(":");b.disabled=true;
-    if(st==="direct"){const {error}=await sb.rpc("vt_send_direct",{p_id:id});if(error){toast(errMsg(error),true);return load(true);}toast("⏩ അപ്‌ലോഡർക്ക് അയച്ചു");notify(id,"ready");return load(true);}
+    if(st==="direct"){const {error}=await sb.rpc("vt_send_direct",{p_id:id});if(error){toast(errMsg(error),true);return load(true);}toast("⏩ Sent to uploader");notify(id,"ready");return load(true);}
     return setStage(id,st);
   }
-  if(d.mv){const [id,st]=d.mv.split(":");if(!confirm("തിരിച്ച് മാറ്റണോ?"))return;return setStage(id,st);}
+  if(d.mv){const [id,st]=d.mv.split(":");if(!confirm("Undo this?"))return;return setStage(id,st);}
   if(d.write){writingFor=d.write;render();document.getElementById("cin")?.focus();return;}
   if(d.cancel!==undefined){writingFor=null;return render();}
   if(d.savechg){
     const lines=$("#cin").value.split("\n").map(s=>s.trim()).filter(Boolean);
-    if(!lines.length)return toast("മാറ്റം എഴുതൂ",true);
+    if(!lines.length)return toast("Write the changes",true);
     b.disabled=true;writingFor=null;
     const {error}=await sb.rpc("vt_add_changes",{p_id:d.savechg,p_lines:lines});
-    if(error)toast(errMsg(error),true);else{toast("എഡിറ്റർക്ക് അയച്ചു");notify(d.savechg,"changes");}
+    if(error)toast(errMsg(error),true);else{toast("Sent to editor");notify(d.savechg,"changes");}
     return load(true);
   }
   if(d.tick){
@@ -836,24 +837,24 @@ $("#main").addEventListener("click",async e=>{
     if(error){toast(errMsg(error),true);b.checked=!done;b.disabled=false;return;}
     for(const k in changes){const c=changes[k].find(x=>x.id===d.tick);if(c)c.done=done;}return render();
   }
-  if(d.delchg){e.preventDefault();if(!confirm("ഈ മാറ്റം ഒഴിവാക്കണോ?"))return;await sb.rpc("vt_delete_change",{p_change:d.delchg});return load(true);}
+  if(d.delchg){e.preventDefault();if(!confirm("Remove this change?"))return;await sb.rpc("vt_delete_change",{p_change:d.delchg});return load(true);}
   if(d.task){
     const [id,k,val]=d.task.split(":");b.disabled=true;
     const {data,error}=await sb.rpc("vt_set_task",{p_id:id,p_task:k,p_val:val==="1"});
     if(error){toast(errMsg(error),true);return load(true);}
-    if(data==="ready"&&val==="1"){toast("✔ അപ്‌ലോഡറിന് അയച്ചു");notify(id,"ready");}
+    if(data==="ready"&&val==="1"){toast("✔ Sent to uploader");notify(id,"ready");}
     return load(true);
   }
   if(d.up){
     const [id,p]=d.up.split(":");const link=document.getElementById(`ln-${p}-${id}`)?.value.trim();
-    if(!link&&!confirm("ലിങ്ക് ഇല്ലാതെ സേവ് ചെയ്യണോ?"))return;
+    if(!link&&!confirm("Save without a link?"))return;
     b.disabled=true;
     const {data,error}=await sb.rpc("vt_set_upload",{p_id:id,p_platform:p,p_done:true,p_link:link||null});
     if(error){toast(errMsg(error),true);return load(true);}
     toast("✔ "+({yt:"YouTube",fb:"Facebook",ig:"Instagram"}[p]));if(data==="done")notify(id,"done");
     return load(true);
   }
-  if(d.unup){const [id,p]=d.unup.split(":");if(!confirm("ഇത് തിരിച്ച് മാറ്റണോ?"))return;
+  if(d.unup){const [id,p]=d.unup.split(":");if(!confirm("Undo this?"))return;
     const {error}=await sb.rpc("vt_set_upload",{p_id:id,p_platform:p,p_done:false,p_link:null});if(error)toast(errMsg(error),true);return load(true);}
   if(d.menu)return videoMenu(videos.find(v=>v.id===d.menu));
   if(d.assets)return assetsForm(videos.find(v=>v.id===d.assets));
@@ -910,26 +911,26 @@ const dayOf=t=>new Date(t).toLocaleDateString("en-GB");
 const shortWhen=t=>dayOf(t)===dayOf(Date.now())?hm(t):dayOf(t);
 function msgsHtml(id){
   const l=chats[id];
-  if(!l)return `<div class="day">ലോഡ് ആകുന്നു…</div>`;
-  if(!l.length)return `<div class="day">ചർച്ച ഇവിടെ തുടങ്ങാം</div>`;
+  if(!l)return `<div class="day">Loading…</div>`;
+  if(!l.length)return `<div class="day">Start the discussion here</div>`;
   let prev="";
   return l.map(m=>{const d=dayOf(m.created_at),sep=d!==prev?`<div class="day">${d}</div>`:"";prev=d;const mine=m.sender===me.user_id;
     const content=m.media_path?(m.media_type==="image"?`<img class="mimg" data-media="${esc(m.media_path)}" alt="Screenshot">`:`<button class="maud" data-audio="${esc(m.media_path)}">▶ ${esc(m.body)}</button>`):
-      m.media_type?`<i class="gone">${esc(m.body)} · മായ്ച്ചു</i>`:tsLinks(esc(m.body));
+      m.media_type?`<i class="gone">${esc(m.body)} · removed</i>`:tsLinks(esc(m.body));
     return `${sep}<div class="msg ${mine?"me":""}">${mine?"":`<b>${esc(m.sender_name)}</b>`}${content}<small>${hm(m.created_at)}</small></div>`;}).join("");
 }
 const IC={up:`<path d="M12 19V5M5 12l7-7 7 7"/>`,play:`<path d="M7 4l13 8-13 8z"/>`,ok:`<path d="M4 12.5l5 5L20 6.5"/>`};
 const icon=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
-const CLBTN=`<button class="clbtn" data-claudechat="" aria-label="Claude ചാറ്റ്"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></svg>Claude</button>`;
+const CLBTN=`<button class="clbtn" data-claudechat="" aria-label="Claude chat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></svg>Claude</button>`;
 async function openClaude(id){
   const v=id?videos.find(x=>x.id===id):null;let u=v?.claude_url||"",g="";
   try{g=localStorage.getItem("vt_claude_url")||"";}catch{}
   if(v&&!u){ // the list may be older than the link: look once more; never open another video's chat
     const r=await sb.from("videos").select("claude_url").eq("id",v.id).maybeSingle();u=r.data?.claude_url||"";
-    if(!u)return toast(r.error?errMsg(r.error):v.stage==="new"?"ഈ വീഡിയോയുടെ എഡിറ്റിംഗ് തുടങ്ങിയിട്ടില്ല":"ഈ വീഡിയോയുടെ Claude ചാറ്റ് ലിങ്ക് സേവ് ആയിട്ടില്ല",true);
+    if(!u)return toast(r.error?errMsg(r.error):v.stage==="new"?"Editing of this video has not started":"The Claude chat link of this video is not saved yet",true);
     v.claude_url=u;}
   if(!u)u=g;
-  if(!u){u=(prompt("Claude ചാറ്റ് ലിങ്ക് ഒട്ടിക്കൂ")||"").trim();if(!/^https:\/\//.test(u))return;try{localStorage.setItem("vt_claude_url",u);}catch{}}
+  if(!u){u=(prompt("Paste the Claude chat link")||"").trim();if(!/^https:\/\//.test(u))return;try{localStorage.setItem("vt_claude_url",u);}catch{}}
   window.open(u,"_blank","noopener");
 }
 function chatRow(v){
@@ -937,22 +938,22 @@ function chatRow(v){
   return `<button class="crow ${isReel(v)?"reel":""}" style="--k:${isReel(v)?"#c13584":"#2f6fd6"};--c:${s.c}" data-chat="${v.id}">
     <span class="cav ${cavCls(v)}">${v.video_no?esc(v.video_no):"–"}</span>
     <span class="cbm"><span class="ctop"><span class="cbt">${esc(v.title)}</span><time class="${n?"new":""}">${shortWhen(m?m.created_at:v.created_at)}</time></span>
-      <span class="ctop"><span class="cprev">${m?`${m.sender===me.user_id?"നിങ്ങൾ":esc(m.sender_name)}: ${esc(m.body.slice(0,80))}`:`<b>${s.ml}</b>`}</span>${n?`<i class="ncnt">${n}</i>`:""}</span>
+      <span class="ctop"><span class="cprev">${m?`${m.sender===me.user_id?"You":esc(m.sender_name)}: ${esc(m.body.slice(0,80))}`:`<b>${s.ml}</b>`}</span>${n?`<i class="ncnt">${n}</i>`:""}</span>
       <small>${esc(nameOf(v.doctor_id))} · ${fmt(v.created_at)}</small></span></button>`;
 }
 function chatView(v){
   const s=STAGES[v.stage],done=["confirmed","ready","done"].includes(v.stage),link=done?(v.final_link||v.review_link):(v.review_link||v.final_link);
   const b=(cls,attr,ic,label)=>`<button class="ci ${cls}" ${attr}>${ic}<small>${label}</small></button>`;
   return `<div id="chatv" style="--k:${isReel(v)?"#c13584":"#2f6fd6"}">
-    <div class="chd"><button class="ib" data-chatback aria-label="പുറകോട്ട്"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
-      <button class="prof" data-brief="${v.id}" aria-label="വീഡിയോ വിവരങ്ങൾ"><span class="cav ${cavCls(v)}">${v.video_no?esc(v.video_no):"–"}</span>
+    <div class="chd"><button class="ib" data-chatback aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
+      <button class="prof" data-brief="${v.id}" aria-label="Video details"><span class="cav ${cavCls(v)}">${v.video_no?esc(v.video_no):"–"}</span>
       <span class="cbm"><b>${esc(v.title)}</b><small>${esc(nameOf(v.doctor_id))} · ${s.ml}</small></span></button>${isAdmin()?CLBTN.replace('data-claudechat=""',`data-claudechat="${v.id}"${v.claude_url?"":' style="opacity:.5"'}`):""}</div>
     <div class="cicons">
-      ${isUploader()?"":b(v.raw_link?"on":"",`data-upl="${v.id}"`,icon("up"),"അപ്‌ലോഡ്")}
-      ${link?`<a class="ci on" href="${esc(link)}" target="_blank" rel="noopener">${icon("play")}<small>കാണുക</small></a>`:b("","data-nolink",icon("play"),"കാണുക")}
-      ${canConfirm(v)?b(`${done?"ok":""} ${armed==="ok:"+v.id?"armed":""}`,`data-ok="${v.id}"`,icon("ok"),done?"ഓക്കെ":"കൺഫേം"):(done?`<span class="ci ok">${icon("ok")}<small>ഓക്കെ</small></span>`:"")}
-      ${canVno()||canName(v)?b("",`data-menu="${v.id}"`,"<b>✏️</b>","തിരുത്തുക"):""}
-    </div>${armed==="ok:"+v.id?`<div class="chint">കൺഫേം ചെയ്യാൻ ✔ ഒന്നുകൂടി അമർത്തുക</div>`:""}
+      ${isUploader()?"":b(v.raw_link?"on":"",`data-upl="${v.id}"`,icon("up"),"Upload")}
+      ${link?`<a class="ci on" href="${esc(link)}" target="_blank" rel="noopener">${icon("play")}<small>View</small></a>`:b("","data-nolink",icon("play"),"View")}
+      ${canConfirm(v)?b(`${done?"ok":""} ${armed==="ok:"+v.id?"armed":""}`,`data-ok="${v.id}"`,icon("ok"),done?"OK":"Confirm"):(done?`<span class="ci ok">${icon("ok")}<small>OK</small></span>`:"")}
+      ${canVno()||canName(v)?b("",`data-menu="${v.id}"`,"<b>✏️</b>","Edit"):""}
+    </div>${armed==="ok:"+v.id?`<div class="chint">To confirm ✔ press once more</div>`:""}
     ${plSlot(v,link)}
     <div class="msgs" id="msgs-${v.id}">${msgsHtml(v.id)}</div>
     ${chatInput(v)}
@@ -974,26 +975,26 @@ const PLY={cut:null,cutVid:null,vid:null,src:null,el:null,speed:1,hidden:false,p
 const tfmt=n=>{n=Math.max(0,Math.floor(n||0));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${m}:${String(s).padStart(2,"0")}`;};
 function plBuild(vid,src,drive,ver){
   const el=document.createElement("div");el.className="plr";
-  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.27</small></span><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></div>
-  <div class="plbody" ${PLY.hidden?"hidden":""}><div class="pv"><video playsinline preload="metadata"></video>${ver?`<span class="pver">v${esc(String(ver))}</span>`:""}<span class="ptime">0:00 / 0:00</span><span class="pmsg" hidden>ലോഡ് ആകുന്നു…</span></div>
-  <input type="range" min="0" max="1000" value="0" step="1" aria-label="ടൈംലൈൻ">
+  el.innerHTML=`<div class="pbar"><span>Video <small style="opacity:.5;font-weight:600">v3.28</small></span><button data-pl="hide">${PLY.hidden?"Show":"Minimize"}</button></div>
+  <div class="plbody" ${PLY.hidden?"hidden":""}><div class="pv"><video playsinline preload="metadata"></video>${ver?`<span class="pver">v${esc(String(ver))}</span>`:""}<span class="ptime">0:00 / 0:00</span><span class="pmsg" hidden>Loading…</span></div>
+  <input type="range" min="0" max="1000" value="0" step="1" aria-label="Timeline">
   <div class="pctl"><button data-pl="back">−5s</button><button class="pp" data-pl="pp">▶︎</button><button data-pl="fwd">+5s</button>
   <span class="sp"><button data-pl="sp1">1x</button><button data-pl="sp1.5">1.5x</button><button data-pl="sp2">2x</button><button data-pl="sp3">3x</button></span>
-  <button class="pr" data-pl="cut" aria-label="നീക്കേണ്ട ഭാഗം: തുടക്കം/അവസാനം">R</button><button class="pe" data-pl="mark" aria-label="ഇപ്പോഴത്തെ സമയം ചാറ്റിൽ ചേർക്കുക">E</button></div></div>`;
+  <button class="pr" data-pl="cut" aria-label="Part to remove: start/end">R</button><button class="pe" data-pl="mark" aria-label="Add current time to chat">E</button></div></div>`;
   const v=el.querySelector("video"),rg=el.querySelector("input"),tm=el.querySelector(".ptime"),pp=el.querySelector(".pp"),msg=el.querySelector(".pmsg");
   let drag=false;
   const upd=()=>{tm.textContent=`${tfmt(v.currentTime)} / ${tfmt(v.duration)}`;if(!drag&&v.duration)rg.value=Math.round(v.currentTime/v.duration*1000);PLY.pos[vid]=v.currentTime;};
   v.addEventListener("timeupdate",()=>{upd();if(!v.paused&&v.readyState>=3)msg.hidden=true;});v.addEventListener("loadedmetadata",()=>{msg.hidden=true;if(PLY.pos[vid])v.currentTime=PLY.pos[vid];upd();});
   v.addEventListener("play",()=>pp.textContent="⏸︎");v.addEventListener("pause",()=>pp.textContent="▶︎");
   const okHide=()=>{if(v.readyState>=2||v.paused&&v.currentTime>0)msg.hidden=true;};
-  v.addEventListener("waiting",()=>{setTimeout(()=>{if(v.readyState<3&&!v.paused){msg.hidden=false;msg.textContent="ലോഡ് ആകുന്നു…";}},700);});
+  v.addEventListener("waiting",()=>{setTimeout(()=>{if(v.readyState<3&&!v.paused){msg.hidden=false;msg.textContent="Loading…";}},700);});
   ["playing","canplay","canplaythrough","seeked","loadeddata","pause","timeupdate","progress"].forEach(ev=>v.addEventListener(ev,okHide));
   setInterval(()=>{if(!msg.hidden&&(v.readyState>=2||(v.paused&&el._p&&v.currentTime>0)))msg.hidden=true;},300);
   v.addEventListener("click",()=>setTimeout(okHide,300));
   v.addEventListener("error",()=>{ // Drive refused direct streaming (very big file): use Drive's own player
     if(el.dataset.fb)return;el.dataset.fb="1";
-    el.querySelector(".pv").innerHTML=drive?`<iframe src="https://drive.google.com/file/d/${drive}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`:`<div class="pmsg" style="position:static;height:20vh">വീഡിയോ ലോഡ് ആയില്ല</div>`;
-    el.querySelector("input").hidden=true;el.querySelector(".pctl").innerHTML=`<span style="font-size:12px;color:var(--mut);padding:4px 6px">ഈ വീഡിയോയുടെ ചെറിയ പ്ലേ കോപ്പി ഇതുവരെ തയ്യാറായിട്ടില്ല (ലാപ്ടോപ് ഓൺ ആണെങ്കിൽ കുറച്ച് കഴിഞ്ഞ് വരും). അതുവരെ സമയം കൈകൊണ്ട് എഴുതുക (ഉദാ: ⏱ 0:23 – ...)</span>`;
+    el.querySelector(".pv").innerHTML=drive?`<iframe src="https://drive.google.com/file/d/${drive}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`:`<div class="pmsg" style="position:static;height:20vh">Video failed to load</div>`;
+    el.querySelector("input").hidden=true;el.querySelector(".pctl").innerHTML=`<span style="font-size:12px;color:var(--mut);padding:4px 6px">The small play copy of this video is not ready yet (it arrives shortly if the laptop is on). Until then type the time by hand (e.g. ⏱ 0:23 – ...)</span>`;
   });
   rg.addEventListener("input",()=>{drag=true;if(v.duration)v.currentTime=rg.value/1000*v.duration;});rg.addEventListener("change",()=>{drag=false;});
   v.addEventListener("click",async()=>{await el._ensure();v.paused?v.play():v.pause();});
@@ -1001,9 +1002,9 @@ function plBuild(vid,src,drive,ver){
   el._v=v;PLY.vid=vid;PLY.src=src;PLY.el=el;plSpeedUi();
   /* the file is downloaded only when he first taps play (saves data/egress) */
   el._ensure=()=>{if(el._p)return el._p;if(!src){v.dispatchEvent(new Event("error"));return el._p=Promise.resolve();}
-    msg.hidden=false;msg.textContent="ലോഡ് ആകുന്നു…";
+    msg.hidden=false;msg.textContent="Loading…";
     return el._p=playBlobUrl(src).then(u=>new Promise(res=>{v.addEventListener("loadedmetadata",res,{once:true});v.src=u;v.load();})).catch(()=>{v.dispatchEvent(new Event("error"));});};
-  if(!src)el._ensure();else{msg.hidden=false;msg.textContent="പ്ലേ അമർത്തുക";}
+  if(!src)el._ensure();else{msg.hidden=false;msg.textContent="Press play";}
   return el;
 }
 function plSpeedUi(){if(!PLY.el)return;PLY.el.querySelectorAll("[data-pl^=sp]").forEach(b=>b.classList.toggle("on",+b.dataset.pl.slice(2)===PLY.speed));}
@@ -1011,7 +1012,7 @@ function plSync(){
   const slot=document.getElementById("plslot");
   if(!slot){if(PLY.el?._v&&!PLY.el._v.paused)PLY.el._v.pause();return;}
   const vid=slot.dataset.plvid,src=slot.dataset.plsrc,drive=slot.dataset.pldrive,ver=slot.dataset.plver;
-  if(!PLY.el||PLY.vid!==vid||PLY.src!==src){const upd=PLY.el&&PLY.vid===vid&&PLY.src&&PLY.src!==src;PLY.el?._v?.pause();PLY.cut=null;if(upd){delete PLY.pos[vid];toast("പുതിയ എഡിറ്റ് ചെയ്ത വീഡിയോ വന്നു");}plBuild(vid,src,drive,ver);}
+  if(!PLY.el||PLY.vid!==vid||PLY.src!==src){const upd=PLY.el&&PLY.vid===vid&&PLY.src&&PLY.src!==src;PLY.el?._v?.pause();PLY.cut=null;if(upd){delete PLY.pos[vid];toast("New edited video arrived");}plBuild(vid,src,drive,ver);}
   if(slot.firstChild!==PLY.el)slot.replaceChildren(PLY.el);
 }
 new MutationObserver(plSync).observe($("#main"),{childList:true,subtree:true});
@@ -1020,10 +1021,10 @@ function plAdd(t){const id=PLY.vid;if(!id)return;const cur=drafts[id]||"";drafts
   if(ta){ta.value=drafts[id];ta.parentNode.classList.toggle("has",!!ta.value.trim());ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);}}
 function plCut(b){
   const v=PLY.el?._v;if(!v)return;
-  if(PLY.cut==null||PLY.cutVid!==PLY.vid){PLY.cut=v.currentTime;PLY.cutVid=PLY.vid;b.textContent="✂";b.classList.add("cut");toast("തുടക്കം "+tfmt(PLY.cut)+" · അവസാനം എത്തുമ്പോൾ ✂ അമർത്തുക");return;}
+  if(PLY.cut==null||PLY.cutVid!==PLY.vid){PLY.cut=v.currentTime;PLY.cutVid=PLY.vid;b.textContent="✂";b.classList.add("cut");toast("Start "+tfmt(PLY.cut)+" · press ✂ at the end");return;}
   let a=PLY.cut,e=v.currentTime;if(e<a)[a,e]=[e,a];
   PLY.cut=null;b.textContent="R";b.classList.remove("cut");v.pause();
-  plAdd(`✂ ${tfmt(a)}–${tfmt(e)} നീക്കണം`+" – ");
+  plAdd(`✂ ${tfmt(a)}–${tfmt(e)} remove`+" – ");
 }
 function plMark(){
   const v=PLY.el?._v,id=PLY.vid;if(!v||!id)return;
@@ -1034,7 +1035,7 @@ function plMark(){
 }
 $("#main").addEventListener("click",e=>{
   const sk=e.target.closest("[data-seek]");
-  if(sk){const v=PLY.el?._v;if(v&&!PLY.el._p){PLY.el._ensure().then(()=>sk.click());return;}if(v){v.currentTime=+sk.dataset.seek;v.pause();toast("വീഡിയോ "+tfmt(+sk.dataset.seek)+"-ലേക്ക് പോയി");}else toast("പ്ലെയർ ഇല്ല",true);return;}
+  if(sk){const v=PLY.el?._v;if(v&&!PLY.el._p){PLY.el._ensure().then(()=>sk.click());return;}if(v){v.currentTime=+sk.dataset.seek;v.pause();toast("Jumped to "+tfmt(+sk.dataset.seek));}else toast("No player",true);return;}
   const b=e.target.closest("[data-pl]");if(!b||!PLY.el)return;const v=PLY.el._v,a=b.dataset.pl;
   if(a!=="hide"&&!PLY.el._p){PLY.el._ensure().then(()=>b.click());return;}
   if(a==="pp")v.paused?v.play():v.pause();
@@ -1043,16 +1044,16 @@ $("#main").addEventListener("click",e=>{
   else if(a.startsWith("sp")){PLY.speed=+a.slice(2);v.playbackRate=PLY.speed;plSpeedUi();}
   else if(a==="mark")plMark();
   else if(a==="cut")plCut(b);
-  else if(a==="hide"){PLY.hidden=!PLY.hidden;PLY.el.querySelector(".plbody").hidden=PLY.hidden;b.textContent=PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക";if(PLY.hidden)v.pause();}
+  else if(a==="hide"){PLY.hidden=!PLY.hidden;PLY.el.querySelector(".plbody").hidden=PLY.hidden;b.textContent=PLY.hidden?"Show":"Minimize";if(PLY.hidden)v.pause();}
 });
 const mmss=n=>`${Math.floor(n/60)}:${String(n%60).padStart(2,"0")}`;
 const CAM=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 7h3l2-2.5h6L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>`;
 const MIC=`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
 function chatInput(v){
-  if(rec&&rec.id===v.id)return `<div class="chatin"><button class="rx" data-recx aria-label="ഒഴിവാക്കുക">✕</button><div class="recbar">● റെക്കോർഡിംഗ് <b id="rect">${mmss(rec.sec)}</b></div><button data-recsend aria-label="അയക്കുക">➤</button></div>`;
-  return `<div class="chatin ${(drafts[v.id]||"").trim()?"has":""}"><label class="att" aria-label="സ്ക്രീൻഷോട്ട്">${CAM}<input type="file" accept="image/*" data-pic="${v.id}" hidden></label>
-    <textarea id="msg-${v.id}" data-draft="${v.id}" rows="1" maxlength="2000" placeholder="മെസ്സേജ്…">${esc(drafts[v.id]||"")}</textarea>
-    <button class="snd" data-send="${v.id}" aria-label="അയക്കുക">➤</button><button class="mic" data-mic="${v.id}" aria-label="വോയിസ്">${MIC}</button></div>`;
+  if(rec&&rec.id===v.id)return `<div class="chatin"><button class="rx" data-recx aria-label="Cancel">✕</button><div class="recbar">● Recording <b id="rect">${mmss(rec.sec)}</b></div><button data-recsend aria-label="Send">➤</button></div>`;
+  return `<div class="chatin ${(drafts[v.id]||"").trim()?"has":""}"><label class="att" aria-label="Screenshot">${CAM}<input type="file" accept="image/*" data-pic="${v.id}" hidden></label>
+    <textarea id="msg-${v.id}" data-draft="${v.id}" rows="1" maxlength="2000" placeholder="Message…">${esc(drafts[v.id]||"")}</textarea>
+    <button class="snd" data-send="${v.id}" aria-label="Send">➤</button><button class="mic" data-mic="${v.id}" aria-label="Voice">${MIC}</button></div>`;
 }
 
 /* files are private; each one is downloaded once and then kept on the phone (saves egress) */
@@ -1069,12 +1070,12 @@ async function mediaUrl(path){
 }
 function hydrate(box){
   box.querySelectorAll("img[data-media]:not([src])").forEach(async img=>{
-    try{img.onload=()=>{if(box.scrollHeight-box.scrollTop-box.clientHeight<img.height+80)box.scrollTop=box.scrollHeight;};img.src=await mediaUrl(img.dataset.media);}catch{img.alt="തുറക്കാൻ പറ്റിയില്ല";}
+    try{img.onload=()=>{if(box.scrollHeight-box.scrollTop-box.clientHeight<img.height+80)box.scrollTop=box.scrollHeight;};img.src=await mediaUrl(img.dataset.media);}catch{img.alt="Could not open";}
   });
 }
 async function sendMedia(id,blob,type,ext,label){
   const path=`${id}/${crypto.randomUUID()}.${ext}`;
-  toast("അയക്കുന്നു…");
+  toast("Sending…");
   const up=await sb.storage.from("vt-chat").upload(path,blob,{contentType:blob.type,cacheControl:"31536000"});
   if(up.error)return toast(errMsg(up.error),true);
   const {data,error}=await sb.rpc("vt_send_media",{p_id:id,p_path:path,p_type:type,p_body:label});
@@ -1086,25 +1087,25 @@ let rec=null;
 async function startRec(id){
   if(rec)return;
   let stream;
-  try{stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});}catch{return toast("മൈക്ക് അനുമതി കിട്ടിയില്ല",true);}
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});}catch{return toast("Microphone permission denied",true);}
   const type=["audio/webm;codecs=opus","audio/mp4","audio/ogg;codecs=opus"].find(t=>MediaRecorder.isTypeSupported(t));
-  if(!type){stream.getTracks().forEach(t=>t.stop());return toast("ഈ ഫോണിൽ വോയിസ് റെക്കോർഡ് ചെയ്യാൻ പറ്റില്ല",true);}
+  if(!type){stream.getTracks().forEach(t=>t.stop());return toast("Voice recording is not supported on this phone",true);}
   const r={id,sec:0,chunks:[],send:false,mr:new MediaRecorder(stream,{mimeType:type,audioBitsPerSecond:48000})};rec=r;
   r.mr.ondataavailable=e=>{if(e.data.size)r.chunks.push(e.data);};
   r.mr.onstop=()=>{
     clearInterval(r.timer);stream.getTracks().forEach(t=>t.stop());rec=null;render();
     if(!r.send||!r.chunks.length)return;
     const base=type.split(";")[0],ext={"audio/webm":"webm","audio/mp4":"m4a","audio/ogg":"ogg"}[base];
-    sendMedia(id,new Blob(r.chunks,{type:base}),"audio",ext,`🎤 വോയിസ് ${mmss(r.sec)}`);
+    sendMedia(id,new Blob(r.chunks,{type:base}),"audio",ext,`🎤 Voice ${mmss(r.sec)}`);
   };
   r.timer=setInterval(()=>{r.sec++;const el=$("#rect");if(el)el.textContent=mmss(r.sec);if(r.sec>=120)stopRec(true);},1000);
   r.mr.start(1000);render();
 }
 function stopRec(send){if(!rec||rec.mr.state==="inactive")return;rec.send=send;rec.mr.stop();}
-$("#main").addEventListener("click",e=>{const i=e.target.closest("img.mimg");if(i?.src)modal(`<img src="${i.src}" style="display:block;max-width:100%;max-height:70vh;margin:0 auto"><div class="mrow"><button class="btn sec" data-close>അടയ്ക്കുക</button></div>`);});
+$("#main").addEventListener("click",e=>{const i=e.target.closest("img.mimg");if(i?.src)modal(`<img src="${i.src}" style="display:block;max-width:100%;max-height:70vh;margin:0 auto"><div class="mrow"><button class="btn sec" data-close>Close</button></div>`);});
 $("#main").addEventListener("change",async e=>{
   const id=e.target.dataset?.pic,file=e.target.files?.[0];if(!id||!file)return;e.target.value="";
-  try{await sendMedia(id,await shrink(file,1080),"image","jpg","📷 സ്ക്രീൻഷോട്ട്");}catch(err){toast(errMsg(err),true);}
+  try{await sendMedia(id,await shrink(file,1080),"image","jpg","📷 Screenshot");}catch(err){toast(errMsg(err),true);}
 });
 
 function chatPage(base){
@@ -1112,11 +1113,11 @@ function chatPage(base){
   let h=(isAdmin()?`<div class="clbar">${CLBTN}</div>`:"")+`<div class="seg pu"><button data-ctab="pending" class="${chatTab==="pending"?"on":""}">💬 Pending <span>${nP}</span></button><button data-ctab="done" class="${chatTab==="done"?"on":""}">✅ Uploaded <span>${base.length-nP}</span></button></div>`;
   const t=v=>new Date(lastAny[v.id]?.created_at||v.created_at);
   const FM={video:v=>!isReel(v),reel:isReel,noraw:v=>!v.raw_link&&!["confirmed","ready","done"].includes(v.stage),review:v=>v.stage==="discussion"};
-  const FL=[["all","എല്ലാം"],["video","🎬 ലോങ്"],["reel","🎞️ ഷോർട്ട്"],["noraw","📁 റോ അയച്ചില്ല"],["review","👀 റിവ്യൂ"]];
+  const FL=[["all","All"],["video","🎬 Long"],["reel","🎞️ Reel"],["noraw","📁 No raw sent"],["review","👀 Review"]];
   if(chatTab!=="done")h+=`<div class="cfil">${FL.map(([k,l])=>`<button data-cfil="${k}" class="${chatF===k?"on":""}">${l}</button>`).join("")}</div>`;
   const list=base.filter(v=>canChat(v)&&(chatTab==="done"?v.stage==="done":v.stage!=="done"&&(chatF==="all"||FM[chatF](v)))).sort((a,b)=>t(b)-t(a));
   const open=chatId&&videos.find(v=>v.id===chatId&&canChat(v));
-  return h+(list.length?`<div class="clist">${list.map(chatRow).join("")}</div>`:`<div class="empty">ഒന്നുമില്ല</div>`)+(open?chatView(open):"");
+  return h+(list.length?`<div class="clist">${list.map(chatRow).join("")}</div>`:`<div class="empty">Nothing here</div>`)+(open?chatView(open):"");
 }
 function uploadForm(v){
   const rv=isAdmin()||isEditor();
@@ -1125,11 +1126,11 @@ function uploadForm(v){
   const own=`${doc}_${v.kind==="reel"?"reel":"long"}`;
   if(rv||me.role==="doctor")raw=RAW_SUB[own];
   const nm=`Video ${v.video_no||"?"}: ${v.title}`;
-  const block=(w,title,folder,val)=>`<div class="sech">${title}</div>${w==="raw"?`<div class="svline"><b>${esc(nm)}</b><button type="button" class="btn" id="nmcp" style="width:auto;padding:9px 14px">📋 Copy</button></div><div class="note" style="margin:2px 0 6px">ഡ്രൈവിൽ ഈ പേരിൽ തന്നെ ഫയൽ ഇടുക</div>`:""}<a class="btn sec ulink" href="${folder}" target="_blank" rel="noopener">⬆️ Drive ഫോൾഡർ തുറന്ന് അപ്‌ലോഡ് ചെയ്യുക</a>
+  const block=(w,title,folder,val)=>`<div class="sech">${title}</div>${w==="raw"?`<div class="svline"><b>${esc(nm)}</b><button type="button" class="btn" id="nmcp" style="width:auto;padding:9px 14px">📋 Copy</button></div><div class="note" style="margin:2px 0 6px">Put the file in Drive with exactly this name</div>`:""}<a class="btn sec ulink" href="${folder}" target="_blank" rel="noopener">⬆️ Drive Open folder and upload</a>
     <div class="note" id="df-${w}" hidden></div>
-    <label class="fld"><span>ലിങ്ക് തനിയെ വന്നില്ലെങ്കിൽ മുകളിലെ ഫയൽ തൊടുക, അല്ലെങ്കിൽ പേസ്റ്റ് ചെയ്യുക</span><input id="u-${w}" inputmode="url" autocapitalize="none" value="${esc(val||"")}"></label>`;
-  modal(`<h3>⬆️ അപ്‌ലോഡ്</h3><div class="note">${esc(v.title)}</div>${block("raw","📁 Raw വീഡിയോ",raw,v.raw_link)}${rv?block("review","▶️ എഡിറ്റ് ചെയ്ത വീഡിയോ",REVIEW_FOLDER,v.review_link):""}
-    <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="usave">സേവ് ചെയ്യുക</button></div>`);
+    <label class="fld"><span>If the link does not appear by itself, tap a file above or paste it</span><input id="u-${w}" inputmode="url" autocapitalize="none" value="${esc(val||"")}"></label>`;
+  modal(`<h3>⬆️ Upload</h3><div class="note">${esc(v.title)}</div>${block("raw","📁 Raw Video",raw,v.raw_link)}${rv?block("review","▶️ Edited video",REVIEW_FOLDER,v.review_link):""}
+    <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="usave">Save</button></div>`);
   // files already in the Drive folders: tap one instead of pasting a link
   sb.from("drive_files").select("folder,name,url").in("folder",[own,"raw","review"]).order("created_at",{ascending:false}).limit(60).then(({data})=>{
     for(const w of rv?["raw","review"]:["raw"]){
@@ -1142,13 +1143,13 @@ function uploadForm(v){
       const pre=new RegExp("^\\s*video\\s*"+String(v.video_no||"@@").replace(/[^\w]/g,"")+"\\s*[:：\\-_ ]","i");
       const hit=list.filter(f=>pre.test(f.name));
       const inp=$("#u-"+w);
-      if(hit.length===1&&inp&&!inp.value.trim()){inp.value=hit[0].url;toast("✔ ഫയൽ തനിയെ തിരഞ്ഞെടുത്തു: "+hit[0].name.slice(0,40));}
+      if(hit.length===1&&inp&&!inp.value.trim()){inp.value=hit[0].url;toast("✔ File auto-selected: "+hit[0].name.slice(0,40));}
       box.innerHTML=list.map(f=>`<button type="button" class="btn sec" style="display:block;width:100%;text-align:left;margin:4px 0${hit.length===1&&hit[0]===f?";outline:2px solid var(--g);background:#e6f4ec":""}" data-df="${esc(f.url)}">${hit.length===1&&hit[0]===f?"✅":"🎬"} ${esc(f.name)}</button>`).join("");
       box.hidden=false;
-      box.onclick=e=>{const b=e.target.closest("[data-df]");if(b){$("#u-"+w).value=b.dataset.df;toast("✔ തിരഞ്ഞെടുത്തു. സേവ് അമർത്തുക");}};
+      box.onclick=e=>{const b=e.target.closest("[data-df]");if(b){$("#u-"+w).value=b.dataset.df;toast("✔ Selected. Press Save");}};
     }
   });
-  {const c=$("#nmcp");if(c)c.onclick=async e=>{if(await copyText(nm)){e.target.textContent="✓ Copied";}else toast("Copy ആയില്ല",true);};}
+  {const c=$("#nmcp");if(c)c.onclick=async e=>{if(await copyText(nm)){e.target.textContent="✓ Copied";}else toast("Copy failed",true);};}
   $("#usave").onclick=async()=>{
     const btn=$("#usave");btn.disabled=true;
     for(const w of rv?["raw","review"]:["raw"]){
@@ -1161,13 +1162,13 @@ function uploadForm(v){
         for(const st of steps){const r=await sb.rpc("vt_set_stage",{p_id:v.id,p_stage:st});if(r.error){toast(errMsg(r.error),true);break;}if(st==="discussion")notify(v.id,"discussion");}
       }
     }
-    closeModal();toast("✔ സേവ് ചെയ്തു");load(true);
+    closeModal();toast("✔ Saved");load(true);
   };
 }
 async function confirmVideo(id){
   const v=videos.find(x=>x.id===id);if(!v)return;
-  if(["confirmed","ready","done"].includes(v.stage))return toast("ഇത് കൺഫേം ചെയ്തതാണ്");
-  if(v.stage!=="discussion")return toast("എഡിറ്റ് ചെയ്ത വീഡിയോ ഇതുവരെ വന്നിട്ടില്ല",true);
+  if(["confirmed","ready","done"].includes(v.stage))return toast("This is already confirmed");
+  if(v.stage!=="discussion")return toast("The edited video has not arrived yet",true);
   if(armed!=="ok:"+id){armed="ok:"+id;render();setTimeout(()=>{if(armed==="ok:"+id){armed=null;render();}},3500);return;}
   armed=null;return setStage(id,"confirmed");
 }
@@ -1203,7 +1204,7 @@ function stuckCard(){
   const list=videos.filter(v=>!["ready","done"].includes(v.stage)&&(Date.now()-new Date(v.stage_at))/36e5>LATE_HOURS)
     .sort((a,b)=>new Date(a.stage_at)-new Date(b.stage_at));
   if(!list.length)return "";
-  return `<div class="askcard"><b>⚠️ 2 ദിവസത്തിൽ കൂടുതൽ അനങ്ങാത്തവ (${list.length})</b>${list.map(v=>
+  return `<div class="askcard"><b>⚠️ No movement for 2+ days (${list.length})</b>${list.map(v=>
     `<button class="askrow" data-tkopen="${v.id}"><span class="t">${vnoTag(v)}${esc(v.title)}</span><small>${esc(nameOf(v.doctor_id))} · ${STAGES[v.stage].ml} · ${ago(v.stage_at)}</small></button>`).join("")}</div>`;
 }
 
@@ -1215,14 +1216,14 @@ const hasAssets=v=>!!(v.yt_thumb_path||v.ig_thumb_path||v.fb_thumb_path||v.seo_t
 function assetChip(v){
   if(!canAttach(v)&&!hasAssets(v))return "";
   const ok=(b,l)=>`<span class="ach ${b?"on":""}">${b?"✓":"○"} ${l}</span>`;
-  return `<button class="asset" data-assets="${v.id}"><span class="al">📎 തമ്പ്നെയിൽ & SEO</span>${ok(v.yt_thumb_path,"YT")}${ok(v.ig_thumb_path,"Insta/FB")}${ok(v.seo_title||v.seo_desc,"SEO")}</button>`;
+  return `<button class="asset" data-assets="${v.id}"><span class="al">📎 Thumbnail & SEO</span>${ok(v.yt_thumb_path,"YT")}${ok(v.ig_thumb_path,"Insta/FB")}${ok(v.seo_title||v.seo_desc,"SEO")}</button>`;
 }
 async function shrink(file,maxW=1280){ // ≤1280px (YT) / ≤1080px (Insta) wide JPEG, ~200–600 KB: keeps storage & egress small
   const bmp=await createImageBitmap(file);
   const sc=Math.min(1,maxW/bmp.width),w=Math.round(bmp.width*sc),h=Math.round(bmp.height*sc);
   const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(bmp,0,0,w,h);
   let q=0.9,b;do{b=await new Promise(r=>c.toBlob(r,"image/jpeg",q));q-=0.1;}while(b&&b.size>600*1024&&q>0.5);
-  if(!b)throw new Error("ഫോട്ടോ വായിക്കാൻ പറ്റിയില്ല");return b;
+  if(!b)throw new Error("Could not read the photo");return b;
 }
 async function dl(url,name){
   try{const r=await fetch(url);if(!r.ok)throw 0;const b=await r.blob();const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},3000);}
@@ -1236,26 +1237,26 @@ async function autoTick(v,task){ // editor: uploading here also ticks the matchi
   const col={yt_thumb:"t_yt_thumb",fb_thumb:"t_fb_thumb",seo:"t_seo"}[task];
   if(!(isEditor()||isAdmin())||v.stage!=="confirmed"||v[col])return;
   const {data,error}=await sb.rpc("vt_set_task",{p_id:v.id,p_task:task,p_val:true});
-  if(!error&&data==="ready"){toast("✔ അപ്‌ലോഡറിന് അയച്ചു");notify(v.id,"ready");}
+  if(!error&&data==="ready"){toast("✔ Sent to uploader");notify(v.id,"ready");}
 }
 async function reopenAssets(id){closeModal();await load(true);const v=videos.find(x=>x.id===id);if(v)assetsForm(v);}
 function assetsForm(v){
   if(!v)return;
   const edit=canAttach(v),slug=v.title.replace(/[^\wഀ-ൿ]+/g,"-").slice(0,40);
   const thumb=(w,l)=>{const p=v[w+"_thumb_path"];
-    return `<div class="th ${w}"><div class="thl">${l}</div>${p?`<img src="${pubUrl(p)}" alt="">`:`<div class="thx">ഇതുവരെ ഇട്ടിട്ടില്ല</div>`}
-      <div class="thb">${edit?`<label class="btn sec">${p?"🔄 മാറ്റുക":"⬆ അപ്‌ലോഡ്"}<input type="file" accept="image/*" hidden data-thf="${w}"></label>${p?`<button class="btn sec" data-thdel="${w}">🗑</button>`:""}`:""}${p?`<button class="btn" data-thdl="${w}">⬇ Download</button>`:""}</div></div>`;};
+    return `<div class="th ${w}"><div class="thl">${l}</div>${p?`<img src="${pubUrl(p)}" alt="">`:`<div class="thx">Not added yet</div>`}
+      <div class="thb">${edit?`<label class="btn sec">${p?"🔄 Change":"⬆ Upload"}<input type="file" accept="image/*" hidden data-thf="${w}"></label>${p?`<button class="btn sec" data-thdel="${w}">🗑</button>`:""}`:""}${p?`<button class="btn" data-thdl="${w}">⬇ Download</button>`:""}</div></div>`;};
   const cbtn=id=>`<button class="cbtn" data-copy="${id}">📋 Copy</button>`;
   const fld=(id,l,val,rows)=>edit
     ?`<div class="fld"><div class="cpl"><span>${l}</span>${cbtn(id)}</div>${rows?`<textarea id="${id}" rows="${rows}">${esc(val||"")}</textarea>`:`<input id="${id}" value="${esc(val||"")}">`}</div>`
     :(val?`<div class="cp"><div class="cpl"><span>${l}</span>${cbtn(id)}</div><div class="cpt" id="${id}">${esc(val)}</div></div>`:"");
   modal(`<h3>${esc(v.title)}</h3>
-    ${thumb("yt","▶ YouTube തമ്പ്നെയിൽ")}${thumb("ig","◎ Instagram / Facebook തമ്പ്നെയിൽ")}${v.fb_thumb_path?thumb("fb","f Facebook തമ്പ്നെയിൽ"):""}
+    ${thumb("yt","▶ YouTube Thumbnail")}${thumb("ig","◎ Instagram / Facebook Thumbnail")}${v.fb_thumb_path?thumb("fb","f Facebook Thumbnail"):""}
     <div class="sech">🔎 SEO</div>
     ${fld("s1","YouTube Title",v.seo_title)}${fld("s2","Description",v.seo_desc,5)}${fld("s3","Tags",v.seo_tags,2)}${fld("s4","Facebook Caption",v.fb_caption,3)}
-    ${!edit&&!(v.seo_title||v.seo_desc||v.seo_tags||v.fb_caption)?`<div class="note">SEO ഇട്ടിട്ടില്ല</div>`:""}
-    ${v.stage==="done"?`<div class="note">അപ്‌ലോഡ് കഴിഞ്ഞ് 7 ദിവസം കഴിഞ്ഞാൽ ഇവ ഓട്ടോമാറ്റിക് ആയി മായും</div>`:""}
-    <div class="mrow"><button class="btn sec" data-close>${edit?"Cancel":"Close"}</button>${edit?`<button class="btn" id="seosave">SEO സേവ് ചെയ്യുക</button>`:""}</div>`);
+    ${!edit&&!(v.seo_title||v.seo_desc||v.seo_tags||v.fb_caption)?`<div class="note">SEO not added</div>`:""}
+    ${v.stage==="done"?`<div class="note">These are removed automatically 7 days after upload</div>`:""}
+    <div class="mrow"><button class="btn sec" data-close>${edit?"Cancel":"Close"}</button>${edit?`<button class="btn" id="seosave">SEO Save</button>`:""}</div>`);
   const box=$("#mbox");
   box.querySelectorAll("[data-thf]").forEach(inp=>inp.onchange=async()=>{
     const f=inp.files[0],w=inp.dataset.thf;if(!f)return;
@@ -1267,12 +1268,12 @@ function assetsForm(v){
       const {data:old,error}=await sb.rpc("vt_set_thumb",{p_id:v.id,p_which:w,p_path:path});
       if(error){await sb.storage.from(BUCKET).remove([path]);throw error;}
       if(old)sb.storage.from(BUCKET).remove([old]).catch(()=>{});
-      toast("✔ തമ്പ്നെയിൽ ഇട്ടു");await autoTick(v,w==="yt"?"yt_thumb":"fb_thumb");
+      toast("✔ Thumbnail added");await autoTick(v,w==="yt"?"yt_thumb":"fb_thumb");
     }catch(e){toast(errMsg(e),true);}
     reopenAssets(v.id);
   });
   box.querySelectorAll("[data-thdel]").forEach(b=>b.onclick=async()=>{
-    if(!confirm("ഈ തമ്പ്നെയിൽ കളയണോ?"))return;const w=b.dataset.thdel;
+    if(!confirm("Remove this thumbnail?"))return;const w=b.dataset.thdel;
     const {data:old,error}=await sb.rpc("vt_set_thumb",{p_id:v.id,p_which:w,p_path:null});
     if(error)return toast(errMsg(error),true);
     if(old)sb.storage.from(BUCKET).remove([old]).catch(()=>{});reopenAssets(v.id);
@@ -1280,14 +1281,14 @@ function assetsForm(v){
   box.querySelectorAll("[data-thdl]").forEach(b=>b.onclick=()=>{const w=b.dataset.thdl;dl(pubUrl(v[w+"_thumb_path"]),`${slug}-${{yt:"youtube",ig:"instagram",fb:"facebook"}[w]}.jpg`);});
   box.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{
     const el=$("#"+b.dataset.copy),txt=("value" in el?el.value:el.textContent).trim();
-    if(!txt)return toast("ഒന്നും എഴുതിയിട്ടില്ല",true);
+    if(!txt)return toast("Nothing written",true);
     if(await copyText(txt)){b.textContent="✓ Copied";b.classList.add("ok");setTimeout(()=>{b.textContent="📋 Copy";b.classList.remove("ok");},1800);}
-    else toast("Copy പറ്റിയില്ല",true);});
+    else toast("Copy failed",true);});
   const sv=$("#seosave");if(sv)sv.onclick=async()=>{
     sv.disabled=true;const t=$("#s1").value,dsc=$("#s2").value;
     const {error}=await sb.rpc("vt_set_seo",{p_id:v.id,p_title:t,p_desc:dsc,p_tags:$("#s3").value,p_fb:$("#s4").value});
     if(error){sv.disabled=false;return toast(errMsg(error),true);}
-    toast("✔ SEO സേവ് ചെയ്തു");if(t.trim()||dsc.trim())await autoTick(v,"seo");closeModal();load(true);
+    toast("✔ SEO Saved");if(t.trim()||dsc.trim())await autoTick(v,"seo");closeModal();load(true);
   };
 }
 
@@ -1296,7 +1297,7 @@ const canDiary=()=>!!me&&(me.role==="doctor"||isAdmin());
 const ymd=d=>d.toLocaleDateString("en-CA");
 const platOf=u=>/youtu\.?be/i.test(u)?"yt":/instagram\.com/i.test(u)?"ig":/(facebook\.com|fb\.watch|fb\.com)/i.test(u)?"fb":"web";
 const PL={yt:["▶","YouTube","#e02b2b"],ig:["◎","Instagram","#c13584"],fb:["f","Facebook","#1877f2"],web:["🔗","Link","#5b6b64"]};
-const DST={planned:["📝","പ്ലാൻ","#9aa8a1"],prepared:["✅","പ്രിപ്പയർ ആയി","#2f6fd6"],recorded:["🎥","റെക്കോർഡ് ചെയ്തു","#1f7a55"]};
+const DST={planned:["📝","Planned","#9aa8a1"],prepared:["✅","Prepared","#2f6fd6"],recorded:["🎥","Recorded","#1f7a55"]};
 let dy={doc:null,month:null,sel:null,rows:{},key:null},dyToday=0;
 const DYCOLS="id,day,slot,link,topic,notes,status,kind,video_id,is_idea";
 // nearest day from tomorrow that has nothing planned yet
@@ -1338,31 +1339,31 @@ async function loadDiary(force){
 function renderDiary(loading){
   const y=dy.month.getFullYear(),m=dy.month.getMonth(),first=new Date(y,m,1),days=new Date(y,m+1,0).getDate(),today=ymd(new Date());
   const lead=(first.getDay()+6)%7; // Monday first
-  let g=["തി","ചൊ","ബു","വ്യാ","വെ","ശ","ഞാ"].map(w=>`<div class="dy-wd">${w}</div>`).join("");
+  let g=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(w=>`<div class="dy-wd">${w}</div>`).join("");
   for(let i=0;i<lead;i++)g+=`<div class="dy-c out"></div>`;
   for(let d=1;d<=days;d++){const k=ymd(new Date(y,m,d));
     const dots=[1,2,3,4].map(sl=>dy.rows[`${k}|${sl}`]).filter(Boolean).map(r=>`<i style="--c:${DST[r.status][2]}"></i>`).join("");
     g+=`<button class="dy-c ${k===today?"today":""} ${k===dy.sel?"sel":""}" data-dyday="${k}">${d}<span class="dy-dots">${dots}</span></button>`;}
   const selD=new Date(dy.sel+"T00:00:00");
   const docSel=isAdmin()&&doctors().length>1?`<select id="dydoc">${doctors().map(d=>`<option value="${d.user_id}" ${d.user_id===dy.doc?"selected":""}>${esc(d.display_name)}</option>`).join("")}</select>`:"";
-  $("#diary").innerHTML=`<div class="dy-wrap"><div class="dy-head"><button data-dyback aria-label="Back">←</button><b>📔 ഡയറി</b>${docSel}<button data-dyquick aria-label="New idea" style="font-size:20px">💡</button></div>
-    <div class="dy-month"><button data-dym="-1">◀</button><b>${first.toLocaleDateString("ml-IN",{month:"long"})} ${y}</b><button data-dym="1">▶</button></div>
+  $("#diary").innerHTML=`<div class="dy-wrap"><div class="dy-head"><button data-dyback aria-label="Back">←</button><b>📔 Diary</b>${docSel}<button data-dyquick aria-label="New idea" style="font-size:20px">💡</button></div>
+    <div class="dy-month"><button data-dym="-1">◀</button><b>${first.toLocaleDateString("en-US",{month:"long"})} ${y}</b><button data-dym="1">▶</button></div>
     <div class="dy-grid">${g}</div>
-    <div class="dy-day"><h3>${selD.toLocaleDateString("ml-IN",{weekday:"long"})} · ${dmy(dy.sel)}${dy.sel===today?" · ഇന്ന്":""}</h3>
-    ${loading?`<div class="empty">⏳</div>`:[1,2,3,4].map(slotHtml).join("")+(freeSlot(dy.sel)?`<button class="dy-empty" data-dynew>+ ചേർക്കുക (ഐഡിയ / ലിങ്ക്)</button>`:"")}</div></div>`;
+    <div class="dy-day"><h3>${selD.toLocaleDateString("en-US",{weekday:"long"})} · ${dmy(dy.sel)}${dy.sel===today?" · Today":""}</h3>
+    ${loading?`<div class="empty">⏳</div>`:[1,2,3,4].map(slotHtml).join("")+(freeSlot(dy.sel)?`<button class="dy-empty" data-dynew>+ Add (idea / link)</button>`:"")}</div></div>`;
 }
 function slotHtml(sl){
   const r=dy.rows[`${dy.sel}|${sl}`];
   if(!r)return "";
-  const [ic,name,col]=r.link?PL[platOf(r.link)]:["💡","ഐഡിയ","#d08a00"];
+  const [ic,name,col]=r.link?PL[platOf(r.link)]:["💡","Idea","#d08a00"];
   const lv=r.video_id&&videos.find(x=>x.id===r.video_id);
   const track=r.video_id
-    ?(lv?`<button class="dy-done" data-dyvid="${lv.id}" style="width:100%;border:0">🎬 ട്രാക്കറിൽ: <b style="color:${STAGES[lv.stage].c}">${STAGES[lv.stage].ml}</b> ›</button>`:`<div class="dy-done">✓ ട്രാക്കറിൽ ചേർത്തു</div>`)
-    :`<button class="btn" data-dytrack="${sl}">🎬 ട്രാക്കറിൽ ചേർക്കുക (റെക്കോർഡ് ചെയ്താൽ)</button>`;
+    ?(lv?`<button class="dy-done" data-dyvid="${lv.id}" style="width:100%;border:0">🎬 In tracker: <b style="color:${STAGES[lv.stage].c}">${STAGES[lv.stage].ml}</b> ›</button>`:`<div class="dy-done">✓ Added to tracker</div>`)
+    :`<button class="btn" data-dytrack="${sl}">🎬 Add to tracker (once recorded)</button>`;
   return `<div class="dy-slot" style="--c:${col}">
-    <div class="dy-top"><span class="dy-pl">${ic} ${name}</span><span class="dy-kind"></span><button class="lnk" data-dyedit="${sl}">✏️ തുറക്കുക</button></div>
+    <div class="dy-top"><span class="dy-pl">${ic} ${name}</span><span class="dy-kind"></span><button class="lnk" data-dyedit="${sl}">✏️ Open</button></div>
     <div class="dy-tap" data-dyedit="${sl}">${r.topic?`<div class="dy-topic">${esc(r.topic)}</div>`:""}${r.notes?`<div class="dy-notes">${esc(r.notes)}</div>`:""}</div>
-    ${r.link?`<a class="dy-open" href="${esc(r.link)}" target="_blank" rel="noopener">▶ വീഡിയോ കാണുക</a>`:""}
+    ${r.link?`<a class="dy-open" href="${esc(r.link)}" target="_blank" rel="noopener">▶ Watch video</a>`:""}
     <div class="dy-st">${Object.entries(DST).map(([k,[i,l]])=>`<button class="${r.status===k?"on":""}" data-dyst="${sl}:${k}">${i} ${l}</button>`).join("")}</div>
     ${track}
   </div>`;
@@ -1374,13 +1375,13 @@ async function dyPut(sl,day,patch){
     const {data:taken,error:e1}=await sb.from("vt_diary").select("slot").eq("doctor_id",dy.doc).eq("day",day);
     if(e1){toast(errMsg(e1),true);return false;}
     const used=new Set(taken.map(x=>x.slot)),free=[1,2,3,4].find(n=>!used.has(n));
-    if(!free){toast("ആ ദിവസം 4 എണ്ണം ആയി. വേറെ ദിവസം തിരഞ്ഞെടുക്കൂ",true);return false;}
+    if(!free){toast("That day already has 4. Pick another day",true);return false;}
     const row={doctor_id:dy.doc,day,slot:free,link:null,topic:null,notes:null,status:"planned",kind:"video",video_id:null,is_idea:false,...(old?{status:old.status,kind:old.kind,video_id:old.video_id}:{}),...patch,updated_at:new Date().toISOString()};
     const {data,error}=await sb.from("vt_diary").insert(row).select(DYCOLS).single();
     if(error){toast(errMsg(error),true);return false;}
     if(old){await sb.from("vt_diary").delete().eq("id",old.id);delete dy.rows[`${dy.sel}|${sl}`];}
     if(dy.key&&dy.key.endsWith("|"+day.slice(0,7)+"-01"))dy.rows[`${day}|${free}`]=data;
-    toast(day===dy.sel?"✔ സേവ് ചെയ്തു":`✔ ${dmy(day)}-ലേക്ക് ചേർത്തു`);
+    toast(day===dy.sel?"✔ Saved":`✔ Added to ${dmy(day)}`);
     diaryTodayCount();return true;
   }
   return dySave(sl,patch);
@@ -1390,7 +1391,7 @@ async function dySave(sl,patch,quiet){
   const row={doctor_id:dy.doc,day:dy.sel,slot:sl,link:r.link??null,topic:r.topic??null,notes:r.notes??null,status:r.status||"planned",kind:r.kind||"video",video_id:r.video_id??null,is_idea:!!r.is_idea,...patch,updated_at:new Date().toISOString()};
   const {data,error}=await sb.from("vt_diary").upsert(row,{onConflict:"doctor_id,day,slot"}).select(DYCOLS).single();
   if(error){toast(errMsg(error),true);return false;}
-  dy.rows[`${data.day}|${data.slot}`]=data;if(!quiet)toast("✔ സേവ് ചെയ്തു");return true;
+  dy.rows[`${data.day}|${data.slot}`]=data;if(!quiet)toast("✔ Saved");return true;
 }
 
 /* ---- notepad: one plain text box. 1st line = topic, any link = link, rest = notes ---- */
@@ -1412,18 +1413,18 @@ function dyEdit(sl,_t,atDay){
   const el=$("#pad");
   el.innerHTML=`<div class="pad-head"><button data-padx aria-label="Back">←</button>
       <label class="pad-date">📅 <span id="padd">${dmy(pad.day)}</span><input type="date" id="padi" value="${pad.day}"></label>
-      <button class="pad-save" data-pads>സേവ്</button></div>
+      <button class="pad-save" data-pads>Save</button></div>
     <div class="pad-hint" id="padh"></div>
-    <textarea id="padt" placeholder="ഇവിടെ എഴുതൂ...&#10;&#10;ആദ്യ വരി വിഷയം ആകും.&#10;ലിങ്ക് paste ചെയ്താൽ അത് ലിങ്ക് ആയി എടുക്കും.&#10;ബാക്കി എല്ലാം നോട്ട്സ്.">${esc(padText(r))}</textarea>
-    <div class="pad-foot"><button data-padc>📋 Copy</button>${r.id?`<button data-padd style="color:var(--red)">🗑 കളയുക</button>`:""}</div>`;
+    <textarea id="padt" placeholder="Write here...&#10;&#10;The first line is the topic.&#10;A pasted link is taken as the link.&#10;Everything else is notes.">${esc(padText(r))}</textarea>
+    <div class="pad-foot"><button data-padc>📋 Copy</button>${r.id?`<button data-padd style="color:var(--red)">🗑 Remove</button>`:""}</div>`;
   el.classList.remove("hide");history.pushState({pad:1},"");
   const ta=$("#padt");padHint();ta.addEventListener("input",padHint);
   setTimeout(()=>{ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);},80);
 }
 function padHint(){const p=parsePad($("#padt").value);
-  $("#padh").innerHTML=p.link?`${PL[platOf(p.link)][0]} ${PL[platOf(p.link)][1]} ലിങ്ക് കിട്ടി`:(p.topic?"💡 ഐഡിയ":"");}
+  $("#padh").innerHTML=p.link?`${PL[platOf(p.link)][0]} ${PL[platOf(p.link)][1]} link found`:(p.topic?"💡 Idea":"");}
 function closePad(){$("#pad").classList.add("hide");$("#pad").innerHTML="";pad=null;}
-// back button / സേവ് both save; returns false (pad stays open) if saving failed
+// back button / Save both save; returns false (pad stays open) if saving failed
 async function savePad(){
   if(!pad)return true;if(pad.deleted){closePad();return true;}
   const p=parsePad($("#padt").value);
@@ -1438,7 +1439,7 @@ $("#pad").addEventListener("click",async e=>{
   if(d.pads!==undefined){history.back();return;}
   if(d.padx!==undefined){history.back();return;}
   if(d.padc!==undefined){const t=$("#padt").value.trim();if(t&&await copyText(t))toast("📋 Copied");return;}
-  if(d.padd!==undefined){if(!confirm("ഇത് കളയണോ?"))return;const r=dy.rows[`${dy.sel}|${pad.sl}`];
+  if(d.padd!==undefined){if(!confirm("Remove this?"))return;const r=dy.rows[`${dy.sel}|${pad.sl}`];
     const {error}=await sb.from("vt_diary").delete().eq("id",r.id);if(error)return toast(errMsg(error),true);
     delete dy.rows[`${dy.sel}|${pad.sl}`];pad.deleted=true;renderDiary();diaryTodayCount();history.back();}
 });
@@ -1470,9 +1471,9 @@ let tasks=[],duties=[],streak=0,tkOpen=null,plan=null;
 function planCard(){
   if(!plan||!plan.day)return "";
   const row=(vid,doc,reel)=>{
-    const v=vid&&videos.find(x=>x.id===vid),lbl=reel?"🎞️ റീൽ":"🎬 ലോങ് വീഡിയോ";
-    if(!v)return `<div class="prow miss" style="--k:${reel?"#c13584":"#2f6fd6"}"><div class="pk">${lbl} · ${esc(nameOf(doc))}</div><div class="pt">⚠️ റെഡിയായത് ഇല്ല</div><small>ഡോക്ടറെ notification വഴി അറിയിക്കും (രാവിലെ 9 മണി)</small></div>`;
-    const pf=reel?[["yt_at","YouTube"],["fb_at","Facebook"],["ig_at","Instagram"]]:[["yt_at","YouTube"],["fb_at","Facebook വീഡിയോ"]];
+    const v=vid&&videos.find(x=>x.id===vid),lbl=reel?"🎞️ Reel":"🎬 Long video";
+    if(!v)return `<div class="prow miss" style="--k:${reel?"#c13584":"#2f6fd6"}"><div class="pk">${lbl} · ${esc(nameOf(doc))}</div><div class="pt">⚠️ Nothing ready</div><small>The doctor will be notified (9 AM)</small></div>`;
+    const pf=reel?[["yt_at","YouTube"],["fb_at","Facebook"],["ig_at","Instagram"]]:[["yt_at","YouTube"],["fb_at","Facebook Video"]];
     const all=pf.every(([f])=>v[f]);
     return `<button class="prow ${all?"ok":""}" style="--k:${reel?"#c13584":"#2f6fd6"}" data-open="${v.id}"><div class="pk">${lbl} · ${esc(nameOf(doc))}</div><div class="pt">${all?"✅ ":""}${vnoTag(v)}${esc(v.title)}</div><div class="pp">${pf.map(([f,l])=>`<span class="${v[f]?"on":""}">${v[f]?"✓":"○"} ${l}</span>`).join("")}</div></button>`;
   };
@@ -1480,33 +1481,33 @@ function planCard(){
   const show=d=>!view.doctor||d===view.doctor;
   const todayI=new Date(Date.now()+5.5*36e5).toISOString().slice(0,10);
   const cq=carousels.filter(c=>!carDone(c)).sort((a,b)=>a.day>b.day?1:a.day<b.day?-1:new Date(a.created_at)-new Date(b.created_at))[0];
-  const carRow=cq&&cq.day<=todayI?`<button class="prow" style="--k:#e08a00" data-cargo><div class="pk">📸 കാരൗസൽ${cq.day<todayI?" · വൈകി":""}</div><div class="pt">${esc(cq.title)}</div><div class="pp">${[["ig_at","Instagram"],["fb_at","Facebook"],["yt_at","YouTube Community"]].map(([f,l])=>`<span class="${cq[f]?"on":""}">${cq[f]?"✓":"○"} ${l}</span>`).join("")}</div></button>`:`<div class="prow miss" style="--k:#e08a00"><div class="pk">📸 കാരൗസൽ</div><div class="pt">ഇന്നത്തേത് ഇല്ല</div></div>`;
+  const carRow=cq&&cq.day<=todayI?`<button class="prow" style="--k:#e08a00" data-cargo><div class="pk">📸 Carousel${cq.day<todayI?" · Late":""}</div><div class="pt">${esc(cq.title)}</div><div class="pp">${[["ig_at","Instagram"],["fb_at","Facebook"],["yt_at","YouTube Community"]].map(([f,l])=>`<span class="${cq[f]?"on":""}">${cq[f]?"✓":"○"} ${l}</span>`).join("")}</div></button>`:`<div class="prow miss" style="--k:#e08a00"><div class="pk">📸 Carousel</div><div class="pt">None for today</div></div>`;
   const rows=(show(plan.long_doctor)?row(plan.long_video,plan.long_doctor,false):"")+(show(plan.reel_doctor)?row(plan.reel_video,plan.reel_doctor,true):"")+(view.doctor?"":carRow);
-  return `<div class="plan"><button class="planh" data-planfold><b>📅 ഇന്ന് അപ്‌ലോഡ് ചെയ്യാനുള്ളത് <small>${fmt(plan.day)}</small></b><span>${planOpen?"▲":"▼"}</span></button>${planOpen?rows||`<div class="cempty">ഒന്നുമില്ല</div>`:""}</div>`;
+  return `<div class="plan"><button class="planh" data-planfold><b>📅 To upload today <small>${fmt(plan.day)}</small></b><span>${planOpen?"▲":"▼"}</span></button>${planOpen?rows||`<div class="cempty">Nothing here</div>`:""}</div>`;
 }
-const SRC_ML={none:"പൊതുവായത് (വീഡിയോ ഇല്ല)",reel_edit:"പെൻഡിങ് റീൽ എഡിറ്റ്",long_edit:"പെൻഡിങ് ലോങ് വീഡിയോ എഡിറ്റ്",reel_assets:"റീൽ തമ്പ്നെയിൽ & SEO",long_assets:"ലോങ് വീഡിയോ തമ്പ്നെയിൽ & SEO"};
-const dutyOf=t=>duties.find(d=>d.id===t.duty_id)||{name:"ജോലി",emoji:"📌"};
+const SRC_ML={none:"General (no video)",reel_edit:"Pending reel edit",long_edit:"Pending long video edit",reel_assets:"Reel thumbnail & SEO",long_assets:"Long video thumbnail & SEO"};
+const dutyOf=t=>duties.find(d=>d.id===t.duty_id)||{name:"Task",emoji:"📌"};
 function tasksCard(){
   if(tkOpen===null)tkOpen=isEditor();
   const dn=tasks.filter(t=>t.done).length,tot=tasks.length,pct=Math.round(dn*100/tot),can=isEditor()||isAdmin();
-  const title=isEditor()?"📋 ഇന്നത്തെ ജോലി":"📋 എഡിറ്ററുടെ ഇന്നത്തെ ജോലി";
+  const title=isEditor()?"📋 Today's tasks":"📋 Editor's tasks today";
   let h=`<div class="tk-card ${tkOpen?"":"fold"}"><button class="tk-head" data-tkfold><b>${title}</b><span class="tk-n">${dn}/${tot}${dn===tot?" 🏆":""}</span><svg class="tk-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
     <div class="tk-bar"><i style="width:${pct}%"></i></div>
-    <div class="tk-sub"><span>${dn===tot?"എല്ലാം കഴിഞ്ഞു! 🎉":`${tot-dn} എണ്ണം കൂടി`}</span><span>${streak?`🔥 ${streak} ദിവസം തുടർച്ചയായി`:""}</span></div>`;
+    <div class="tk-sub"><span>${dn===tot?"All done! 🎉":`${tot-dn} more`}</span><span>${streak?`🔥 ${streak}-day streak`:""}</span></div>`;
   if(tkOpen){
     h+=tasks.map(t=>{const du=dutyOf(t);
       return `<div class="tk ${t.done?"done":""} ${can?"":"tk-ro"}" ${can?`data-tk="${t.id}" role="button"`:""}><span class="bx">${t.done?"✓":""}</span>
         <span class="tt"><b>${du.emoji} ${esc(du.name)}</b>${t.title?`<small>${esc(t.title)}</small>`:""}</span>
         ${t.video_id&&videos.some(v=>v.id===t.video_id)?`<button class="go" data-tkopen="${t.video_id}" aria-label="Open">›</button>`:""}</div>`;}).join("");
-    if(vt_canPlan())h+=`<div class="tk-foot"><button class="btn sec" data-duties>⚙️ ഡ്യൂട്ടികൾ & എണ്ണം</button></div>`;
+    if(vt_canPlan())h+=`<div class="tk-foot"><button class="btn sec" data-duties>⚙️ Duties & counts</button></div>`;
   }
   return h+`</div>`;
 }
 const vt_canPlan=()=>isAdmin();
-const CHEERS=["അടിപൊളി! 👏","സൂപ്പർ വർക്ക്! 💪","കിടിലൻ! 🔥","നന്നായി ചെയ്തു! ⭐","ഒരെണ്ണം കൂടി കഴിഞ്ഞു! 🚀","ഗംഭീരം! 🙌"];
+const CHEERS=["Awesome! 👏","Super work! 💪","Great! 🔥","Well done! ⭐","One more done! 🚀","Excellent! 🙌"];
 async function tickTask(id,el){
   const t=tasks.find(x=>x.id===id);if(!t||!(isEditor()||isAdmin()))return;
-  const to=!t.done;if(!to&&!confirm("ഈ ടിക്ക് മാറ്റണോ?"))return;
+  const to=!t.done;if(!to&&!confirm("Remove this tick?"))return;
   t.done=to;render(); // instant feedback
   const {data,error}=await sb.rpc("vt_task_done",{p_id:id,p_done:to});
   if(error){t.done=!to;render();return toast(errMsg(error),true);}
@@ -1524,12 +1525,12 @@ function celebrate(du,r){
   const cols=["#1f9d63","#7ed957","#ffcc33","#ff6b6b","#4d9de0","#c13584","#ff9f1c"];
   let conf="";for(let i=0;i<(all?90:45);i++)conf+=`<i class="cf" style="left:${Math.random()*100}vw;background:${cols[i%cols.length]};animation-duration:${1.6+Math.random()*1.8}s;animation-delay:${Math.random()*.5}s;transform:rotate(${Math.random()*360}deg)"></i>`;
   el.innerHTML=conf+`<div class="cbox"><div class="cbig">${all?"🏆":"🎉"}</div>
-    <h2>${all?"ഇന്നത്തെ ജോലി മുഴുവൻ തീർത്തു!":"Congratulations!"}</h2>
+    <h2>${all?"All of today's work is done!":"Congratulations!"}</h2>
     <p style="color:var(--mut);font-size:13.5px">${du.emoji} ${esc(du.name)} ✓</p>
     <div class="cprog"><i style="width:${Math.round((r.done-1)*100/r.total)}%"></i></div>
-    <p style="font-weight:800">${r.done}/${r.total} കഴിഞ്ഞു</p>
-    ${r.streak?`<p style="margin-top:10px;font-weight:800">🔥 ${r.streak} ദിവസം തുടർച്ചയായി എല്ലാം തീർത്തു</p>`:""}
-    <p style="color:var(--mut);font-size:12px;margin-top:12px">തൊട്ടാൽ അടയും</p></div>`;
+    <p style="font-weight:800">${r.done}/${r.total} done</p>
+    ${r.streak?`<p style="margin-top:10px;font-weight:800">🔥 ${r.streak}-day streak, all done</p>`:""}
+    <p style="color:var(--mut);font-size:12px;margin-top:12px">Tap to close</p></div>`;
   document.body.appendChild(el);
   requestAnimationFrame(()=>{const b=el.querySelector(".cprog i");if(b)b.style.width=Math.round(r.done*100/r.total)+"%";});
   chime(all);try{navigator.vibrate&&navigator.vibrate(all?[80,60,80,60,200]:[60,40,90]);}catch{}
@@ -1539,22 +1540,22 @@ function dutiesForm(){
   const row=d=>`<div class="du-row ${d.active?"":"off"}"><div class="nm">${d.emoji} ${esc(d.name)}<small>${SRC_ML[d.source]||""}</small></div>
     <div class="step"><button data-dstep="${d.id}:-1">−</button><b>${d.active?d.per_day:0}</b><button data-dstep="${d.id}:1">+</button></div>
     <button class="lnk" data-doff="${d.id}">${d.active?"🗑":"↩"}</button></div>`;
-  modal(`<h3>⚙️ എഡിറ്ററുടെ ഡ്യൂട്ടികൾ</h3><div class="note">ഓരോ ഡ്യൂട്ടിയും ഒരു ദിവസം എത്ര എണ്ണം എന്ന് സെറ്റ് ചെയ്യൂ. പെൻഡിങ് വർക്കിൽ നിന്ന് പഴയത് ആദ്യം എന്ന ക്രമത്തിൽ ആപ്പ് തനിയെ എടുത്ത് ടാസ്ക് ആക്കും.</div>
+  modal(`<h3>⚙️ Editor duties</h3><div class="note">Set how many of each duty per day. The app picks the oldest pending work first and turns it into tasks.</div>
     <div id="dulist">${duties.map(row).join("")}</div>
-    <div class="sech" style="margin-top:14px">+ പുതിയ ഡ്യൂട്ടി</div>
-    <div class="dy-row"><input id="dne" maxlength="4" value="📌" style="width:52px;text-align:center;padding:10px;border:1.5px solid var(--line);border-radius:10px"><input id="dnn" maxlength="80" placeholder="ഉദാ: സ്റ്റോറി പോസ്റ്റർ" style="flex:1;padding:10px;border:1.5px solid var(--line);border-radius:10px"></div>
-    <label class="fld" style="margin-top:8px"><span>പെൻഡിങ് വർക്കിൽ നിന്ന് എടുക്കേണ്ടത്</span><select id="dns">${Object.entries(SRC_ML).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label>
-    <div class="mrow"><button class="btn sec" data-close>അടയ്ക്കുക</button><button class="btn" id="dnadd">ചേർക്കുക</button></div>`);
+    <div class="sech" style="margin-top:14px">+ New duty</div>
+    <div class="dy-row"><input id="dne" maxlength="4" value="📌" style="width:52px;text-align:center;padding:10px;border:1.5px solid var(--line);border-radius:10px"><input id="dnn" maxlength="80" placeholder="e.g. Story poster" style="flex:1;padding:10px;border:1.5px solid var(--line);border-radius:10px"></div>
+    <label class="fld" style="margin-top:8px"><span>Take from pending work</span><select id="dns">${Object.entries(SRC_ML).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label>
+    <div class="mrow"><button class="btn sec" data-close>Close</button><button class="btn" id="dnadd">Add</button></div>`);
   const box=$("#mbox");
   const upd=async(id,patch)=>{const {error}=await sb.from("vt_duties").update({...patch,updated_at:new Date().toISOString()}).eq("id",id);if(error){toast(errMsg(error),true);return false;}
     Object.assign(duties.find(x=>x.id===id),patch);$("#dulist").innerHTML=duties.map(row).join("");return true;};
   box.onclick=async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
     if(d.dstep){const [id,dl]=d.dstep.split(":"),du=duties.find(x=>x.id===id);const n=Math.max(0,Math.min(20,(du.active?du.per_day:0)+(+dl)));await upd(id,{per_day:n,active:true});}
-    if(d.doff){const du=duties.find(x=>x.id===d.doff);if(du.active&&!confirm(`"${du.name}" ഒഴിവാക്കണോ?`))return;await upd(du.id,{active:!du.active});}
+    if(d.doff){const du=duties.find(x=>x.id===d.doff);if(du.active&&!confirm(`"${du.name}" Remove?`))return;await upd(du.id,{active:!du.active});}
   };
-  $("#dnadd").onclick=async()=>{const name=$("#dnn").value.trim();if(!name)return toast("പേര് എഴുതൂ",true);
+  $("#dnadd").onclick=async()=>{const name=$("#dnn").value.trim();if(!name)return toast("Enter a name",true);
     const {data,error}=await sb.from("vt_duties").insert({name,emoji:$("#dne").value.trim()||"📌",source:$("#dns").value,per_day:1,sort:Math.max(0,...duties.map(x=>x.sort))+1}).select("id,name,emoji,source,per_day,sort,active").single();
-    if(error)return toast(errMsg(error),true);duties.push(data);$("#dulist").innerHTML=duties.map(row).join("");$("#dnn").value="";toast("✔ ചേർത്തു");};
+    if(error)return toast(errMsg(error),true);duties.push(data);$("#dulist").innerHTML=duties.map(row).join("");$("#dnn").value="";toast("✔ Added");};
   // when the sheet closes, rebuild today's tasks from the new counts
   const mo=new MutationObserver(()=>{if($("#modal").classList.contains("hide")){mo.disconnect();box.onclick=null;load(true);}});
   mo.observe($("#modal"),{attributes:true,attributeFilter:["class"]});
@@ -1562,18 +1563,18 @@ function dutiesForm(){
 
 /* ---------- DOCTOR'S BRIEF FOR THE EDITOR ---------- */
 const canBrief=v=>v.stage!=="done"&&(isAdmin()||v.doctor_id===me.user_id||v.created_by===me.user_id);
-const briefDefs=v=>[["brief_thumb",isReel(v)?"🖼️ തമ്പ്നെയിൽ കണ്ടന്റ്":"▶ YouTube തമ്പ്നെയിൽ കണ്ടന്റ്"],["brief_caption","✍️ ക്യാപ്ഷൻ"],
-  ...(isReel(v)?[]:[["brief_fb","f FB വീഡിയോ കണ്ടന്റ്"],["brief_fb_thumb","f FB തമ്പ്നെയിൽ കണ്ടന്റ്"]])];
+const briefDefs=v=>[["brief_thumb",isReel(v)?"🖼️ Thumbnail content":"▶ YouTube Thumbnail content"],["brief_caption","✍️ Caption"],
+  ...(isReel(v)?[]:[["brief_fb","f FB video content"],["brief_fb_thumb","f FB Thumbnail content"]])];
 /* ask the owner to write a brief field (non-owner doctors) */
 const ASKF={brief_thumb:"thumb",brief_caption:"caption",brief_fb:"fb",brief_fb_thumb:"fb_thumb"};
-const askLabel=(k,reel)=>({thumb:reel?"തമ്പ്നെയിൽ":"YouTube തമ്പ്നെയിൽ",caption:"ക്യാപ്ഷൻ",fb:"FB വീഡിയോ കണ്ടന്റ്",fb_thumb:"FB തമ്പ്നെയിൽ"})[k];
+const askLabel=(k,reel)=>({thumb:reel?"Thumbnail":"YouTube Thumbnail",caption:"Caption",fb:"FB video content",fb_thumb:"FB Thumbnail"})[k];
 const canAsk=()=>!!me&&me.role==="doctor"&&!isAdmin();
-const askBtn=(k,on)=>canAsk()?`<button type="button" class="askb ${on?"on":""}" data-askk="${k}">🙋 ${on?"ഓണർ ചേർക്കും ✓":"ഓണറോട്"}</button>`:"";
+const askBtn=(k,on)=>canAsk()?`<button type="button" class="askb ${on?"on":""}" data-askk="${k}">🙋 ${on?"Owner will add ✓":"Ask owner"}</button>`:"";
 // wire the toggles inside the open modal; returns a getter for the chosen keys
 function wireAsk(start,fieldOf){
   const set=new Set(start||[]);
-  const paint=b=>{const k=b.dataset.askk,on=set.has(k),ta=$("#"+fieldOf[k]);b.classList.toggle("on",on);b.textContent=on?"🙋 ഓണർ ചേർക്കും ✓":"🙋 ഓണറോട്";
-    if(ta){ta.disabled=on;ta.classList.toggle("asked",on);if(on)ta.value="";ta.placeholder=on?"ഓണർ ചേർക്കും":(ta.dataset.ph||"");}};
+  const paint=b=>{const k=b.dataset.askk,on=set.has(k),ta=$("#"+fieldOf[k]);b.classList.toggle("on",on);b.textContent=on?"🙋 Owner will add ✓":"🙋 Ask owner";
+    if(ta){ta.disabled=on;ta.classList.toggle("asked",on);if(on)ta.value="";ta.placeholder=on?"Owner will add":(ta.dataset.ph||"");}};
   $("#mbox").querySelectorAll("[data-askk]").forEach(b=>{const ta=$("#"+fieldOf[b.dataset.askk]);if(ta)ta.dataset.ph=ta.placeholder||"";paint(b);
     b.onclick=e=>{e.preventDefault();const k=b.dataset.askk;set.has(k)?set.delete(k):set.add(k);paint(b);};});
   return ()=>[...set];
@@ -1586,16 +1587,16 @@ async function saveAsk(id,keys,before){
 function askCard(){
   const list=videos.filter(v=>v.stage!=="done"&&(v.brief_ask||[]).length);
   if(!list.length)return "";
-  return `<div class="askcard"><b>🙋 നിങ്ങൾ ചേർക്കേണ്ടവ (${list.length})</b>${list.map(v=>`<button class="askrow" data-brief="${v.id}"><span class="t">${esc(v.title)}</span><small>${v.brief_ask.map(k=>askLabel(k,isReel(v))).join(", ")} · ${esc(nameOf(v.doctor_id))}</small></button>`).join("")}</div>`;
+  return `<div class="askcard"><b>🙋 You need to add (${list.length})</b>${list.map(v=>`<button class="askrow" data-brief="${v.id}"><span class="t">${esc(v.title)}</span><small>${v.brief_ask.map(k=>askLabel(k,isReel(v))).join(", ")} · ${esc(nameOf(v.doctor_id))}</small></button>`).join("")}</div>`;
 }
 function briefHtml(v){
-  const ask=(v.brief_ask||[]).length?`<div class="askline">🙋 ഓണർ ചേർക്കും: ${v.brief_ask.map(k=>askLabel(k,isReel(v))).join(", ")}${isAdmin()&&v.stage!=="done"?` <button class="lnk" data-brief="${v.id}">✏️ ഇപ്പോൾ ചേർക്കുക</button>`:""}</div>`:"";
+  const ask=(v.brief_ask||[]).length?`<div class="askline">🙋 Owner will add: ${v.brief_ask.map(k=>askLabel(k,isReel(v))).join(", ")}${isAdmin()&&v.stage!=="done"?` <button class="lnk" data-brief="${v.id}">✏️ Add now</button>`:""}</div>`:"";
   return briefCore(v)+ask;
 }
 function briefCore(v){
   const items=briefDefs(v).filter(([f])=>v[f]);
-  if(!items.length)return canBrief(v)?`<button class="asset" data-brief="${v.id}" style="border-color:#f0d9a8;background:#fffaf0"><span class="al">📝 എഡിറ്റർക്കുള്ള നിർദ്ദേശം ചേർക്കുക</span></button>`:"";
-  return `<div class="brief"><div class="brh"><b>📝 ഡോക്ടറുടെ നിർദ്ദേശം</b>${canBrief(v)?`<button class="lnk" data-brief="${v.id}">✏️ മാറ്റുക</button>`:""}</div>
+  if(!items.length)return canBrief(v)?`<button class="asset" data-brief="${v.id}" style="border-color:#f0d9a8;background:#fffaf0"><span class="al">📝 Add instructions for the editor</span></button>`:"";
+  return `<div class="brief"><div class="brh"><b>📝 Doctor's instructions</b>${canBrief(v)?`<button class="lnk" data-brief="${v.id}">✏️ Change</button>`:""}</div>
     ${items.map(([f,l])=>`<div class="bri"><div class="cpl"><span>${l}</span><button class="cbtn" data-bcopy="${v.id}:${f}">📋 Copy</button></div><div class="cpt">${esc(v[f])}</div></div>`).join("")}</div>`;
 }
 function briefForm(v){
@@ -1603,12 +1604,12 @@ function briefForm(v){
   const edit=canBrief(v),noteEdit=canName(v)&&v.stage!=="done";
   const ro=t=>`<div class="note" style="white-space:pre-wrap">${t?esc(t):"—"}</div>`;
   const canEd=canVno()||canName(v);
-  modal(`<div class="phead"><span class="cav ${cavCls(v)}">${v.video_no?esc(v.video_no):"–"}</span><span class="pn" id="pf-name"><b>${esc(v.title)}</b><small>${esc(nameOf(v.doctor_id))} · ${isReel(v)?"റീൽ":"വീഡിയോ"} · ${STAGES[v.stage].ml}</small></span>${canEd?`<button class="kebab" id="pf-menu" aria-label="തിരുത്തുക">⋮</button>`:""}</div>
-    ${briefDefs(v).map(([f,l])=>{const asked=(v.brief_ask||[]).includes(ASKF[f]);return `<div class="fld"><span class="fl">${l}${isAdmin()&&asked?` <em class="askedtag">🙋 ചോദിച്ചത്</em>`:""}${edit?askBtn(ASKF[f],asked):""}</span>${edit?`<textarea id="bf-${f}" rows="${f.endsWith("thumb")?2:3}">${esc(v[f]||"")}</textarea>`:ro(v[f])}</div>`;}).join("")}
-    <div class="fld"><span class="fl">📌 മറ്റുള്ളവ</span>${noteEdit?`<textarea id="bf-note" rows="3">${esc(v.note||"")}</textarea>`:ro(v.note)}</div>
+  modal(`<div class="phead"><span class="cav ${cavCls(v)}">${v.video_no?esc(v.video_no):"–"}</span><span class="pn" id="pf-name"><b>${esc(v.title)}</b><small>${esc(nameOf(v.doctor_id))} · ${isReel(v)?"Reel":"Video"} · ${STAGES[v.stage].ml}</small></span>${canEd?`<button class="kebab" id="pf-menu" aria-label="Edit">⋮</button>`:""}</div>
+    ${briefDefs(v).map(([f,l])=>{const asked=(v.brief_ask||[]).includes(ASKF[f]);return `<div class="fld"><span class="fl">${l}${isAdmin()&&asked?` <em class="askedtag">🙋 Asked</em>`:""}${edit?askBtn(ASKF[f],asked):""}</span>${edit?`<textarea id="bf-${f}" rows="${f.endsWith("thumb")?2:3}">${esc(v[f]||"")}</textarea>`:ro(v[f])}</div>`;}).join("")}
+    <div class="fld"><span class="fl">📌 Other</span>${noteEdit?`<textarea id="bf-note" rows="3">${esc(v.note||"")}</textarea>`:ro(v.note)}</div>
     ${linksRow(v)}
-    ${canAttach(v)||hasAssets(v)?`<button class="btn sec" id="pf-assets">📎 തമ്പ്നെയിൽ ഫോട്ടോ & SEO</button>`:""}
-    <div class="mrow"><button class="btn sec" data-close>അടയ്ക്കുക</button>${edit||noteEdit?`<button class="btn" id="bfsave">സേവ് ചെയ്യുക</button>`:""}</div>`);
+    ${canAttach(v)||hasAssets(v)?`<button class="btn sec" id="pf-assets">📎 Thumbnail photo & SEO</button>`:""}
+    <div class="mrow"><button class="btn sec" data-close>Close</button>${edit||noteEdit?`<button class="btn" id="bfsave">Save</button>`:""}</div>`);
   if($("#pf-assets"))$("#pf-assets").onclick=()=>assetsForm(v);
   if(canEd)$("#pf-menu").onclick=$("#pf-name").onclick=()=>videoMenu(v);
   if(!$("#bfsave"))return;
@@ -1619,7 +1620,7 @@ function briefForm(v){
     if(edit){const {error}=await sb.rpc("vt_set_brief",{p_id:v.id,p_thumb:g("brief_thumb"),p_caption:g("brief_caption"),p_fb:g("brief_fb"),p_fb_thumb:g("brief_fb_thumb")});
       if(error)return fail(error);if(getAsk)await saveAsk(v.id,getAsk(),v.brief_ask);}
     if(noteEdit&&g("note").trim()!==(v.note||"").trim()){const {error}=await sb.rpc("vt_edit_video",{p_id:v.id,p_title:v.title,p_note:g("note")});if(error)return fail(error);}
-    closeModal();toast("✔ സേവ് ചെയ്തു");load(true);
+    closeModal();toast("✔ Saved");load(true);
   };
 }
 
@@ -1635,70 +1636,70 @@ function addForm(pre={}){
   const def=pre.doctor||view.doctor||(me.role==="doctor"?me.user_id:docs[0]?.user_id);
   const sel={telegram:true,system:false};
   let kind=pre.kind||(kindF==="reel"?"reel":"video");
-  modal(`<h3>പുതിയത് ചേർക്കുക</h3>
-    <div class="fld"><span>ഇനം</span><div class="pick"><button data-kd="video" class="${kind==="video"?"on":""}">🎬 വീഡിയോ</button><button data-kd="reel" class="${kind==="reel"?"on":""}">🎞️ റീൽ</button></div></div>
-    ${canVno()?`<label class="fld"><span>🔢 വീഡിയോ നമ്പർ (അടുത്തത്, മാറ്റാം)</span><input id="vnew" maxlength="20" inputmode="numeric" value="${suggested}"></label>`:""}
-    <label class="fld"><span>പേര്</span><input id="vt" maxlength="140" placeholder="ഉദാ: പ്രോസ്റ്റേറ്റ് വീക്കം" value="${esc(pre.title||"")}"></label>
-    <div class="sech" style="margin-top:6px">📝 എഡിറ്റർക്കുള്ള വിവരങ്ങൾ <small style="color:var(--mut);font-weight:600">(വേണമെങ്കിൽ)</small></div>
-    <div class="fld"><span class="fl"><i id="b1l" style="font-style:normal">${kind==="reel"?"🖼️ തമ്പ്നെയിലിൽ വരേണ്ട കണ്ടന്റ്":"▶ YouTube തമ്പ്നെയിലിൽ വരേണ്ട കണ്ടന്റ്"}</i>${askBtn("thumb")}</span><textarea id="b1" rows="2" placeholder="ഉദാ: വലിയ അക്ഷരത്തിൽ: ഈ 3 ലക്ഷണങ്ങൾ ശ്രദ്ധിക്കൂ"></textarea></div>
-    <div class="fld"><span class="fl">✍️ ക്യാപ്ഷൻ${askBtn("caption")}</span><textarea id="b2" rows="3"></textarea></div>
+  modal(`<h3>Add new</h3>
+    <div class="fld"><span>Type</span><div class="pick"><button data-kd="video" class="${kind==="video"?"on":""}">🎬 Video</button><button data-kd="reel" class="${kind==="reel"?"on":""}">🎞️ Reel</button></div></div>
+    ${canVno()?`<label class="fld"><span>🔢 Video number (next, editable)</span><input id="vnew" maxlength="20" inputmode="numeric" value="${suggested}"></label>`:""}
+    <label class="fld"><span>Name</span><input id="vt" maxlength="140" placeholder="e.g. Prostate enlargement" value="${esc(pre.title||"")}"></label>
+    <div class="sech" style="margin-top:6px">📝 Info for the editor <small style="color:var(--mut);font-weight:600">(optional)</small></div>
+    <div class="fld"><span class="fl"><i id="b1l" style="font-style:normal">${kind==="reel"?"🖼️ Content for the thumbnail":"▶ YouTube Content for the thumbnail"}</i>${askBtn("thumb")}</span><textarea id="b1" rows="2" placeholder="e.g. In big letters: Watch for these 3 symptoms"></textarea></div>
+    <div class="fld"><span class="fl">✍️ Caption${askBtn("caption")}</span><textarea id="b2" rows="3"></textarea></div>
     <div id="bfb" style="${kind==="reel"?"display:none":""}">
-      <div class="fld"><span class="fl">f FB വീഡിയോക്കുള്ള കണ്ടന്റ്${askBtn("fb")}</span><textarea id="b3" rows="3"></textarea></div>
-      <div class="fld"><span class="fl">f FB തമ്പ്നെയിൽ കണ്ടന്റ്${askBtn("fb_thumb")}</span><textarea id="b4" rows="2"></textarea></div>
+      <div class="fld"><span class="fl">f FB Content for the video${askBtn("fb")}</span><textarea id="b3" rows="3"></textarea></div>
+      <div class="fld"><span class="fl">f FB Thumbnail content${askBtn("fb_thumb")}</span><textarea id="b4" rows="2"></textarea></div>
     </div>
-    <div class="fld"><span>ഫയൽ എവിടെ? (രണ്ടും തിരഞ്ഞെടുക്കാം)</span><div class="pick"><button data-src="telegram" class="on">📁 Google Drive</button><button data-src="system">💻 System</button></div></div>
-    ${me.role==="doctor"||isAdmin()?`<div class="pick"><button data-direct>⏩ എഡിറ്റർ വേണ്ട, നേരിട്ട് അപ്‌ലോഡർക്ക് അയക്കുക</button></div>`:""}
-    ${pick?`<label class="fld"><span>ഡോക്ടർ</span><select id="vd">${docs.map(d=>`<option value="${d.user_id}" ${d.user_id===def?"selected":""}>${esc(d.display_name)}</option>`).join("")}</select></label>`:""}
-    <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="vsave">ചേർക്കുക</button></div>`);
+    <div class="fld"><span>Where is the file? (can pick both)</span><div class="pick"><button data-src="telegram" class="on">📁 Google Drive</button><button data-src="system">💻 System</button></div></div>
+    ${me.role==="doctor"||isAdmin()?`<div class="pick"><button data-direct>⏩ No editor needed, send directly to uploader</button></div>`:""}
+    ${pick?`<label class="fld"><span>Doctor</span><select id="vd">${docs.map(d=>`<option value="${d.user_id}" ${d.user_id===def?"selected":""}>${esc(d.display_name)}</option>`).join("")}</select></label>`:""}
+    <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="vsave">Add</button></div>`);
   $("#mbox").querySelectorAll("[data-src]").forEach(b=>b.onclick=()=>{const k=b.dataset.src;sel[k]=!sel[k];if(!sel.telegram&&!sel.system)sel[k]=true;b.classList.toggle("on",sel[k]);});
   $("#mbox").querySelectorAll("[data-kd]").forEach(b=>b.onclick=()=>{kind=b.dataset.kd;$("#mbox").querySelectorAll("[data-kd]").forEach(x=>x.classList.toggle("on",x.dataset.kd===kind));
-    $("#bfb").style.display=kind==="reel"?"none":"";$("#b1l").textContent=kind==="reel"?"🖼️ തമ്പ്നെയിലിൽ വരേണ്ട കണ്ടന്റ്":"▶ YouTube തമ്പ്നെയിലിൽ വരേണ്ട കണ്ടന്റ്";});
+    $("#bfb").style.display=kind==="reel"?"none":"";$("#b1l").textContent=kind==="reel"?"🖼️ Content for the thumbnail":"▶ YouTube Content for the thumbnail";});
   const getAsk=canAsk()?wireAsk([],{thumb:"b1",caption:"b2",fb:"b3",fb_thumb:"b4"}):null;
   let direct=false;
   const dBtn=$("#mbox").querySelector("[data-direct]");
   if(dBtn)dBtn.onclick=()=>{direct=!direct;dBtn.classList.toggle("on",direct);};
   setTimeout(()=>$("#vt").focus(),60);
   $("#vsave").onclick=async()=>{
-    const title=$("#vt").value.trim();if(!title)return toast("പേര് എഴുതൂ",true);
-    if(videos.find(x=>x.stage!=="done"&&x.title.trim().toLowerCase()===title.toLowerCase())&&!confirm("ഇതേ പേരിൽ ഒരു വീഡിയോ ഉണ്ട്. എന്നാലും ചേർക്കണോ?"))return;
+    const title=$("#vt").value.trim();if(!title)return toast("Enter a name",true);
+    if(videos.find(x=>x.stage!=="done"&&x.title.trim().toLowerCase()===title.toLowerCase())&&!confirm("A video with this name exists. Add anyway?"))return;
     const num=($("#vnew")?.value||"").trim().replace(/^#/,"");
     const dup=num&&videos.find(x=>(x.video_no||"").toLowerCase()===num.toLowerCase());
-    if(dup&&!confirm(`#${num} എന്ന നമ്പർ "${dup.title}" എന്ന വീഡിയോക്ക് ഉണ്ട്. എന്നാലും ഇതിനും ഇടണോ?`))return;
+    if(dup&&!confirm(`Number #${num} is already used by "${dup.title}". Use it for this one too?`))return;
     $("#vsave").disabled=true;
     const {data,error}=await sb.rpc("vt_add_video",{p_title:title,p_doctor:$("#vd")?.value||def,p_source:sel.telegram&&sel.system?"both":sel.system?"system":"telegram",p_direct:direct,p_kind:kind});
     if(error){toast(errMsg(error),true);$("#vsave").disabled=false;return;}
-    if(num&&num!==suggested){const r=await sb.rpc("vt_set_vno",{p_id:data,p_no:num});if(r.error)toast("നമ്പർ സേവ് ആയില്ല: "+errMsg(r.error),true);}
+    if(num&&num!==suggested){const r=await sb.rpc("vt_set_vno",{p_id:data,p_no:num});if(r.error)toast("Number not saved: "+errMsg(r.error),true);}
     const br=["b1","b2","b3","b4"].map(id=>$("#"+id).value.trim());
-    if(br.some(Boolean)){const r2=await sb.rpc("vt_set_brief",{p_id:data,p_thumb:br[0],p_caption:br[1],p_fb:kind==="reel"?"":br[2],p_fb_thumb:kind==="reel"?"":br[3]});if(r2.error)toast("നിർദ്ദേശം സേവ് ആയില്ല: "+errMsg(r2.error),true);}
+    if(br.some(Boolean)){const r2=await sb.rpc("vt_set_brief",{p_id:data,p_thumb:br[0],p_caption:br[1],p_fb:kind==="reel"?"":br[2],p_fb_thumb:kind==="reel"?"":br[3]});if(r2.error)toast("Instructions not saved: "+errMsg(r2.error),true);}
     const ak=getAsk?getAsk().filter(k=>kind!=="reel"||["thumb","caption"].includes(k)):[];
     if(ak.length)await saveAsk(data,ak,[]);
-    closeModal();toast(direct?"⏩ അപ്‌ലോഡർക്ക് അയച്ചു":"✔ എഡിറ്റർക്ക് അയച്ചു");notify(data,direct?"ready":"new");if(pre.onDone)pre.onDone(data);
+    closeModal();toast(direct?"⏩ Sent to uploader":"✔ Sent to editor");notify(data,direct?"ready":"new");if(pre.onDone)pre.onDone(data);
     let vn=num;if(!vn){const q=await sb.from("videos").select("video_no").eq("id",data).single();vn=q.data?.video_no||"";}
     saveNameModal(vn,title);load(true);
   };
 }
 function saveNameModal(no,title){
   const line=`Video ${no||"?"}: ${title}`;
-  modal(`<h3>💾 ഈ പേരിൽ തന്നെ വീഡിയോ സേവ് ചെയ്യൂ</h3><div class="svline"><b>${esc(line)}</b><button class="btn" id="svcp" style="width:auto;padding:9px 14px">📋 Copy</button></div><div class="mrow"><button class="btn" data-close>ശരി</button></div>`);
-  $("#svcp").onclick=async e=>{if(await copyText(line)){e.target.textContent="✓ Copied";}else toast("Copy ആയില്ല",true);};
+  modal(`<h3>💾 Save the video with exactly this name</h3><div class="svline"><b>${esc(line)}</b><button class="btn" id="svcp" style="width:auto;padding:9px 14px">📋 Copy</button></div><div class="mrow"><button class="btn" data-close>OK</button></div>`);
+  $("#svcp").onclick=async e=>{if(await copyText(line)){e.target.textContent="✓ Copied";}else toast("Copy failed",true);};
 }
 const canName=v=>isAdmin()||v.doctor_id===me.user_id||v.created_by===me.user_id;
 function videoMenu(v){
   const locked=["ready","done"].includes(v.stage),canDel=isAdmin()||(v.doctor_id===me.user_id&&v.stage==="new");
-  modal(`<h3>✏️ വീഡിയോ തിരുത്തുക</h3>
-    ${canVno()?`<label class="fld"><span>🔢 വീഡിയോ നമ്പർ</span><input id="en" maxlength="20" inputmode="numeric" value="${esc(v.video_no||"")}"></label>`:""}
-    ${canName(v)?`<label class="fld"><span>പേര്</span><input id="et" maxlength="140" value="${esc(v.title)}"></label>`:""}
-    ${isAdmin()?`<label class="fld"><span>ഇനം</span><select id="ek" ${locked?"disabled":""}><option value="video" ${isReel(v)?"":"selected"}>🎬 വീഡിയോ</option><option value="reel" ${isReel(v)?"selected":""}>🎞️ റീൽ</option></select></label>
-    <label class="fld"><span>ഡോക്ടർ</span><select id="ed">${doctors().map(d=>`<option value="${d.user_id}" ${d.user_id===v.doctor_id?"selected":""}>${esc(d.display_name)}</option>`).join("")}</select></label>`:""}
-    ${isAdmin()?`<label class="fld"><span>🔗 ഈ വീഡിയോയുടെ Claude ചാറ്റ് ലിങ്ക്</span><input id="ecu" maxlength="500" placeholder="https://claude.ai/..." value="${esc(v.claude_url||"")}"></label>`:""}
-    <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="esave">സേവ് ചെയ്യുക</button></div>
-    ${isAdmin()?`<label class="fld" style="margin-top:14px"><span>Stage</span><select id="es">${ORDER.map(st=>`<option value="${st}" ${st===v.stage?"selected":""}>${STAGES[st].ml}</option>`).join("")}</select></label><button class="btn sec" id="estage">Stage മാറ്റുക</button>`:""}
+  modal(`<h3>✏️ Edit video</h3>
+    ${canVno()?`<label class="fld"><span>🔢 Video number</span><input id="en" maxlength="20" inputmode="numeric" value="${esc(v.video_no||"")}"></label>`:""}
+    ${canName(v)?`<label class="fld"><span>Name</span><input id="et" maxlength="140" value="${esc(v.title)}"></label>`:""}
+    ${isAdmin()?`<label class="fld"><span>Type</span><select id="ek" ${locked?"disabled":""}><option value="video" ${isReel(v)?"":"selected"}>🎬 Video</option><option value="reel" ${isReel(v)?"selected":""}>🎞️ Reel</option></select></label>
+    <label class="fld"><span>Doctor</span><select id="ed">${doctors().map(d=>`<option value="${d.user_id}" ${d.user_id===v.doctor_id?"selected":""}>${esc(d.display_name)}</option>`).join("")}</select></label>`:""}
+    ${isAdmin()?`<label class="fld"><span>🔗 Claude chat link of this video</span><input id="ecu" maxlength="500" placeholder="https://claude.ai/..." value="${esc(v.claude_url||"")}"></label>`:""}
+    <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="esave">Save</button></div>
+    ${isAdmin()?`<label class="fld" style="margin-top:14px"><span>Stage</span><select id="es">${ORDER.map(st=>`<option value="${st}" ${st===v.stage?"selected":""}>${STAGES[st].ml}</option>`).join("")}</select></label><button class="btn sec" id="estage">Stage Change</button>`:""}
     ${canDel?`<button class="btn" id="edel" style="background:var(--red);margin-top:14px">🗑 Delete</button>`:""}`);
   $("#esave").onclick=async()=>{
     const title=$("#et")?$("#et").value.trim():v.title,num=$("#en")?$("#en").value.trim().replace(/^#/,""):(v.video_no||"");
-    if(!title)return toast("പേര് എഴുതൂ",true);
+    if(!title)return toast("Enter a name",true);
     const dup=num&&num!==(v.video_no||"")&&videos.find(x=>x.id!==v.id&&(x.video_no||"").toLowerCase()===num.toLowerCase());
-    if(dup&&!confirm(`#${num} എന്ന നമ്പർ "${dup.title}" എന്ന വീഡിയോക്ക് ഉണ്ട്. എന്നാലും ഇതിനും ഇടണോ?`))return;
+    if(dup&&!confirm(`Number #${num} is already used by "${dup.title}". Use it for this one too?`))return;
     const calls=[];
     if(title!==v.title)calls.push(["vt_edit_video",{p_id:v.id,p_title:title,p_note:v.note}]);
     if(num!==(v.video_no||""))calls.push(["vt_set_vno",{p_id:v.id,p_no:num}]);
@@ -1706,40 +1707,40 @@ function videoMenu(v){
     if($("#ecu")&&$("#ecu").value.trim()!==(v.claude_url||""))calls.push(["vt_set_claude_url",{p_id:v.id,p_url:$("#ecu").value.trim()}]);
     $("#esave").disabled=true;
     for(const [fn,args] of calls){const {error}=await sb.rpc(fn,args);if(error){$("#esave").disabled=false;return toast(errMsg(error),true);}}
-    closeModal();toast("✔ സേവ് ചെയ്തു");load(true);
+    closeModal();toast("✔ Saved");load(true);
   };
   if($("#estage"))$("#estage").onclick=async()=>{closeModal();await setStage(v.id,$("#es").value);};
-  if($("#edel"))$("#edel").onclick=async()=>{if(!confirm("Delete ചെയ്യണോ?"))return;const fp=[v.yt_thumb_path,v.ig_thumb_path,v.fb_thumb_path].filter(Boolean);if(fp.length)await sb.storage.from(BUCKET).remove(fp).catch(()=>{});const cm=await sb.from("video_messages").select("media_path").eq("video_id",v.id).not("media_path","is",null);if(cm.data?.length)await sb.storage.from("vt-chat").remove(cm.data.map(m=>m.media_path)).catch(()=>{});const {error}=await sb.rpc("vt_delete_video",{p_id:v.id});if(error)return toast(errMsg(error),true);closeModal();openId=null;if(chatId===v.id)closeChat();load(true);};
+  if($("#edel"))$("#edel").onclick=async()=>{if(!confirm("Delete ?"))return;const fp=[v.yt_thumb_path,v.ig_thumb_path,v.fb_thumb_path].filter(Boolean);if(fp.length)await sb.storage.from(BUCKET).remove(fp).catch(()=>{});const cm=await sb.from("video_messages").select("media_path").eq("video_id",v.id).not("media_path","is",null);if(cm.data?.length)await sb.storage.from("vt-chat").remove(cm.data.map(m=>m.media_path)).catch(()=>{});const {error}=await sb.rpc("vt_delete_video",{p_id:v.id});if(error)return toast(errMsg(error),true);closeModal();openId=null;if(chatId===v.id)closeChat();load(true);};
 }
 function teamForm(){
   const list=[...team].sort((a,b)=>(b.is_active-a.is_active)||a.role.localeCompare(b.role)||a.sort_order-b.sort_order);
   modal(`<h3>Team & Logins</h3>
-    ${list.map(t=>`<div class="member ${t.is_active?"":"off"}"><div class="mi"><b>${esc(t.display_name)}</b><small>@${esc(t.username)}${t.is_active?"":" · Off"}</small></div><span class="rolechip">${ROLE_ML[t.role]}</span><button class="lnk" data-mem="${t.user_id}">മാറ്റുക</button></div>`).join("")}
-    <div class="lbl">പുതിയ ആൾ</div>
-    <label class="fld"><span>പേര്</span><input id="tn" placeholder="ഉദാ: Dr. Fathima Sahla"></label>
-    <label class="fld"><span>റോൾ</span><select id="tr"><option value="doctor">ഡോക്ടർ</option><option value="editor">എഡിറ്റർ</option><option value="uploader">അപ്‌ലോഡർ</option></select></label>
+    ${list.map(t=>`<div class="member ${t.is_active?"":"off"}"><div class="mi"><b>${esc(t.display_name)}</b><small>@${esc(t.username)}${t.is_active?"":" · Off"}</small></div><span class="rolechip">${ROLE_ML[t.role]}</span><button class="lnk" data-mem="${t.user_id}">Change</button></div>`).join("")}
+    <div class="lbl">New member</div>
+    <label class="fld"><span>Name</span><input id="tn" placeholder="e.g. Dr. Fathima Sahla"></label>
+    <label class="fld"><span>Role</span><select id="tr"><option value="doctor">Doctor</option><option value="editor">Editor</option><option value="uploader">Uploader</option></select></label>
     <label class="fld"><span>Username</span><input id="tu" autocapitalize="none"></label>
     <label class="fld"><span>Password</span><input id="tp" autocapitalize="none"></label>
-    <div class="mrow"><button class="btn sec" data-close>Close</button><button class="btn" id="tadd">ചേർക്കുക</button></div>`);
+    <div class="mrow"><button class="btn sec" data-close>Close</button><button class="btn" id="tadd">Add</button></div>`);
   $("#tadd").onclick=async()=>{$("#tadd").disabled=true;
-    try{await api("team-admin",{action:"create",display_name:$("#tn").value,role:$("#tr").value,username:$("#tu").value,password:$("#tp").value});toast("✔ ചേർത്തു");await load(true);teamForm();}
+    try{await api("team-admin",{action:"create",display_name:$("#tn").value,role:$("#tr").value,username:$("#tu").value,password:$("#tp").value});toast("✔ Added");await load(true);teamForm();}
     catch(e){toast(e.message,true);$("#tadd").disabled=false;}};
   $("#mbox").querySelectorAll("[data-mem]").forEach(b=>b.onclick=()=>memberForm(team.find(t=>t.user_id===b.dataset.mem)));
 }
 function memberForm(t){
   const self=t.user_id===me.user_id;
   modal(`<h3>${esc(t.display_name)}</h3><div class="note">@${esc(t.username)} · ${ROLE_ML[t.role]}</div>
-    <label class="fld"><span>പേര്</span><input id="mn" value="${esc(t.display_name)}"></label>
-    ${self?"":`<label class="fld"><span>റോൾ</span><select id="mr">${["doctor","editor","uploader"].map(r=>`<option value="${r}" ${r===t.role?"selected":""}>${ROLE_ML[r]}</option>`).join("")}</select></label>`}
-    ${t.role==="doctor"?`<label class="fld"><span>ബട്ടൺ ക്രമം</span><input id="mo" type="number" value="${t.sort_order}"></label>`:""}
+    <label class="fld"><span>Name</span><input id="mn" value="${esc(t.display_name)}"></label>
+    ${self?"":`<label class="fld"><span>Role</span><select id="mr">${["doctor","editor","uploader"].map(r=>`<option value="${r}" ${r===t.role?"selected":""}>${ROLE_ML[r]}</option>`).join("")}</select></label>`}
+    ${t.role==="doctor"?`<label class="fld"><span>Button order</span><input id="mo" type="number" value="${t.sort_order}"></label>`:""}
     <div class="mrow"><button class="btn sec" id="mback">←</button><button class="btn" id="msave">Save</button></div>
-    <div class="lbl">പുതിയ Password</div><label class="fld"><input id="mp" autocapitalize="none"></label>
-    <button class="btn sec" id="mpw">Password മാറ്റുക</button>
-    ${self?"":`<button class="btn" id="mact" style="margin-top:10px;background:${t.is_active?"var(--red)":"var(--g3)"}">${t.is_active?"ലോഗിൻ ഓഫ് ആക്കുക":"വീണ്ടും ഓൺ ആക്കുക"}</button>`}`);
+    <div class="lbl">New password</div><label class="fld"><input id="mp" autocapitalize="none"></label>
+    <button class="btn sec" id="mpw">Password Change</button>
+    ${self?"":`<button class="btn" id="mact" style="margin-top:10px;background:${t.is_active?"var(--red)":"var(--g3)"}">${t.is_active?"Disable login":"Enable again"}</button>`}`);
   $("#mback").onclick=teamForm;
   $("#msave").onclick=async()=>{try{await api("team-admin",{action:"update",user_id:t.user_id,display_name:$("#mn").value,role:$("#mr")?.value,sort_order:$("#mo")?.value});toast("Saved");await load(true);teamForm();}catch(e){toast(e.message,true);}};
-  $("#mpw").onclick=async()=>{try{await api("team-admin",{action:"password",user_id:t.user_id,password:$("#mp").value});toast("✔ Password മാറ്റി");$("#mp").value="";}catch(e){toast(e.message,true);}};
-  if($("#mact"))$("#mact").onclick=async()=>{if(!confirm("ഉറപ്പാണോ?"))return;try{await api("team-admin",{action:"update",user_id:t.user_id,is_active:!t.is_active});await load(true);teamForm();}catch(e){toast(e.message,true);}};
+  $("#mpw").onclick=async()=>{try{await api("team-admin",{action:"password",user_id:t.user_id,password:$("#mp").value});toast("✔ Password changed");$("#mp").value="";}catch(e){toast(e.message,true);}};
+  if($("#mact"))$("#mact").onclick=async()=>{if(!confirm("Are you sure?"))return;try{await api("team-admin",{action:"update",user_id:t.user_id,is_active:!t.is_active});await load(true);teamForm();}catch(e){toast(e.message,true);}};
 }
 
 /* ---------- PUSH ---------- */
@@ -1758,18 +1759,18 @@ async function initPush(){
 }
 function updBell(){$("#bellDot").classList.toggle("hide",pushState==="on"||pushState==="unsupported");}
 async function enablePush(){
-  if(pushState==="unsupported")return toast("ഈ ഫോണിൽ/ബ്രൗസറിൽ notification പറ്റില്ല. Chrome-ൽ തുറക്കൂ.",true);
-  if(pushState==="on"){try{await api("vt-push",{action:"test"});toast("Test notification അയച്ചു");}catch(e){toast(e.message,true);}return;}
+  if(pushState==="unsupported")return toast("Notifications are not supported on this phone/browser. Open in Chrome.",true);
+  if(pushState==="on"){try{await api("vt-push",{action:"test"});toast("Test notification Sent");}catch(e){toast(e.message,true);}return;}
   const perm=await Notification.requestPermission();
-  if(perm!=="granted"){pushState="blocked";updBell();render();return toast("Notification ബ്ലോക്ക് ആണ്. Chrome settings-ൽ ഈ സൈറ്റിന് Allow കൊടുക്കൂ.",true);}
+  if(perm!=="granted"){pushState="blocked";updBell();render();return toast("Notifications are blocked. Allow this site in Chrome settings.",true);}
   try{
     const reg=await navigator.serviceWorker.ready;
     const {publicKey}=await api("vt-push",{action:"public_key"});
     const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(publicKey)});
     await api("vt-push",{action:"subscribe",subscription:sub.toJSON()});
     pushState="on";updBell();render();
-    await api("vt-push",{action:"test"});toast("🔔 ഓൺ ആയി");
-  }catch(e){toast("Notification ഓൺ ആക്കാൻ പറ്റിയില്ല: "+e.message,true);}
+    await api("vt-push",{action:"test"});toast("🔔 On");
+  }catch(e){toast("Notification Could not turn on: "+e.message,true);}
 }
 
 /* ---------- MENU ---------- */
@@ -1788,7 +1789,7 @@ const toggleDrawer=o=>{drawer.classList.toggle("open",o);scrim.classList.toggle(
 $("#menuBtn").onclick=()=>toggleDrawer(true);scrim.onclick=()=>toggleDrawer(false);
 drawer.addEventListener("click",async e=>{const g=e.target.closest("[data-go]")?.dataset.go;if(!g)return;toggleDrawer(false);
   if(g==="jobs"){if(page!=="jobs")goPage("jobs");return;}if(g==="carousel"){if(page!=="carousel")goPage("carousel");return;}if(g==="bell")enablePush();if(g==="refresh"){await load();toast("Updated");}if(g==="diary")openDiary();if(g==="team")teamForm();
-  if(g==="logout"){if(!confirm("Logout ചെയ്യണോ?"))return;
+  if(g==="logout"){if(!confirm("Logout ?"))return;
     try{const reg=await navigator.serviceWorker?.getRegistration();const sub=await reg?.pushManager.getSubscription();if(sub){await api("vt-push",{action:"unsubscribe",endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe();}}catch{}
     await sb.auth.signOut();location.reload();}});
 $("#bellBtn").onclick=enablePush;$("#chatFab").onclick=()=>goPage("chat");

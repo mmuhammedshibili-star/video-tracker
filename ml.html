@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b3d2b">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Video Tracker">
+<title>Misriyya Video Tracker</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--g:#0b3d2b;--g3:#1f7a55;--gl:#e8f3ee;--bg:#f3f6f4;--ink:#16211c;--mut:#6b7a73;--line:#e1e8e4;--red:#d6453d;--amber:#e0a106}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Malayalam",sans-serif;font-size:15px}
+button{font:inherit;cursor:pointer;border:0}
+input,textarea,select{font:inherit}
+.hide{display:none!important}
+
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(160deg,var(--g),#06251a)}
+.lbox{background:#fff;border-radius:18px;padding:26px 22px;width:100%;max-width:360px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.brand{font-weight:800;letter-spacing:.06em;color:var(--g);font-size:18px;text-align:center}
+.sub{color:var(--mut);text-align:center;margin:4px 0 20px;font-size:13px}
+.fld{display:block;margin-bottom:12px}
+.fld span{display:block;font-size:12px;color:var(--mut);margin-bottom:4px;font-weight:600}
+.fld input,.fld select,.fld textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;outline:none}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--g3)}
+.btn{background:var(--g);color:#fff;padding:12px 16px;border-radius:10px;font-weight:700;width:100%}
+.btn:disabled{opacity:.6}
+.btn.sec{background:#eef2f0;color:var(--ink)}
+.err{color:var(--red);font-size:13px;min-height:18px;margin:6px 0 0;text-align:center}
+
+header{position:sticky;top:0;z-index:20;background:var(--g);color:#fff;padding:10px 12px;display:flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.ib{background:transparent;color:#fff;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;position:relative}
+.ib:active{background:rgba(255,255,255,.12)}
+.ib .dot{position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:#ff5a4f;box-shadow:0 0 0 2px var(--g)}
+.htitle{flex:1;min-width:0}
+.htitle b{display:block;font-size:15px;letter-spacing:.03em}
+.htitle small{opacity:.75;font-size:12px}
+main{padding:12px 12px 120px;max-width:760px;margin:0 auto}
+
+.nbar{display:flex;align-items:center;gap:10px;background:#fff7e0;border:1px solid #f1dc9c;color:#6b5200;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px;font-weight:600}
+.nbar button{margin-left:auto;background:var(--g);color:#fff;border-radius:8px;padding:7px 12px;font-weight:700;font-size:13px}
+
+.docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:8px}
+.dbtn{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 10px;text-align:left;position:relative;color:var(--ink);min-height:58px}
+.dbtn b{display:block;font-size:14px;line-height:1.25}
+.dbtn small{color:var(--mut);font-size:11.5px}
+.dbtn.on{background:var(--g);border-color:var(--g);color:#fff}
+.dbtn.on small{color:#cfe6da}
+.badge{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;font-size:11px;font-weight:800;min-width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;padding:0 6px;box-shadow:0 0 0 2px var(--bg);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.35}}
+.htitle b{font-size:17px;letter-spacing:.01em}
+.docs{grid-template-columns:1fr 1fr}
+.pu span{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:rgba(0,0,0,.07);font-size:12px;margin-left:3px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start;border-top:1.5px dashed var(--line);padding-top:12px}
+.col{min-width:0}
+.colh{font-weight:800;font-size:14px;color:var(--k);margin:0 2px 8px;display:flex;align-items:center;justify-content:space-between}
+.colh span{font-size:11.5px;background:color-mix(in srgb,var(--k) 12%,#fff);padding:1px 8px;border-radius:10px}
+.mini{display:block;width:100%;text-align:left;background:color-mix(in srgb,var(--k) 6%,#fff);border:0;border-top:4px solid var(--k);border-radius:12px;padding:9px 9px 8px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.07);color:var(--ink)}
+.mini.mine{box-shadow:0 0 0 2px var(--k) inset,0 1px 2px rgba(0,0,0,.07)}
+.mini.sel{outline:2.5px solid var(--k);outline-offset:1px}
+.mini .mt{font-weight:700;font-size:13.5px;line-height:1.3;word-break:break-word;margin-bottom:6px}
+.mini .chip{white-space:normal;display:inline-block;font-size:11px;line-height:1.3}
+.mini .cnt{display:inline-block;margin-left:3px}
+.mini .ms{font-size:11px;color:var(--mut);margin-top:6px;line-height:1.35}
+.cempty{font-size:12.5px;color:var(--mut);text-align:center;padding:18px 4px}
+.detail{margin-bottom:12px}.detail .bar{scroll-margin-top:70px}
+.fab{position:fixed;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:15;width:58px;height:58px;border-radius:50%;background:var(--g);color:#fff;font-size:32px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+main{padding-bottom:90px}
+.tk-chev{flex:0 0 auto;margin-left:8px;color:var(--mut);transition:transform .2s;transform:rotate(180deg)}
+.tk-card.fold .tk-chev{transform:none}.tk-card.fold .tk-sub{display:none}.tk-card.fold .tk-bar{margin-bottom:0}
+.fld .fl{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.askb{margin-left:auto;font-size:11px;font-weight:700;padding:3px 9px;border-radius:14px;background:#f2f4f3;color:var(--mut);border:1px solid var(--line);line-height:1.4}
+.askb.on{background:#fff4dc;color:#a8650a;border-color:#f0d9a8}
+textarea.asked{background:#fffaf0;border-style:dashed}
+.askedtag{font-style:normal;font-size:11px;color:#a8650a;background:#fff4dc;padding:1px 7px;border-radius:10px}
+.askline{font-size:12.5px;color:#a8650a;background:#fffaf0;border:1px dashed #f0d9a8;border-radius:10px;padding:7px 10px;margin:-2px 0 10px}
+.askcard{background:#fffaf0;border:1.5px solid #f0d9a8;border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.askcard>b{display:block;font-size:14px;color:#8a560a;margin-bottom:6px}
+.askrow{display:block;width:100%;text-align:left;background:#fff;border:1px solid #f3e3c2;border-radius:10px;padding:8px 10px;margin-top:6px;color:var(--ink)}
+.askrow .t{display:block;font-weight:700;font-size:13.5px}.askrow small{color:var(--mut);font-size:11.5px}
+.plan{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.plan>b{display:flex;justify-content:space-between;align-items:center;font-size:14.5px;margin-bottom:4px}.plan>b small{color:var(--mut);font-weight:600;font-size:12px}
+.prow{display:block;width:100%;text-align:left;border:0;border-left:4px solid var(--k);background:color-mix(in srgb,var(--k) 6%,#fff);border-radius:10px;padding:8px 10px;margin-top:8px;color:var(--ink)}
+.prow .pk{font-size:11.5px;font-weight:700;color:var(--k)}.prow .pt{font-weight:700;font-size:14px;margin:2px 0}
+.prow .pp{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.prow .pp span{font-size:11px;padding:2px 8px;border-radius:10px;background:#eef0ef;color:var(--mut)}
+.prow .pp span.on{background:#e3f4e8;color:#1d7a3e;font-weight:700}
+.prow.miss{background:#fff6f4;border-left-color:#d9534f}.prow.miss .pt{color:#b03a2e}.prow.miss small{color:var(--mut);font-size:11px}
+.prow.ok{opacity:.75}
+.vno{display:inline-block;font-size:.78em;font-weight:800;background:#1f2b26;color:#fff;border-radius:6px;padding:0 6px;margin-right:2px;vertical-align:1px;letter-spacing:.02em}
+.vnoedit{display:block;width:100%;text-align:left;background:#f4f6f5;border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin:4px 0 10px;font-size:13px;color:var(--ink)}
+.allbtn{width:100%;background:var(--gl);color:var(--g);border:1.5px solid #cfe3d8;border-radius:12px;padding:11px;font-weight:700;margin-bottom:14px}
+.allbtn.on{background:var(--g);color:#fff;border-color:var(--g)}
+
+.seg{display:flex;background:#e6ece9;border-radius:12px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;background:transparent;padding:9px 6px;border-radius:9px;font-size:14px;font-weight:700;color:var(--mut)}
+.seg button.on{background:#fff;color:var(--g);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.sechead{display:flex;align-items:center;margin:2px 2px 10px}
+.sechead h2{font-size:15px;margin:0;flex:1}
+.lnk{background:transparent;color:var(--mut);font-size:13px;text-decoration:underline;padding:4px}
+.empty{text-align:center;color:var(--mut);padding:36px 10px;font-size:14px}
+
+.bar{position:relative;background:color-mix(in srgb,var(--k) 6%,#fff);border-radius:14px;margin-bottom:9px;box-shadow:0 1px 2px rgba(0,0,0,.06);border-left:6px solid var(--k);overflow:hidden}
+.bar.mine{box-shadow:0 0 0 2px var(--k) inset,0 1px 2px rgba(0,0,0,.06)}
+.ktag{position:absolute;top:7px;right:12px;font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--k);opacity:.38;pointer-events:none}
+.bar .btitle{padding-right:62px}
+.bstat{margin-top:6px}.bstat .chip{font-size:13px;padding:4px 11px}
+.bsub{font-size:12px;color:var(--mut);margin-top:6px}
+.bhead{display:flex;align-items:center;gap:10px;padding:12px;width:100%;background:transparent;text-align:left;color:var(--ink)}
+.bmain{flex:1;min-width:0}
+.btitle{font-weight:700;font-size:15px;line-height:1.3;word-break:break-word}
+.bmeta{font-size:12px;color:var(--mut);margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.chip{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:20px;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c);white-space:nowrap}
+.late{color:var(--red);font-weight:700}
+.cnt{background:var(--red);color:#fff;border-radius:10px;font-size:11px;font-weight:800;padding:2px 7px}
+.chev{transition:transform .2s;color:var(--mut);flex:none}
+.bar.open .chev{transform:rotate(180deg)}
+.bbody{padding:2px 12px 14px;border-top:1px solid var(--line)}
+.steps{display:flex;gap:3px;margin:12px 0 10px}
+.steps i{flex:1;height:5px;border-radius:3px;background:#e3e9e6}
+.steps i.done{background:var(--g3)}
+.steps i.cur{background:var(--c)}
+.wait{color:var(--mut);font-size:13.5px;padding:4px 0}
+
+.big{display:block;width:100%;padding:15px 12px;border-radius:12px;font-weight:800;font-size:15.5px;background:var(--g);color:#fff;margin-top:8px}
+.big.warn{background:var(--amber);color:#1d1600}
+.big.skip{background:#fff;color:#b26a00;border:1.5px solid #e6b866;font-size:14px;padding:12px}
+.big.skip.armed{background:#b26a00;color:#fff}
+.big.armed{background:#0f8a52;animation:pulse .8s infinite}
+@keyframes pulse{50%{filter:brightness(1.18)}}
+.row2{display:flex;gap:8px}
+.row2 .big{flex:1}
+.undo{display:block;margin:10px auto 0;background:transparent;color:var(--mut);font-size:12.5px;text-decoration:underline}
+
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.tile{padding:14px 8px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:14px;color:var(--ink);text-align:center;line-height:1.3}
+.tile .i{display:block;font-size:20px;margin-bottom:2px}
+.tile.on{background:var(--gl);border-color:var(--g3);color:var(--g)}
+.tile.on .i::after{content:" ✓"}
+.tile:disabled{opacity:.85}
+
+.chg{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:6px}
+.chg input{width:22px;height:22px;margin:0;accent-color:var(--g3);flex:none}
+.chg .t{flex:1;font-size:14px;line-height:1.35;white-space:pre-wrap}
+.chg.done .t{text-decoration:line-through;color:var(--mut)}
+.chg .x{background:transparent;color:var(--mut);font-size:20px;padding:0 4px;line-height:1}
+textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--amber);border-radius:10px;outline:none;resize:vertical;margin-top:8px}
+
+.up{display:flex;align-items:center;gap:8px;padding:10px;border:1.5px solid var(--line);border-radius:12px;margin-top:8px}
+.up .pl{font-weight:800;width:92px;flex:none}
+.up.yt .pl{color:#e02b2b}.up.fb .pl{color:#1877f2}.up.ig .pl{color:#c13584}
+.asset{width:100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#f6f8f7;border:1.5px dashed #cfd9d4;border-radius:12px;padding:9px 10px;margin-bottom:10px;text-align:left}
+.asset .al{font-weight:800;font-size:13.5px;color:var(--ink);margin-right:auto}
+.ach{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:10px;background:#e6ece9;color:var(--mut)}.ach.on{background:var(--gl);color:var(--g)}
+.th{border:1.5px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
+.thl{font-weight:800;font-size:13.5px;margin-bottom:6px}
+.th img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#eef2f0;display:block}
+.th.ig img{aspect-ratio:auto;max-height:420px;width:auto;max-width:100%;margin:0 auto;object-fit:contain}.th.ig .thx{aspect-ratio:9/12}
+.thx{aspect-ratio:16/9;border-radius:8px;background:#eef2f0;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px}
+.thb{display:flex;gap:6px;margin-top:8px}.thb .btn{width:auto;flex:1;padding:9px 8px;font-size:13.5px;text-align:center;cursor:pointer}
+.sech{font-weight:800;margin:6px 0 8px}
+.cp{border:1.5px solid var(--line);border-radius:12px;padding:9px 10px;margin-bottom:8px}.cpl{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--mut);margin-bottom:4px}.fld .cpl span{margin:0}.cbtn{background:var(--gl);color:var(--g);border:1.5px solid #cfe3d8;border-radius:9px;padding:5px 10px;font-size:12.5px;font-weight:800;flex:none}.cbtn.ok{background:var(--g);color:#fff;border-color:var(--g)}
+#diary{position:fixed;inset:0;z-index:40;background:var(--bg,#f3f6f4);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.dy-wrap{max-width:640px;margin:0 auto;padding:0 14px 40px}
+.dy-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;background:var(--g);color:#fff;padding:12px 14px;margin:0 -14px 12px}
+.dy-head b{font-size:17px;flex:1}.dy-head button{background:transparent;color:#fff;font-size:22px;padding:2px 8px}
+.dy-head select{border-radius:9px;padding:6px 8px;border:0;font-weight:700;max-width:46%}
+.dy-month{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.dy-month b{font-size:16px}
+.dy-month button{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:6px 14px;font-weight:800}
+.dy-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:14px}
+.dy-wd{text-align:center;font-size:11px;font-weight:700;color:var(--mut);padding:2px 0}
+.dy-c{background:#fff;border:1.5px solid var(--line);border-radius:10px;min-height:46px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:700;font-size:14px;color:var(--ink)}
+.dy-c.out{visibility:hidden}.dy-c.today{border-color:var(--g3,#2e8b62)}.dy-c.sel{background:var(--g);color:#fff;border-color:var(--g)}
+.dy-dots{display:flex;gap:3px;height:7px}.dy-dots i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.dy-day h3{margin:4px 0 10px;font-size:16px}
+.dy-empty{width:100%;border:2px dashed #cfd9d4;background:transparent;border-radius:14px;padding:18px;font-weight:800;color:var(--mut);margin-bottom:12px;font-size:14.5px}
+.dy-slot{background:#fff;border:1.5px solid var(--line);border-left:5px solid var(--c);border-radius:14px;padding:12px;margin-bottom:14px}
+.dy-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.dy-pl{font-weight:800;color:var(--c);font-size:13.5px}.dy-kind{font-size:12px;font-weight:700;color:var(--mut);margin-right:auto}
+.dy-topic{font-weight:800;font-size:16px;margin-bottom:10px;word-break:break-word}
+.dy-open{display:block;text-align:center;text-decoration:none;background:var(--c);color:#fff;border-radius:11px;padding:12px;font-weight:800;margin-bottom:10px}
+.dy-st{display:flex;gap:6px;margin-bottom:10px}.dy-st button{flex:1;background:#f1f4f2;border:1.5px solid var(--line);border-radius:10px;padding:8px 2px;font-size:12.5px;font-weight:700;color:var(--mut)}
+.dy-st button.on{background:var(--g);border-color:var(--g);color:#fff}
+#pad{position:fixed;inset:0;z-index:45;background:#fffdf6;display:flex;flex-direction:column}
+.pad-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #eee3c8;background:#fff8e6}
+.pad-head>button{background:transparent;font-size:22px;padding:2px 8px;color:var(--ink)}
+.pad-date{position:relative;flex:1;font-weight:800;font-size:15px;color:#7a5a00}
+.pad-date input{position:absolute;inset:0;opacity:0;width:100%}
+.pad-save{background:var(--g);color:#fff;border-radius:10px;padding:9px 18px;font-weight:800}
+.pad-hint{font-size:12.5px;font-weight:700;color:var(--mut);padding:6px 16px 0;min-height:18px}
+#padt{flex:1;border:0;outline:none;resize:none;background:transparent;padding:10px 16px;font:inherit;font-size:17px;line-height:1.6;color:var(--ink)}
+.pad-foot{display:flex;gap:10px;justify-content:flex-end;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #eee3c8}
+.pad-foot button{background:transparent;font-weight:700;padding:8px 10px}
+.dy-tap{cursor:pointer}.dy-notes{white-space:pre-wrap;color:var(--mut);font-size:14px;margin:-4px 0 10px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.tk-card{background:#fff;border-radius:16px;padding:12px;margin-bottom:12px;box-shadow:0 2px 10px rgba(11,61,43,.10);border:1.5px solid #d9ebe2}
+.tk-head{display:flex;align-items:center;gap:8px;width:100%;background:transparent;text-align:left;color:var(--ink);padding:0}
+.tk-head b{flex:1;font-size:15.5px}.tk-head .tk-n{font-weight:900;color:var(--g);font-size:15px}
+.tk-bar{height:9px;background:#e6ece9;border-radius:9px;overflow:hidden;margin:9px 0 4px}.tk-bar i{display:block;height:100%;background:linear-gradient(90deg,#1f9d63,#7ed957);border-radius:9px;transition:width .5s}
+.tk-sub{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);font-weight:700;margin-bottom:6px}
+.tk{display:flex;align-items:center;gap:10px;width:100%;background:#f7faf8;border:1.5px solid var(--line);border-radius:12px;padding:10px;margin-top:7px;text-align:left;color:var(--ink)}
+.tk .bx{width:26px;height:26px;border-radius:8px;border:2.5px solid #b9c9c1;flex:none;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;transition:all .2s}
+.tk.done{background:#eef8f2;border-color:#bfe3cf}.tk.done .bx{background:#1f9d63;border-color:#1f9d63}.tk.done .tt b{text-decoration:line-through;color:var(--mut)}
+.tk .tt{flex:1;min-width:0}.tk .tt b{display:block;font-size:14px}.tk .tt small{display:block;color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk .go{color:var(--mut);font-size:20px;padding:0 4px;background:transparent}
+.tk-foot{display:flex;gap:8px;margin-top:10px}.tk-foot .btn{flex:1;padding:10px;font-size:13.5px}
+.tk-ro .bx{opacity:.8}
+#cele{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(6,37,26,.55);animation:cfade .2s}
+#cele .cbox{position:relative;background:#fff;border-radius:22px;padding:26px 22px 20px;width:min(86vw,340px);text-align:center;animation:cpop .45s cubic-bezier(.2,1.6,.4,1)}
+#cele .cbig{font-size:64px;line-height:1;animation:cbounce 1s ease-in-out infinite alternate}
+#cele h2{margin:10px 0 4px;font-size:24px;color:var(--g)}#cele p{margin:4px 0;color:var(--ink);font-size:15px}
+#cele .cpts{display:inline-block;margin-top:10px;background:#fff4d6;color:#a86f00;font-weight:900;border-radius:20px;padding:5px 14px}
+#cele .cprog{height:10px;background:#e6ece9;border-radius:10px;overflow:hidden;margin:12px 0 4px}#cele .cprog i{display:block;height:100%;background:linear-gradient(90deg,#1f9d63,#7ed957);transition:width .8s .2s}
+#cele .cf{position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;animation:cfall linear forwards}
+@keyframes cfall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes cpop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes cbounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-8px) scale(1.08)}}
+@keyframes cfade{from{opacity:0}}
+.du-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.du-row .nm{flex:1;min-width:0;font-weight:700;font-size:14px}.du-row .nm small{display:block;font-weight:600;color:var(--mut);font-size:11.5px}
+.du-row.off{opacity:.45}
+.step{display:flex;align-items:center;gap:4px}.step button{width:32px;height:32px;border-radius:9px;background:#eef2f0;font-weight:900;font-size:17px}.step b{min-width:22px;text-align:center;font-size:16px}
+.brief{background:#fffaf0;border:1.5px solid #f0d9a8;border-radius:12px;padding:10px;margin-bottom:10px}.brh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.brh b{font-size:14px;color:#7a5a00}
+.bri{border-top:1px dashed #f0d9a8;padding-top:7px;margin-top:7px}
+.dy-row{display:flex;gap:8px}.dy-row .btn{flex:1}
+.dy-done{background:var(--gl);color:var(--g);border-radius:10px;padding:10px;text-align:center;font-weight:800;font-size:13.5px}
+.dybtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#fff;color:var(--g);border:1.5px solid #cfe3d8;border-radius:12px;padding:12px;font-weight:800;margin-bottom:12px}
+.dy-home{display:flex;gap:8px}.dy-home .dybtn:first-child{flex:1.4}.dy-home .dybtn{flex:1}.dybtn.idea{color:#a86f00;border-color:#f0d9a8;background:#fffaf0}
+.dybtn small{background:var(--gl);border-radius:10px;padding:2px 8px;font-size:12px}
+.cpt{white-space:pre-wrap;font-size:14px;word-break:break-word}
+.kseg{display:flex;gap:6px;margin-bottom:12px}.kseg button{flex:1;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:8px 4px;font-size:13.5px;font-weight:700;color:var(--mut)}.kseg button.on{background:var(--g);border-color:var(--g);color:#fff}
+.up input{flex:1;min-width:0;padding:9px 10px;border:1.5px solid var(--line);border-radius:9px;outline:none;font-size:13.5px}
+.up .ok{background:var(--g);color:#fff;border-radius:9px;padding:9px 12px;font-weight:700;flex:none}
+.up.done{background:var(--gl);border-color:#bcdcca}
+.up.done .st{flex:1;font-weight:700;color:var(--g)}
+.up a{color:#1d5fd0;font-weight:700;font-size:13.5px;text-decoration:none}
+.links{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.links a{flex:1;text-align:center;padding:10px;border-radius:10px;font-weight:700;text-decoration:none;color:#fff}
+.links a.yt{background:#e02b2b}.links a.fb{background:#1877f2}.links a.ig{background:#c13584}
+.more{display:flex;justify-content:flex-end;gap:4px;margin-top:8px}
+
+.addbtn{display:block;width:100%;background:var(--g);color:#fff;border-radius:12px;padding:14px;font-weight:800;font-size:15.5px;margin-bottom:12px;box-shadow:0 3px 10px rgba(11,61,43,.25)}
+
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:270px;max-width:82%;background:#fff;z-index:41;padding:18px 0;transform:translateX(-100%);transition:transform .2s;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.nxt{margin:8px 14px 4px;padding:8px 10px;border:1px solid #e3e8e5;border-radius:10px;background:#f6f9f7;font-size:12px;line-height:1.35}
+.nxt:empty{display:none}.nxt b{font-size:12px}.nxt .d{margin-top:6px;font-weight:700}.nxt .r{display:flex;gap:6px;color:#333}.nxt .r i{font-style:normal;color:#7c8a83;min-width:34px}.nxt .w{color:#b26a00}
+.dhead{padding:0 18px 14px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.dhead b{display:block;font-size:16px}
+.dhead small{color:var(--mut)}
+.ditem{display:block;width:100%;text-align:left;background:transparent;padding:13px 18px;font-size:14.5px;color:var(--ink)}
+.modal{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.mbox{background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto;position:relative;z-index:2}
+@media(min-width:600px){.modal{align-items:center}.mbox{border-radius:18px}}
+.mbox h3{margin:0 0 14px;font-size:17px}
+.mrow{display:flex;gap:8px;margin-top:6px}
+.mrow .btn{flex:1}
+.pick{display:flex;gap:8px;margin-bottom:12px}
+.pick button{flex:1;padding:12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:700;color:var(--mut)}
+.pick button.on{border-color:var(--g);background:var(--gl);color:var(--g)}
+.pick button.on::before{content:"✓ "}
+.member{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.member .mi{flex:1;min-width:0}
+.member b{display:block;font-size:14px}
+.member small{color:var(--mut);font-size:12px}
+.member.off{opacity:.5}
+.rolechip{font-size:11px;font-weight:700;padding:2px 8px;border-radius:12px;background:var(--gl);color:var(--g)}
+.lbl{font-size:12px;font-weight:700;color:var(--mut);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.note{background:#f7f9f8;border-radius:10px;padding:9px 11px;font-size:13.5px;margin:8px 0}
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#1d2622;color:#fff;padding:11px 16px;border-radius:10px;font-size:14px;z-index:60;max-width:90%;box-shadow:0 6px 20px rgba(0,0,0,.25);text-align:center}
+.toast.bad{background:var(--red)}
+.loading{text-align:center;color:var(--mut);padding:40px}
+.ulink{display:block;text-align:center;text-decoration:none;margin-bottom:8px}
+.planh{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;background:transparent;color:var(--ink);text-align:left;padding:2px 0}
+.planh b{flex:1;font-size:14.5px}.planh small{color:var(--mut);font-weight:600;font-size:12px;margin-left:4px}
+.fab.cfab{bottom:calc(88px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center}
+.fab.cfab.on{background:#fff;color:var(--g);border:2px solid var(--g)}
+.fab .udot{position:absolute;top:4px;right:4px}
+.udot{width:11px;height:11px;border-radius:50%;background:#ff5a4f;flex:none}
+.clist{background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.crow{display:flex;gap:11px;align-items:center;width:100%;background:transparent;text-align:left;color:var(--ink);padding:11px 12px;border-bottom:1px solid var(--line)}
+.crow:last-child{border-bottom:0}.crow:active{background:#f1f5f3}
+.cav{flex:none;width:48px;height:48px;border-radius:50%;background:var(--k);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cbm{flex:1;min-width:0;display:block}.cbm small{display:block;font-size:11px;color:var(--mut)}
+.ctop{display:flex;align-items:center;gap:8px}
+.cbt,.cprev{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbt{font-weight:800;font-size:16px}.cprev{font-size:13px;color:var(--mut)}.cprev b{color:var(--c)}
+.ctop time{font-size:11px;color:var(--mut)}.ctop time.new{color:#12964f;font-weight:700}
+.ncnt{font-style:normal;background:#1fae5b;color:#fff;font-size:11px;font-weight:800;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+#chatv{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:#efe9df}
+.chd{display:flex;align-items:center;gap:8px;background:var(--g);color:#fff;padding:9px 10px 9px 4px}
+.chd .cav{width:38px;height:38px;font-size:14px;border:2px solid #fff}
+.crow.reel{background:rgba(255,105,180,.2)}.crow.reel:active{background:rgba(255,105,180,.32)}
+.cfil{display:flex;gap:6px;overflow-x:auto;margin:0 0 8px;padding-bottom:2px;scrollbar-width:none}.cfil::-webkit-scrollbar{display:none}.cfil button{flex:none;background:#fff;border:1.5px solid var(--line);color:var(--ink);border-radius:16px;padding:6px 11px;font-weight:700;font-size:12.5px}.cfil button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.carc{padding:12px;margin-bottom:12px;background:#fff;border:1px solid var(--line);border-radius:14px}.cart{display:flex;flex-direction:column;margin-bottom:8px}.cart small{color:var(--mut)}.cstrip{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.cstrip img{height:110px;width:110px;object-fit:cover;border-radius:8px;display:block}
+.cplat{display:flex;gap:6px;margin-top:10px}.cplat button{flex:1;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 4px;font-weight:700;font-size:13px;color:var(--ink)}.cplat button.on{background:#12964f;border-color:#12964f;color:#fff}
+.clbtn{flex:none;background:#fff;color:var(--g);border-radius:18px;padding:7px 11px;font-weight:800;font-size:12.5px;display:flex;align-items:center;gap:5px}
+.clbar{display:flex;justify-content:flex-end;margin:0 0 8px}.clbar .clbtn{background:var(--g);color:#fff;padding:9px 14px}
+.svline{display:flex;gap:8px;align-items:center;background:#f1f5f3;border:1.5px dashed var(--g);border-radius:12px;padding:10px 12px;margin:10px 0}.svline b{flex:1;word-break:break-word;font-size:15px}
+.cav{font-size:16px}.cav.gr{background:#12964f}.cav.rd{background:#d93636}
+.prof{display:flex;align-items:center;gap:8px;flex:1;min-width:0;background:transparent;color:inherit;text-align:left;padding:0}
+.phead{display:flex;gap:12px;align-items:center;margin-bottom:12px}.phead b{display:block;font-size:16px}.phead small{display:block;color:var(--mut)}
+.phead .pn{flex:1;min-width:0}.kebab{flex:none;align-self:flex-start;width:40px;height:40px;border-radius:50%;background:#eef2f0;color:var(--ink);font-size:24px;font-weight:900;line-height:1}
+#chatFab .hm,#chatFab.tohome .ch{display:none}#chatFab.tohome .hm{display:block}
+.chd .cbm b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chd .cbm small{color:#cfe6da}
+.cicons{display:flex;gap:8px;justify-content:center;padding:8px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.ci{flex:1;max-width:84px;height:52px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:19px;text-decoration:none}
+.ci small{font-size:10px;font-weight:700}
+.ci.on{background:var(--gl);border-color:var(--g3);color:var(--g)}
+.ci.ok{background:var(--g);border-color:var(--g);color:#fff}
+.ci.armed{background:#0f8a52;color:#fff;animation:pulse .8s infinite}
+.chint{text-align:center;font-size:12px;color:#0f8a52;font-weight:700;padding:4px;background:#fff}
+.plr{background:#000;flex:none}
+.plr .pbar{display:flex;align-items:center;justify-content:space-between;background:#1b2a24;color:#cfe6da;font-size:11px;font-weight:700;padding:2px 10px}
+.plr .pbar button{background:transparent;color:#cfe6da;font-size:12px;font-weight:800;padding:2px 6px}
+.plr .pv{position:relative;background:#000;display:flex;justify-content:center}
+.plr video{display:block;width:100%;max-height:30vh;background:#000;object-fit:contain}
+.plr iframe{display:block;width:100%;height:30vh;border:0;background:#000}
+.plr .pver{position:absolute;left:8px;bottom:6px;color:#fff;opacity:.38;font-size:13px;font-weight:800;pointer-events:none;text-shadow:0 0 3px #000}
+.plr .ptime{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:700;padding:1px 6px;border-radius:8px;pointer-events:none;font-variant-numeric:tabular-nums}
+.plr [hidden]{display:none!important}
+.plr .pmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;text-align:center;padding:10px;pointer-events:none}
+.plr input[type=range]{display:block;width:100%;margin:0;height:14px;accent-color:#25c26e;background:#1b2a24}
+.plr .pctl{display:flex;gap:3px;align-items:center;padding:5px 6px;background:#fff;flex-wrap:nowrap}
+.plr .pctl button{flex:none;height:36px;min-width:34px;padding:0 5px;border-radius:10px;background:#eef2f0;color:var(--ink);font-weight:800;font-size:13px}
+.plr .pctl button.on{background:var(--g);color:#fff}
+.plr .pctl .pp{background:var(--g);color:#fff;min-width:38px;font-size:17px}
+.plr .pctl .pe{background:#e08a00;color:#fff;font-size:19px;font-weight:900;min-width:40px}
+.plr .pctl .pr{margin-left:auto;background:#c0392b;color:#fff;font-size:19px;font-weight:900;min-width:40px}
+.plr .pctl .pr.cut{background:#fff;color:#c0392b;box-shadow:inset 0 0 0 2px #c0392b;animation:prb 1s infinite}
+@keyframes prb{50%{opacity:.55}}
+.plr .pctl .sp{display:flex;gap:3px}
+.plr .pctl .sp button{min-width:28px;padding:0 3px;font-size:12px}
+.tsl{display:inline;background:#e6f4ec;color:#0b6b3a;border-radius:8px;padding:0 5px;font-weight:800;font-size:inherit}
+.msgs{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:5px;overscroll-behavior:contain}
+.day{align-self:center;background:#fff;color:var(--mut);font-size:11.5px;padding:3px 10px;border-radius:8px;margin:4px 0;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.msg{align-self:flex-start;max-width:82%;background:#fff;border-radius:4px 12px 12px 12px;padding:6px 9px 4px;font-size:14.5px;white-space:pre-wrap;word-break:break-word;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+.msg.me{align-self:flex-end;background:#d9fdd3;border-radius:12px 4px 12px 12px}
+.msg b{display:block;font-size:11.5px;color:var(--g3)}
+.msg small{display:block;text-align:right;font-size:10px;color:var(--mut)}
+.chatin{display:flex;gap:6px;align-items:flex-end;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+.chatin textarea{flex:1;min-width:0;border:0;border-radius:22px;padding:11px 14px;resize:none;outline:none;background:#fff;max-height:110px}
+.att{flex:none;width:40px;height:44px;display:flex;align-items:center;justify-content:center;color:#55665e;cursor:pointer}
+.chatin .snd{display:none}.chatin.has .snd{display:block}.chatin.has .mic{display:none}
+.chatin .mic{display:flex;align-items:center;justify-content:center}.chatin.has .mic{display:none}
+.chatin .rx{background:#fff;color:var(--red)}
+.recbar{flex:1;background:#fff;border-radius:22px;padding:11px 14px;color:var(--red);font-weight:700}
+.mimg{display:block;width:220px;max-width:100%;min-height:80px;max-height:300px;object-fit:cover;border-radius:8px;background:#e6ece9;cursor:pointer}
+.maud{background:var(--gl);color:var(--g);border-radius:18px;padding:8px 14px;font-weight:700}
+.aud{display:block;width:230px;max-width:100%;height:40px}.gone{color:var(--mut)}
+.chatin button{flex:none;background:var(--g);color:#fff;width:44px;height:44px;border-radius:50%;font-size:17px}
+</style>
+</head>
+<body>
+
+<section id="login" class="hide">
+  <form class="lbox" id="loginForm" autocomplete="on">
+    <div class="brand">MISRIYYA HEALTH CARE</div>
+    <div class="sub">Video Tracker</div>
+    <label class="fld"><span>Username</span><input id="lu" autocomplete="username" autocapitalize="none" required></label>
+    <label class="fld"><span>Password</span><input id="lp" type="password" autocomplete="current-password" required></label>
+    <button class="btn" id="lbtn" type="submit">Login</button>
+    <div class="err" id="lerr"></div>
+  </form>
+</section>
+
+<div id="diary" class="hide"></div>
+<div id="pad" class="hide"></div>
+<section id="app" class="hide">
+  <header>
+    <button class="ib" id="menuBtn" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <div class="htitle"><b>Video Tracker</b><small id="hname"></small></div>
+    <button class="ib hide" id="diaryBtn" aria-label="Diary"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v16H6.5A1.5 1.5 0 0 0 5 20.5z"/><path d="M5 20.5A1.5 1.5 0 0 0 6.5 22H19v-3"/><path d="M9 7.5h6M9 11h4"/></svg><span class="dot hide" id="diaryDot"></span></button>
+    <button class="ib hide" id="ideaBtn" aria-label="Idea"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-3.9 11.7c.6.5.9 1.1.9 1.8v.5h6V16c0-.7.3-1.3.9-1.8A6.5 6.5 0 0 0 12 2.5z"/></svg></button>
+    <button class="ib" id="bellBtn" aria-label="Notifications"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot hide" id="bellDot"></span></button>
+  </header>
+  <main id="main"><div class="loading">…</div></main>
+  <button class="fab cfab hide" id="chatFab" aria-label="ചർച്ച"><svg class="ch" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 8.5h8M8 11.5h6"/></svg><svg class="hm" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg><i class="udot hide" id="chatDot"></i></button>
+  <button class="fab hide" id="fab" aria-label="പുതിയ വീഡിയോ / റീൽ">+</button>
+  </section>
+
+<div class="scrim hide" id="scrim"></div>
+<nav class="drawer" id="drawer">
+  <div class="dhead"><b id="dname"></b><small id="drole"></small></div>
+  <div id="nextEdit" class="nxt"></div>
+  <button class="ditem hide" data-go="jobs" id="jobsItem">📋 ജോലികൾ</button>
+  <button class="ditem hide" data-go="carousel" id="carItem">📸 കാരൗസൽ</button>
+  <button class="ditem hide" data-go="diary" id="diaryItem">📔 ഡയറി</button>
+  <button class="ditem" data-go="bell">🔔 Notification</button>
+  <button class="ditem" data-go="refresh">🔄 പുതുക്കുക</button>
+  <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
+  <button class="ditem" data-go="logout">🚪 Logout</button>
+  <div style="flex:1"></div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.28</div>
+</nav>
+<div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
+
+<script>
+const SB_URL = "https://ypthrftjqppthmdnisxf.supabase.co";
+const SB_KEY = "sb_publishable_W8lBQVw1nF_xjOqH9_ctNQ_4DSwvAVh";
+const DOMAIN = "team.misriyya.healthcare";
+const sb = supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true,autoRefreshToken:true,storageKey:"misriyya-video-auth"}});
+
+const STAGES = {
+  new:        {ml:"പുതിയത്",          c:"#d6453d"},
+  editing:    {ml:"എഡിറ്റിംഗ്",         c:"#2f6fd6"},
+  discussion: {ml:"ഡിസ്കഷൻ",          c:"#7a4cc9"},
+  confirmed:  {ml:"തമ്പ്നെയിൽ & SEO",  c:"#118a8a"},
+  ready:      {ml:"അപ്‌ലോഡ് ചെയ്യാൻ",   c:"#1f7a55"},
+  done:       {ml:"കഴിഞ്ഞു",            c:"#7c8a83"}
+};
+const ORDER = ["new","editing","discussion","confirmed","ready","done"];
+const ROLE_ML = {doctor:"ഡോക്ടർ",editor:"എഡിറ്റർ",uploader:"അപ്‌ലോഡർ"};
+const TASKS = [["yt_thumb","t_yt_thumb","🖼️","YouTube തമ്പ്നെയിൽ"],["fb_thumb","t_fb_thumb","🖼️","FB തമ്പ്നെയിൽ"],["seo","t_seo","🔎","SEO"],["fb_video","t_fb_video","🎞️","FB വീഡിയോ"]];
+const LATE_HOURS = 48;
+
+let me=null, team=[], videos=[], changes={};
+let view={doctor:null,tab:"pending"};
+let chatF="all"; // all|video|reel|noraw|review
+let kindF="all"; // all | video | reel
+const isReel=v=>v.kind==="reel";
+let openId=null, writingFor=null, lastLoad=0, busy=false, lastStamp=null, armed=null;
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nameOf=id=>(team.find(t=>t.user_id===id)||{}).display_name||"—";
+const doctors=()=>team.filter(t=>t.role==="doctor"&&t.is_active).sort((a,b)=>a.sort_order-b.sort_order||a.display_name.localeCompare(b.display_name));
+const isAdmin=()=>!!me?.is_admin;
+const isEditor=()=>me?.role==="editor";
+const isUploader=()=>me?.role==="uploader";
+const isDoctorOf=v=>me?.role==="doctor"&&(v.doctor_id===me.user_id||isAdmin());
+
+function toast(m,bad){const t=document.createElement("div");t.className="toast"+(bad?" bad":"");t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),bad?3800:2000);}
+function ago(ts){const m=Math.max(0,(Date.now()-new Date(ts))/6e4);if(m<60)return Math.round(m)+" മിനിറ്റ്";const h=m/60;if(h<24)return Math.round(h)+" മണിക്കൂർ";return Math.round(h/24)+" ദിവസം";}
+function fmt(ts){return new Date(ts).toLocaleDateString("en-GB");} // dd/mm/yyyy
+const dmy=k=>{const [y,m,d]=k.split("-");return `${d}/${m}/${y}`;};
+function errMsg(e){const m=(e&&(e.message||e.error))||String(e);
+  if(/not confirmed/.test(m))return "ഡോക്ടർ ഇതുവരെ കൺഫേം ചെയ്തിട്ടില്ല";
+  if(/upload already/.test(m))return "അപ്‌ലോഡ് തുടങ്ങിക്കഴിഞ്ഞു";
+  if(/not ready/.test(m))return "ഇത് അപ്‌ലോഡിന് റെഡിയായിട്ടില്ല";
+  if(/Not allowed/.test(m))return "ഇത് ചെയ്യാൻ പറ്റില്ല. Refresh ചെയ്യൂ.";
+  if(/Failed to fetch|NetworkError/i.test(m))return "നെറ്റ് കണക്ഷൻ ഇല്ല";
+  return m;}
+
+/* ---------- AUTH ---------- */
+let setupMode=false;
+$("#loginForm").addEventListener("submit",async e=>{
+  e.preventDefault(); if(setupMode) return;
+  const u=$("#lu").value.trim().toLowerCase(),p=$("#lp").value;
+  $("#lerr").textContent="";$("#lbtn").disabled=true;
+  const {error}=await sb.auth.signInWithPassword({email:u.includes("@")?u:`${u}@${DOMAIN}`,password:p});
+  $("#lbtn").disabled=false;
+  if(error){$("#lerr").textContent=/fetch/i.test(error.message)?"നെറ്റ് കണക്ഷൻ ഇല്ല":"Username അല്ലെങ്കിൽ password തെറ്റാണ്";return;}
+  start();
+});
+async function start(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){const {data:needs}=await sb.rpc("vt_needs_setup");if(needs===true){showSetup();return;}showLogin();return;}
+  const {data,error}=await sb.rpc("vt_me_row");
+  if(error){if(/JWT|auth/i.test(error.message)){await sb.auth.signOut();showLogin();}else showLogin(errMsg(error));return;}
+  if(!data||!data.user_id){await sb.auth.signOut();showLogin("ഈ അക്കൗണ്ട് ഓഫ് ആണ്. Admin-നോട് ചോദിക്കൂ.");return;}
+  me=data;
+  {const ML=document.documentElement.lang==="ml";if((me.role==="editor")!==ML){const u=new URL(ML?"index.html":"ml.html",location.href);u.search=location.search;u.hash=location.hash;location.replace(u.href);return;}}
+  $("#login").classList.add("hide");$("#app").classList.remove("hide");
+  const roleTxt=ROLE_ML[me.role]+(me.is_admin?" · Admin":"");
+  $("#hname").textContent=me.display_name;$("#dname").textContent=me.display_name;$("#drole").textContent=roleTxt;
+  $("#teamItem").classList.toggle("hide",!me.is_admin);
+  $("#diaryItem").classList.toggle("hide",!canDiary());$("#diaryBtn").classList.toggle("hide",!canDiary());$("#ideaBtn").classList.toggle("hide",!canDiary());$("#fab").classList.toggle("hide",isUploader());
+  view={doctor:me.role==="doctor"&&!isAdmin()?me.user_id:null,tab:"pending"};
+  const qs=new URLSearchParams(location.search),v=qs.get("v"),c=qs.get("c"); if(v) openId=v; if(c){page="chat";chatId=c;}
+  else if(mainPage()==="chat"){if(v){history.pushState({pg:1},"");page="home";}else page="chat";}
+  await load();
+  initPush();
+  diaryTodayCount();
+  const dq=qs.get("diary");if(dq&&canDiary()){dy.sel=dq;const dd=new Date(dq+"T00:00:00");dy.month=new Date(dd.getFullYear(),dd.getMonth(),1);openDiary();}
+}
+function showLogin(msg){$("#app").classList.add("hide");$("#login").classList.remove("hide");$("#lerr").textContent=msg||"";}
+function showSetup(){
+  setupMode=true;$("#app").classList.add("hide");$("#login").classList.remove("hide");
+  $("#loginForm").innerHTML=`<div class="brand">MISRIYYA HEALTH CARE</div><div class="sub">ആദ്യ സെറ്റപ്പ് · Admin</div>
+    <label class="fld"><span>പേര്</span><input id="sn" value="Dr. Muhammed Shibili" required></label>
+    <label class="fld"><span>Username</span><input id="su" autocapitalize="none" required></label>
+    <label class="fld"><span>Password</span><input id="sp" type="password" required></label>
+    <button class="btn" id="sbtn" type="submit">തുടങ്ങാം</button><div class="err" id="lerr"></div>`;
+  $("#loginForm").onsubmit=async e=>{e.preventDefault();$("#sbtn").disabled=true;
+    const u=$("#su").value.trim().toLowerCase();
+    try{await api("team-admin",{action:"setup",display_name:$("#sn").value,username:u,password:$("#sp").value});
+      const {error}=await sb.auth.signInWithPassword({email:`${u}@${DOMAIN}`,password:$("#sp").value});if(error)throw error;location.reload();}
+    catch(err){$("#lerr").textContent=err.message;$("#sbtn").disabled=false;}};
+}
+async function api(fn,body){
+  const {data:{session}}=await sb.auth.getSession();
+  const r=await fetch(`${SB_URL}/functions/v1/${fn}`,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+(session?.access_token||SB_KEY)},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({ok:false,error:"Server error"}));
+  if(!j.ok)throw new Error(j.error||"Failed");return j;
+}
+const notify=(video_id,event)=>api("vt-push",{action:"notify",video_id,event}).catch(()=>{});
+
+/* ---------- DATA ---------- */
+async function load(silent){
+  if(busy)return;busy=true;
+  try{
+    const since=new Date(Date.now()-120*864e5).toISOString();
+    { // editor's daily tasks (created/topped-up on the server before we read the change stamp)
+      const [tk,du,st]=await Promise.all([sb.rpc("vt_sync_tasks"),sb.from("vt_duties").select("id,name,emoji,source,per_day,sort,active").order("sort"),sb.rpc("vt_streak")]);
+      if(!tk.error)tasks=tk.data;if(!du.error)duties=du.data;if(!st.error)streak=st.data||0;
+      if(isUploader()||isAdmin()){const pl=await sb.rpc("vt_upload_plan_today");if(!pl.error)plan=pl.data;}
+    }
+    const [s,t,v]=await Promise.all([
+      sb.rpc("vt_last_change"),
+      sb.from("video_team").select("user_id,username,display_name,role,is_admin,is_active,sort_order"),
+      sb.from("videos").select("*").or(`stage.neq.done,posted_at.gte.${since}`).order("created_at",{ascending:false}).limit(1000)
+    ]);
+    if(t.error)throw t.error;if(v.error)throw v.error;
+    team=t.data;videos=v.data;if(!s.error)lastStamp=s.data;
+    if(isUploader()||isAdmin()||isEditor()){const cr=await sb.from("carousels").select("*").order("created_at",{ascending:false}).limit(60);if(!cr.error)carousels=cr.data;}
+    const ids=videos.filter(x=>x.stage==="discussion"||x.stage==="editing").map(x=>x.id);
+    changes={};
+    if(ids.length){const c=await sb.from("video_changes").select("id,video_id,body,done").in("video_id",ids).order("created_at");if(!c.error)c.data.forEach(r=>(changes[r.video_id]||=[]).push(r));}
+    await loadLastMsgs();
+    lastLoad=Date.now();render();
+  }catch(e){if(!silent)toast(errMsg(e),true);}finally{busy=false;}
+}
+async function checkForChanges(){
+  if(!me||writingFor||busy)return;
+  const {data,error}=await sb.rpc("vt_last_change");if(error)return;
+  if(data!==lastStamp)await load(true);
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me&&Date.now()-lastLoad>60000)checkForChanges();});
+const APP_VER="v3.28";
+async function chkVer(){try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const APP_VER="(v[\d.]+)"/);if(m&&m[1]!==APP_VER){toast("പുതിയ വേർഷൻ "+m[1]+" — റിഫ്രഷ് ചെയ്യുന്നു");setTimeout(()=>location.reload(),900);}}catch{}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkVer();});setTimeout(chkVer,4000);
+setInterval(()=>{if(!document.hidden)checkForChanges();},300000);
+navigator.serviceWorker?.addEventListener("message",e=>{
+  if(e.data?.type==="refresh"&&!writingFor)load(true);
+  if(e.data?.type==="open"){const q=new URL(e.data.url).searchParams,id=q.get("v"),dq=q.get("diary"),cq=q.get("c");if(id){if(page===mainPage()&&page!=="home")history.pushState({pg:1},"");page="home";openId=id;load(true);}if(cq){if(page==="home"&&mainPage()==="home")history.pushState({pg:1},"");page="chat";chatId=cq;load(true);}
+    if(dq&&canDiary()){dy.sel=dq;const dd=new Date(dq+"T00:00:00");dy.month=new Date(dd.getFullYear(),dd.getMonth(),1);dy.key=null;if($("#diary").classList.contains("hide"))openDiary();else loadDiary(true);}}
+});
+
+/* ---------- WHO NEEDS TO ACT ---------- */
+const pendingChanges=v=>(changes[v.id]||[]).filter(c=>!c.done).length;
+function needsMe(v){
+  if(!me)return false;
+  if(isEditor())return ["new","editing","confirmed"].includes(v.stage)||(v.stage==="discussion"&&pendingChanges(v)>0);
+  if(isUploader())return v.stage==="ready";
+  return v.stage==="discussion"&&(v.doctor_id===me.user_id);
+}
+const isLate=v=>needsMe(v)&&(Date.now()-new Date(v.stage_at))/36e5>LATE_HOURS;
+function sortList(list){
+  const pri=isEditor()?["discussion","confirmed","new","editing","ready"]:isUploader()?["ready"]:["discussion","confirmed","ready","editing","new"];
+  return list.sort((a,b)=>{const na=needsMe(a)?0:1,nb=needsMe(b)?0:1;if(na!==nb)return na-nb;
+    const pa=pri.indexOf(a.stage),pb=pri.indexOf(b.stage);if(pa!==pb)return pa-pb;return new Date(a.stage_at)-new Date(b.stage_at);});
+}
+
+/* ---------- RENDER ---------- */
+function render(){
+  if(writingFor&&document.getElementById("cin"))return;
+  let h="";
+  if(pushState==="off") h+=`<div class="nbar">🔔 പുതിയ പണി ഫോണിൽ അറിയാൻ<button data-bell>ഓൺ ആക്കുക</button></div>`;
+  const pend=v=>isUploader()?v.stage==="ready":v.stage!=="done";
+  // doctor buttons (tap again = all)
+  const ownOnly=me.role==="doctor"&&!isAdmin();if(ownOnly)view.doctor=me.user_id;
+  if(!ownOnly)h+=`<div class="docs">`+doctors().map(d=>{
+    const mine=videos.filter(v=>v.doctor_id===d.user_id);
+    const n=mine.filter(needsMe).length,tot=mine.filter(pend).length;
+    return `<button class="dbtn ${view.doctor===d.user_id?"on":""}" data-doc="${d.user_id}"><b>${esc(d.display_name)}</b><small>${tot} പെൻഡിങ്</small>${n?`<span class="badge">${n}</span>`:""}</button>`;}).join("")+`</div>`;
+  const base=videos.filter(v=>!view.doctor||v.doctor_id===view.doctor);
+  const nP=base.filter(pend).length,nD=base.filter(v=>v.stage==="done").length;
+  if(page==="home")h+=`<div class="seg pu"><button data-tab="pending" class="${view.tab==="pending"?"on":""}">⏳ Pending <span>${nP}</span></button><button data-tab="done" class="${view.tab==="done"?"on":""}">✅ Uploaded <span>${nD}</span></button></div>`;
+  if(page==="home"){
+    if(isUploader()||isAdmin())h+=planCard();
+    if(isEditor()&&tasks.length)h+=tasksCard();
+  }
+  let list=base.filter(v=>view.tab==="pending"?pend(v):v.stage==="done");
+  list=view.tab==="done"?list.sort((a,b)=>new Date(b.posted_at||b.updated_at)-new Date(a.posted_at||a.updated_at)):sortList(list);
+  const fab=$("#chatFab");fab.classList.remove("hide");fab.classList.toggle("on",page==="chat");fab.classList.toggle("tohome",page==="chat"&&mainPage()==="chat");
+  $("#chatDot").classList.toggle("hide",!videos.some(v=>canChat(v)&&unread(v)));
+  $("#jobsItem").classList.toggle("hide",!isAdmin());$("#carItem").classList.toggle("hide",!(isAdmin()||isUploader()||isEditor()));
+  if(page==="carousel")return paint(carPage());
+  if(page==="chat")return paint(h+chatPage(base));
+  if(page==="jobs"){
+    const jobs=(tasks.length?tasksCard():`<div class="empty">ഇന്ന് എഡിറ്റർക്ക് ജോലി ഇല്ല<br><button class="lnk" data-duties>ഡ്യൂട്ടികൾ സെറ്റ് ചെയ്യുക</button></div>`)+askCard()+stuckCard();
+    return paint(`<div class="sechead"><h2>📋 ജോലികൾ</h2><button class="lnk" data-jobsback>← ഹോം</button></div>`+jobs);
+  }
+  const ov=openId&&videos.find(v=>v.id===openId);
+  if(ov)h+=`<div class="detail">${bar(ov)}</div>`;
+  const col=(k,label,arr)=>`<div class="col"><div class="colh" style="--k:${k}">${label}<span>${arr.length}</span></div>${arr.length?arr.map(mini).join(""):`<div class="cempty">${view.tab==="done"?"ഒന്നുമില്ല":"ഒന്നുമില്ല 🎉"}</div>`}</div>`;
+  h+=`<div class="cols">${col("#2f6fd6","Long Videos",list.filter(v=>!isReel(v)))}${col("#c13584","Reels",list.filter(isReel))}</div>`;
+  paint(h);
+}
+const carDone=c=>c.ig_at&&c.fb_at&&c.yt_at;
+const carUrl=p=>`${SB_URL}/storage/v1/object/public/vt-carousel/${p}`;
+function carPage(){
+  const nP=carousels.filter(c=>!carDone(c)).length,nD=carousels.length-nP;
+  const today=new Date(Date.now()+5.5*36e5).toISOString().slice(0,10),canMark=isAdmin()||isUploader(),canEd=isAdmin()||isEditor();
+  const list=carousels.filter(c=>carTab==="done"?carDone(c):!carDone(c)).sort((a,b)=>carTab==="done"?(b.day>a.day?1:-1):(a.day>b.day?1:a.day<b.day?-1:new Date(a.created_at)-new Date(b.created_at)));
+  const pl=[["ig","Instagram"],["fb","Facebook"],["yt","YouTube"]];
+  return `<div class="sechead"><h2>📸 കാരൗസൽ</h2><button class="lnk" data-carback>← ഹോം</button></div>${(isAdmin()||isEditor())?`<button class="btn" data-caradd style="margin-bottom:10px">➕ പുതിയ കാരൗസൽ ചേർക്കുക</button>`:""}
+  <div class="seg pu"><button data-ctab2="pending" class="${carTab==="pending"?"on":""}">⏳ Pending <span>${nP}</span></button><button data-ctab2="done" class="${carTab==="done"?"on":""}">✅ Uploaded <span>${nD}</span></button></div>`+
+  (list.length?list.map(c=>`<div class="card carc"><div class="cart"><b>${esc(c.title)}</b><small>${c.day===today?"<b style='color:#12964f'>ഇന്ന് പോസ്റ്റ് ചെയ്യാൻ</b> · ":c.day<today&&!carDone(c)?"<b style='color:#d93636'>വൈകി</b> · ":""}${fmt(c.day)} · ${esc(c.made_by||"Claude")}</small></div>
+    <div class="cstrip">${(c.images||[]).map((p,i)=>`<a href="${carUrl(p)}" target="_blank" rel="noopener"><img loading="lazy" src="${carUrl(p)}" alt="${i+1}"></a>`).join("")}</div>
+    <button class="btn" data-carshare="${c.id}">⬇ ${(c.images||[]).length} ചിത്രങ്ങളും സേവ് / ഷെയർ ചെയ്യുക</button>
+    ${canMark?`<div class="cplat">${pl.map(([k,l])=>`<button data-carmark="${c.id}:${k}" class="${c[k+"_at"]?"on":""}">${c[k+"_at"]?"✓ ":""}${l}</button>`).join("")}</div>`:""}${canEd&&!c.ig_at&&!c.fb_at&&!c.yt_at?`<button class="lnk" data-cardel="${c.id}" style="margin-top:8px;color:#d93636">🗑 ഡിലീറ്റ്</button>`:""}</div>`).join(""):`<div class="empty">ഒന്നുമില്ല</div>`);
+}
+function carAddForm(){
+  const today=new Date(Date.now()+5.5*36e5).toISOString().slice(0,10);
+  modal(`<h3>➕ പുതിയ കാരൗസൽ</h3>
+    <label class="fld"><span>പേര്</span><input id="cat" maxlength="140" placeholder="ഉദാ: പ്രമേഹം നിയന്ത്രിക്കാൻ 5 വഴികൾ"></label>
+    <label class="fld"><span>പോസ്റ്റ് ചെയ്യേണ്ട ദിവസം</span><input id="cad" type="date" value="${today}"></label>
+    <label class="fld"><span>ചിത്രങ്ങൾ (ക്രമത്തിൽ തിരഞ്ഞെടുക്കുക)</span><input id="caf" type="file" accept="image/*" multiple></label>
+    <div id="cap" style="color:var(--mut);font-size:13px;margin:4px 0"></div>
+    <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="casave">ചേർക്കുക</button></div>`);
+  $("#caf").onchange=()=>{$("#cap").textContent=$("#caf").files.length+" ചിത്രങ്ങൾ";};
+  $("#casave").onclick=async()=>{
+    const title=$("#cat").value.trim(),files=[...$("#caf").files];
+    if(!title)return toast("പേര് എഴുതൂ",true);if(!files.length)return toast("ചിത്രങ്ങൾ തിരഞ്ഞെടുക്കൂ",true);if(files.length>20)return toast("പരമാവധി 20 ചിത്രങ്ങൾ",true);
+    $("#casave").disabled=true;let id=null;
+    try{
+      const r=await sb.rpc("vt_carousel_add",{p_title:title,p_day:$("#cad").value||null});if(r.error)throw r.error;id=r.data;const day=$("#cad").value||today,paths=[];
+      for(let i=0;i<files.length;i++){
+        $("#cap").textContent=`അപ്‌ലോഡ് ചെയ്യുന്നു ${i+1}/${files.length}…`;
+        const blob=await carJpeg(files[i]),path=`${day}/${id}/${i+1}.jpg`;
+        const u=await sb.storage.from("vt-carousel").upload(path,blob,{contentType:"image/jpeg",upsert:false,cacheControl:"31536000"});if(u.error)throw u.error;paths.push(path);
+      }
+      const r2=await sb.rpc("vt_carousel_images",{p_id:id,p_paths:paths});if(r2.error)throw r2.error;
+      closeModal();toast("✔ കാരൗസൽ ചേർത്തു");load(true);
+    }catch(e){if(id)await sb.rpc("vt_carousel_delete",{p_id:id}).catch(()=>{});toast(errMsg(e),true);$("#casave").disabled=false;}
+  };
+}
+async function carJpeg(file){
+  const bm=await createImageBitmap(file),m=1350,k=Math.min(1,m/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);
+  c.getContext("2d").drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,"image/jpeg",.88));
+}
+async function carShare(id){
+  const c=carousels.find(x=>x.id===id);if(!c)return;
+  try{
+    toast("ചിത്രങ്ങൾ എടുക്കുന്നു…");
+    const files=await Promise.all((c.images||[]).map(async(p,i)=>new File([await (await fetch(carUrl(p))).blob()],`carousel_${c.day}_${i+1}.jpg`,{type:"image/jpeg"})));
+    if(navigator.canShare&&navigator.canShare({files}))return await navigator.share({files,title:c.title});
+  }catch(e){if(e&&e.name==="AbortError")return;}
+  (c.images||[]).forEach((p,i)=>{const a=document.createElement("a");a.href=carUrl(p);a.download=`carousel_${c.day}_${i+1}.jpg`;a.target="_blank";document.body.appendChild(a);a.click();a.remove();});
+}
+function paint(h){
+  const typing=document.activeElement?.dataset?.draft, pos=typing?document.activeElement.selectionStart:0;
+  const old=$("#main .msgs"),keep=old&&old.scrollHeight-old.scrollTop-old.clientHeight>40?{id:old.id,top:old.scrollTop}:null;
+  $("#main").innerHTML=h;
+  if(typing){const t=document.getElementById("msg-"+typing);if(t){t.focus();t.setSelectionRange(pos,pos);}}
+  const c=chatOpen();if(c){const box=document.getElementById("msgs-"+c);if(box){box.scrollTop=keep?.id===box.id?keep.top:box.scrollHeight;hydrate(box);}loadChat(c);}
+  if(rec&&rec.id!==c)stopRec(false);
+  document.body.style.overflow=c?"hidden":"";
+}
+function mini(v){
+  const s=STAGES[v.stage],reel=isReel(v),pc=pendingChanges(v);
+  return `<button class="mini ${needsMe(v)?"mine":""} ${openId===v.id?"sel":""}" style="--k:${reel?"#c13584":"#2f6fd6"};--c:${s.c}" data-open="${v.id}">
+    <div class="mt">${vnoTag(v)}${esc(v.title)}</div><span class="chip">${s.ml}</span>${pc?`<span class="cnt">${pc} മാറ്റം</span>`:""}
+    <div class="ms">${esc(nameOf(v.doctor_id))}<br>${fmt(v.created_at)}</div></button>`;
+}
+
+const mainPage=()=>me?.role==="doctor"?"chat":"home";
+const canVno=()=>isAdmin()||isEditor();
+const nextVno=()=>String(videos.reduce((m,x)=>/^\d{1,15}$/.test(x.video_no||"")?Math.max(m,+x.video_no):m,0)+1);
+const cavCls=v=>["ready","done"].includes(v.stage)?"gr":"rd";
+const vnoTag=v=>v.video_no?`<span class="vno">#${esc(v.video_no)}</span> `:"";
+function vnoForm(v){
+  if(!v)return;
+  modal(`<h3>🔢 വീഡിയോ നമ്പർ</h3><div class="note">${esc(v.title)}<br>Drive-ലെ വീഡിയോ ഫയലിന് ഇട്ട അതേ നമ്പർ ചേർക്കുക.</div>
+    <label class="fld"><span>നമ്പർ</span><input id="vno" maxlength="20" inputmode="numeric" placeholder="ഉദാ: 125" value="${esc(v.video_no||nextVno())}"></label>
+    <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="vnosave">സേവ് ചെയ്യുക</button></div>`);
+  setTimeout(()=>$("#vno").focus(),60);
+  $("#vnosave").onclick=async()=>{
+    const n=$("#vno").value.trim().replace(/^#/,"");
+    const dup=n&&videos.find(x=>x.id!==v.id&&(x.video_no||"").toLowerCase()===n.toLowerCase());
+    if(dup&&!confirm(`#${n} എന്ന നമ്പർ "${dup.title}" എന്ന വീഡിയോക്ക് ഉണ്ട്. എന്നാലും ഇതിനും ഇടണോ?`))return;
+    $("#vnosave").disabled=true;
+    const {error}=await sb.rpc("vt_set_vno",{p_id:v.id,p_no:n});
+    if(error){$("#vnosave").disabled=false;return toast(errMsg(error),true);}
+    closeModal();toast("✔ സേവ് ചെയ്തു");load(true);
+  };
+}
+function bar(v){
+  const s=STAGES[v.stage],open=openId===v.id,pc=pendingChanges(v),idx=ORDER.indexOf(v.stage),reel=isReel(v);
+  const up=v.stage==="ready"&&(v.yt_at||v.fb_at||v.ig_at)?` · ${[v.yt_at&&"YT",v.fb_at&&"FB",v.ig_at&&"Insta"].filter(Boolean).join(" ")} ✓`:"";
+  let h=`<div class="bar ${open?"open":""} ${needsMe(v)?"mine":""}" style="--k:${reel?"#c13584":"#2f6fd6"};--c:${s.c}" id="bar-${v.id}">
+    <span class="ktag">${reel?"REEL":"LONG VIDEO"}</span>
+    <button class="bhead" data-open="${v.id}"><div class="bmain"><div class="btitle">${vnoTag(v)}${esc(v.title)}</div>
+      <div class="bstat"><span class="chip">${s.ml}${up}</span>${pc?` <span class="cnt">${pc} മാറ്റം</span>`:""}</div>
+      <div class="bsub">${esc(nameOf(v.doctor_id))} · ചേർത്തത് ${fmt(v.created_at)}</div></div>
+      <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>`;
+  if(open){
+    h+=`<div class="bbody"><div class="steps">${ORDER.map((st,i)=>`<i class="${i<idx?"done":i===idx?"cur":""}"></i>`).join("")}</div>`;
+    if(canVno())h+=`<button class="vnoedit" data-vno="${v.id}">🔢 വീഡിയോ നമ്പർ: <b>${v.video_no?esc(v.video_no):"ചേർക്കുക"}</b> ✏️</button>`;
+    h+=body(v);
+    if(isAdmin()||(v.doctor_id===me.user_id&&v.stage==="new"))h+=`<div class="more"><button class="lnk" data-menu="${v.id}">⋯</button></div>`;
+    h+=`</div>`;
+  }
+  return h+`</div>`;
+}
+const confirmBtn=(key,label,cls="")=>`<button class="big ${cls} ${armed===key?"armed":""}" data-arm="${key}">${armed===key?"✔ ഉറപ്പാണോ? ഒന്നുകൂടി അമർത്തുക":label}</button>`;
+const waitLine=t=>`<div class="wait">⏳ ${t}</div>`;
+const SRC={telegram:"📁 Google Drive",system:"💻 System",both:"📁 Google Drive + 💻 System"};
+const src=v=>`<div class="wait" style="padding-top:0">${SRC[v.source]||SRC.telegram}</div>`;
+
+function changesList(v,canTick,canDel){
+  const list=changes[v.id]||[];
+  return list.map(c=>`<label class="chg ${c.done?"done":""}"><input type="checkbox" data-tick="${c.id}" ${c.done?"checked":""} ${canTick?"":"disabled"}><span class="t">${esc(c.body)}</span>${canDel&&!c.done?`<button class="x" data-delchg="${c.id}">×</button>`:""}</label>`).join("");
+}
+function linksRow(v){
+  const a=[];if(v.yt_link)a.push(`<a class="yt" href="${esc(v.yt_link)}" target="_blank" rel="noopener">▶ YouTube</a>`);if(v.fb_link)a.push(`<a class="fb" href="${esc(v.fb_link)}" target="_blank" rel="noopener">f Facebook</a>`);if(v.ig_link)a.push(`<a class="ig" href="${esc(v.ig_link)}" target="_blank" rel="noopener">◎ Instagram</a>`);
+  return a.length?`<div class="links">${a.join("")}</div>`:"";
+}
+
+function body(v){
+  if(isUploader()&&!['ready','done'].includes(v.stage))return bodyCore(v);
+  if(isUploader()&&(v.final_link||v.review_link))return `<a class="btn sec ulink" href="${esc(v.final_link||v.review_link)}" target="_blank" rel="noopener">▶️ Drive-ലെ വീഡിയോ</a>`+briefHtml(v)+assetChip(v)+bodyCore(v);
+  return briefHtml(v)+assetChip(v)+bodyCore(v);
+}
+function bodyCore(v){
+  const st=v.stage;
+  /* EDITOR */
+  if(isEditor()){
+    if(st==="new")return src(v)+confirmBtn(`${v.id}:editing`,"▶ എഡിറ്റിംഗ് തുടങ്ങുക");
+    if(st==="editing")return confirmBtn(`${v.id}:discussion`,"📤 ഡിസ്കഷനിലേക്ക് അയക്കുക")+changesList(v,true,false)+`<button class="undo" data-mv="${v.id}:new">↩ "പുതിയത്" ആക്കി മാറ്റുക</button>`;
+    if(st==="discussion")return changesList(v,true,false)+waitLine("ഡോക്ടറുടെ കൺഫേം")+`<button class="undo" data-mv="${v.id}:editing">↩ എഡിറ്റിംഗിലേക്ക് തിരിച്ചയക്കുക</button>`;
+    if(st==="confirmed"&&!(v.t_yt_thumb||v.t_fb_thumb||v.t_seo||v.t_fb_video))return tilesHtml(v)+`<button class="undo" data-mv="${v.id}:discussion">↩ കൺഫേം തിരിച്ചെടുക്കുക</button>`;
+    if(isReel(v)&&st==="ready")return waitLine("അപ്‌ലോഡർ");
+    if(st==="confirmed"||st==="ready")return tilesHtml(v)+(st==="ready"?waitLine("അപ്‌ലോഡർ"):"");
+    return linksRow(v);
+  }
+  /* UPLOADER */
+  if(isUploader()){
+    if(st!=="ready"&&st!=="done")return waitLine(STAGES[st].ml);
+    return isReel(v)?upRow(v,"yt","YT Shorts")+upRow(v,"fb","Facebook")+upRow(v,"ig","Instagram"):upRow(v,"yt","YouTube")+upRow(v,"fb","Facebook");
+  }
+  /* DOCTOR (incl. admin) */
+  const mine=isDoctorOf(v);
+  const direct=(mine&&["new","editing","discussion","confirmed"].includes(st)&&writingFor!==v.id)?confirmBtn(`${v.id}:direct`,"⏩ നേരിട്ട് അപ്‌ലോഡർക്ക് അയക്കുക","skip"):"";
+  return doctorBody(v,st,mine)+direct;
+}
+function doctorBody(v,st,mine){
+  if(st==="discussion"&&mine){
+    if(writingFor===v.id)return changesList(v,false,true)+`<textarea class="cin" id="cin" placeholder="ഓരോ മാറ്റവും ഓരോ വരിയിൽ"></textarea><div class="row2"><button class="big warn" data-savechg="${v.id}">എഡിറ്റർക്ക് അയക്കുക</button><button class="big" style="background:#eef2f0;color:var(--ink);flex:0 0 90px" data-cancel>✕</button></div>`;
+    return changesList(v,false,true)+`<div class="row2">${confirmBtn(`${v.id}:confirmed`,"✅ കൺഫേം ചെയ്ത് അപ്‌ലോഡർക്ക് അയക്കുക")}<button class="big warn" data-write="${v.id}">✍️ മാറ്റം പറയുക</button></div>`;
+  }
+  if(st==="confirmed"&&mine&&!(v.t_yt_thumb||v.t_fb_thumb||v.t_seo||v.t_fb_video))return waitLine("എഡിറ്റർ: തമ്പ്നെയിൽ, SEO, FB വീഡിയോ")+`<button class="undo" data-mv="${v.id}:discussion">↩ കൺഫേം തിരിച്ചെടുക്കുക</button>`;
+  const who={new:"എഡിറ്റിംഗ് തുടങ്ങിയിട്ടില്ല",editing:"എഡിറ്റർ എഡിറ്റ് ചെയ്യുന്നു",discussion:"ഡിസ്കഷനിൽ",confirmed:"Full video തയ്യാറാകുന്നു",ready:`അപ്‌ലോഡർ: ${v.yt_at?"YouTube ✓ ":""}${v.fb_at?"FB ✓ ":""}${v.ig_at?"Insta ✓":""}`,done:"കഴിഞ്ഞു"}[st];
+  const back=mine&&(st==="ready"||st==="confirmed")&&!(v.yt_at||v.fb_at||v.ig_at)?`<button class="undo" data-mv="${v.id}:discussion">↩ കൺഫേം തിരിച്ചെടുക്കുക</button>`:"";
+  return (st==="done"?"":waitLine(who))+changesList(v,false,false)+linksRow(v)+back;
+}
+function tilesHtml(v){return `<div class="tiles">${TASKS.map(([k,col,i,l])=>`<button class="tile ${v[col]?"on":""}" data-task="${v.id}:${k}:${v[col]?0:1}" ${v.stage==="ready"&&(v.yt_at||v.fb_at)?"disabled":""}><span class="i">${i}</span>${l}</button>`).join("")}</div>`;}
+function upRow(v,p,name){
+  const at=v[p+"_at"],link=v[p+"_link"];
+  if(at)return `<div class="up ${p} done"><span class="pl">${name}</span><span class="st">✓</span>${link?`<a href="${esc(link)}" target="_blank" rel="noopener">ലിങ്ക്</a>`:""}<button class="lnk" data-unup="${v.id}:${p}">↩</button></div>`;
+  return `<div class="up ${p}"><span class="pl">${name}</span><input id="ln-${p}-${v.id}" placeholder="ലിങ്ക്" inputmode="url" autocapitalize="none"><button class="ok" data-up="${v.id}:${p}">സേവ് ചെയ്യുക</button></div>`;
+}
+
+/* ---------- ACTIONS ---------- */
+const noThumb=v=>!(v.yt_thumb_path||v.ig_thumb_path||v.fb_thumb_path||v.brief_thumb||v.brief_fb_thumb);
+/* confirming sends to the uploader, so ask about the thumbnail first */
+async function setStage(id,stage){
+  const v=videos.find(x=>x.id===id);
+  if(stage==="confirmed"&&v&&noThumb(v)){
+    modal(`<h3>🖼️ തമ്പ്നെയിൽ ആഡ് ചെയ്യണ്ടേ?</h3><div class="note">${esc(v.title)}<br>തമ്പ്നെയിൽ ഒന്നും കൊടുത്തിട്ടില്ല.</div>
+      <button class="btn" id="th-add">തമ്പ്നെയിൽ ചേർക്കാം</button><button class="btn sec" id="th-skip" style="margin-top:8px">വേണ്ട, കൺഫേം ചെയ്യൂ</button>`);
+    $("#th-add").onclick=()=>briefForm(v);
+    $("#th-skip").onclick=()=>{closeModal();sendStage(id,stage);};
+    return;
+  }
+  return sendStage(id,stage);
+}
+async function sendStage(id,stage){
+  const {error}=await sb.rpc("vt_set_stage",{p_id:id,p_stage:stage});
+  if(error){toast(errMsg(error),true);return load(true);}
+  await load(true);
+  if(stage==="discussion")notify(id,"discussion");
+  if(stage==="ready")notify(id,"ready");
+  if(stage!=="confirmed")return toast("✔ "+STAGES[stage].ml);
+  const ready=videos.find(x=>x.id===id)?.stage==="ready";
+  toast(ready?"✔ അപ്‌ലോഡർക്ക് അയച്ചു":"✔ കൺഫേം ആയി. Full video വന്നാൽ അപ്‌ലോഡർക്ക് പോകും");
+  notify(id,ready?"ready":"confirmed");
+}
+$("#main").addEventListener("click",async e=>{
+  const b=e.target.closest("button,input[type=checkbox],[data-tk]");if(!b)return;const d=b.dataset;
+  if(d.bell!==undefined)return enablePush();
+  if(d.add!==undefined)return addForm();
+  if(d.doc){view.doctor=view.doctor===d.doc?null:d.doc;openId=null;return render();}
+  if(d.tab){view.tab=d.tab;openId=null;return render();}
+  if(d.kind){kindF=d.kind;openId=null;return render();}
+  if(d.send)return sendMsg(d.send,b);
+  if(d.chat)return openChat(d.chat);
+  if(d.cfil){chatF=d.cfil;return render();}
+  if(d.chatback!==undefined)return closeChat();
+  if(d.claudechat!==undefined)return openClaude(d.claudechat);
+  if(d.mic)return startRec(d.mic);
+  if(d.recx!==undefined)return stopRec(false);
+  if(d.recsend!==undefined)return stopRec(true);
+  if(d.audio){try{const a=new Audio(await mediaUrl(d.audio));a.controls=true;a.className="aud";b.replaceWith(a);a.play().catch(()=>{});}catch{toast("തുറക്കാൻ പറ്റിയില്ല",true);}return;}
+  if(d.ctab){chatTab=d.ctab;return render();}
+  if(d.upl)return uploadForm(videos.find(v=>v.id===d.upl));
+  if(d.nolink!==undefined)return toast("എഡിറ്റ് ചെയ്ത വീഡിയോ ഇതുവരെ വന്നിട്ടില്ല");
+  if(d.ok)return confirmVideo(d.ok);
+  if(d.planfold!==undefined){planOpen=!planOpen;return render();}
+  if(d.jobsback!==undefined)return goPage("home");
+  if(d.carback!==undefined)return goPage("home");
+  if(d.ctab2){carTab=d.ctab2;return render();}
+  if(d.carshare)return carShare(d.carshare);
+  if(d.caradd!==undefined)return carAddForm();
+  if(d.cargo!==undefined)return goPage("carousel");
+  if(d.cardel){const c=carousels.find(x=>x.id===d.cardel);if(!c||!confirm("ഈ കാരൗസൽ ഡിലീറ്റ് ചെയ്യണോ?"))return;
+    if((c.images||[]).length)await sb.storage.from("vt-carousel").remove(c.images).catch(()=>{});
+    const {error}=await sb.rpc("vt_carousel_delete",{p_id:c.id});if(error)return toast(errMsg(error),true);carousels=carousels.filter(x=>x.id!==c.id);return render();}
+  if(d.carmark){const [id,k]=d.carmark.split(":"),c=carousels.find(x=>x.id===id);if(!c)return;const on=!c[k+"_at"];
+    const {error}=await sb.rpc("vt_carousel_mark",{p_id:id,p_platform:k,p_done:on});if(error)return toast(errMsg(error),true);c[k+"_at"]=on?new Date().toISOString():null;return render();}
+  if(d.open){openId=openId===d.open?null:d.open;writingFor=null;armed=null;render();if(openId)setTimeout(()=>document.getElementById("bar-"+openId)?.scrollIntoView({block:"start",behavior:"smooth"}),40);return;}
+  if(d.arm){
+    if(armed!==d.arm){armed=d.arm;render();setTimeout(()=>{if(armed===d.arm){armed=null;render();}},3500);return;}
+    armed=null;const [id,st]=d.arm.split(":");b.disabled=true;
+    if(st==="direct"){const {error}=await sb.rpc("vt_send_direct",{p_id:id});if(error){toast(errMsg(error),true);return load(true);}toast("⏩ അപ്‌ലോഡർക്ക് അയച്ചു");notify(id,"ready");return load(true);}
+    return setStage(id,st);
+  }
+  if(d.mv){const [id,st]=d.mv.split(":");if(!confirm("തിരിച്ച് മാറ്റണോ?"))return;return setStage(id,st);}
+  if(d.write){writingFor=d.write;render();document.getElementById("cin")?.focus();return;}
+  if(d.cancel!==undefined){writingFor=null;return render();}
+  if(d.savechg){
+    const lines=$("#cin").value.split("\n").map(s=>s.trim()).filter(Boolean);
+    if(!lines.length)return toast("മാറ്റം എഴുതൂ",true);
+    b.disabled=true;writingFor=null;
+    const {error}=await sb.rpc("vt_add_changes",{p_id:d.savechg,p_lines:lines});
+    if(error)toast(errMsg(error),true);else{toast("എഡിറ്റർക്ക് അയച്ചു");notify(d.savechg,"changes");}
+    return load(true);
+  }
+  if(d.tick){
+    const done=b.checked;b.disabled=true;
+    const {error}=await sb.rpc("vt_toggle_change",{p_change:d.tick,p_done:done});
+    if(error){toast(errMsg(error),true);b.checked=!done;b.disabled=false;return;}
+    for(const k in changes){const c=changes[k].find(x=>x.id===d.tick);if(c)c.done=done;}return render();
+  }
+  if(d.delchg){e.preventDefault();if(!confirm("ഈ മാറ്റം ഒഴിവാക്കണോ?"))return;await sb.rpc("vt_delete_change",{p_change:d.delchg});return load(true);}
+  if(d.task){
+    const [id,k,val]=d.task.split(":");b.disabled=true;
+    const {data,error}=await sb.rpc("vt_set_task",{p_id:id,p_task:k,p_val:val==="1"});
+    if(error){toast(errMsg(error),true);return load(true);}
+    if(data==="ready"&&val==="1"){toast("✔ അപ്‌ലോഡറിന് അയച്ചു");notify(id,"ready");}
+    return load(true);
+  }
+  if(d.up){
+    const [id,p]=d.up.split(":");const link=document.getElementById(`ln-${p}-${id}`)?.value.trim();
+    if(!link&&!confirm("ലിങ്ക് ഇല്ലാതെ സേവ് ചെയ്യണോ?"))return;
+    b.disabled=true;
+    const {data,error}=await sb.rpc("vt_set_upload",{p_id:id,p_platform:p,p_done:true,p_link:link||null});
+    if(error){toast(errMsg(error),true);return load(true);}
+    toast("✔ "+({yt:"YouTube",fb:"Facebook",ig:"Instagram"}[p]));if(data==="done")notify(id,"done");
+    return load(true);
+  }
+  if(d.unup){const [id,p]=d.unup.split(":");if(!confirm("ഇത് തിരിച്ച് മാറ്റണോ?"))return;
+    const {error}=await sb.rpc("vt_set_upload",{p_id:id,p_platform:p,p_done:false,p_link:null});if(error)toast(errMsg(error),true);return load(true);}
+  if(d.menu)return videoMenu(videos.find(v=>v.id===d.menu));
+  if(d.assets)return assetsForm(videos.find(v=>v.id===d.assets));
+  if(d.brief)return briefForm(videos.find(v=>v.id===d.brief));
+  if(d.vno)return vnoForm(videos.find(v=>v.id===d.vno));
+  if(d.bcopy){const [id,f]=d.bcopy.split(":"),v=videos.find(x=>x.id===id);if(v?.[f]&&await copyText(v[f])){b.textContent="✓ Copied";b.classList.add("ok");setTimeout(()=>{b.textContent="📋 Copy";b.classList.remove("ok");},1800);}return;}
+  if(d.diary!==undefined)return openDiary();
+  if(d.idea!==undefined)return quickIdea();
+  if(d.tk)return tickTask(d.tk,b);
+  if(d.tkopen){page="home";openId=d.tkopen;render();setTimeout(()=>document.getElementById("bar-"+openId)?.scrollIntoView({block:"center",behavior:"smooth"}),60);return;}
+  if(d.tkfold!==undefined){tkOpen=!tkOpen;return render();}
+  if(d.duties!==undefined)return dutiesForm();
+});
+
+/* ---------- DISCUSSION PAGE ---------- */
+const RAW_FOLDER="https://drive.google.com/drive/folders/1ouM45kx1CAqdX0ZEHtvo-HSRY9MbUQon";
+const REVIEW_FOLDER="https://drive.google.com/drive/folders/1Af-Cuxy3h8DtCwPvskRcWPybw-9sPaK9";
+const RAW_SUB=Object.fromEntries(Object.entries({shibili_long:"19FRgzfETa7KYSClBQDXv76u1lObzURgm",shibili_reel:"17Aws5iRVycpiJiRMyhqsQbyE2XT_cdXa",sahla_long:"1qWlal2WcDpuCN_x5xazcY5aWQSnnx9Du",sahla_reel:"1x7jYCu7z0En9rmQLi9al6l1YrgwjugTf"}).map(([k,i])=>[k,"https://drive.google.com/drive/folders/"+i]));
+const canChat=v=>isAdmin()||isEditor()||isUploader()||(me.role==="doctor"&&v.doctor_id===me.user_id);
+const canConfirm=v=>isAdmin()||(me.role==="doctor"&&v.doctor_id===me.user_id);
+let page="home", chatTab="pending", chatId=null, chats={}, drafts={}, lastMsg={}, lastAny={}, newMsgs={}, planOpen=null;
+const seenKey=()=>"vt-seen-"+me.user_id;
+function seen(){try{return JSON.parse(localStorage.getItem(seenKey())||"{}");}catch{return {};}}
+function markSeen(id){try{const o=seen();o[id]=new Date().toISOString();localStorage.setItem(seenKey(),JSON.stringify(o));}catch{}}
+const unread=v=>!!lastMsg[v.id]&&new Date(lastMsg[v.id])>new Date(seen()[v.id]||0);
+async function loadLastMsgs(){
+  const {data,error}=await sb.from("video_messages").select("video_id,sender,sender_name,body,created_at").order("created_at",{ascending:false}).limit(200);
+  if(error)return;
+  const sn=seen();lastMsg={};lastAny={};newMsgs={};
+  for(const m of data){
+    if(!lastAny[m.video_id])lastAny[m.video_id]=m;
+    if(m.sender===me.user_id)continue;
+    if(!lastMsg[m.video_id])lastMsg[m.video_id]=m.created_at;
+    if(new Date(m.created_at)>new Date(sn[m.video_id]||0))newMsgs[m.video_id]=(newMsgs[m.video_id]||0)+1;
+  }
+}
+function goPage(p){
+  if(page===p)p="home";
+  if(p===mainPage()){if(history.state?.pg)history.back();else{page=p;openId=null;render();}return;}
+  if(page===mainPage())history.pushState({pg:1},"");
+  page=p;openId=null;writingFor=null;armed=null;render();window.scrollTo(0,0);
+}
+window.addEventListener("popstate",()=>{
+  if(!$("#modal").classList.contains("hide")){hideModal();return;}
+  if(pad||(page===mainPage()&&!chatId))return;
+  if(!history.state?.pg){page=mainPage();chatId=null;render();}
+  else if(chatId&&!history.state.ch){chatId=null;armed=null;render();}
+});
+function openChat(id){if(!history.state?.ch)history.pushState({pg:1,ch:1},"");chatId=id;armed=null;markSeen(id);render();}
+function closeChat(){if(history.state?.ch)history.back();else{chatId=null;armed=null;render();}}
+const msgTime=t=>new Date(t).toLocaleString("en-GB",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+const hm=t=>new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+const dayOf=t=>new Date(t).toLocaleDateString("en-GB");
+const shortWhen=t=>dayOf(t)===dayOf(Date.now())?hm(t):dayOf(t);
+function msgsHtml(id){
+  const l=chats[id];
+  if(!l)return `<div class="day">ലോഡ് ആകുന്നു…</div>`;
+  if(!l.length)return `<div class="day">ചർച്ച ഇവിടെ തുടങ്ങാം</div>`;
+  let prev="";
+  return l.map(m=>{const d=dayOf(m.created_at),sep=d!==prev?`<div class="day">${d}</div>`:"";prev=d;const mine=m.sender===me.user_id;
+    const content=m.media_path?(m.media_type==="image"?`<img class="mimg" data-media="${esc(m.media_path)}" alt="Screenshot">`:`<button class="maud" data-audio="${esc(m.media_path)}">▶ ${esc(m.body)}</button>`):
+      m.media_type?`<i class="gone">${esc(m.body)} · മായ്ച്ചു</i>`:tsLinks(esc(m.body));
+    return `${sep}<div class="msg ${mine?"me":""}">${mine?"":`<b>${esc(m.sender_name)}</b>`}${content}<small>${hm(m.created_at)}</small></div>`;}).join("");
+}
+const IC={up:`<path d="M12 19V5M5 12l7-7 7 7"/>`,play:`<path d="M7 4l13 8-13 8z"/>`,ok:`<path d="M4 12.5l5 5L20 6.5"/>`};
+const icon=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+const CLBTN=`<button class="clbtn" data-claudechat="" aria-label="Claude ചാറ്റ്"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></svg>Claude</button>`;
+async function openClaude(id){
+  const v=id?videos.find(x=>x.id===id):null;let u=v?.claude_url||"",g="";
+  try{g=localStorage.getItem("vt_claude_url")||"";}catch{}
+  if(v&&!u){ // the list may be older than the link: look once more; never open another video's chat
+    const r=await sb.from("videos").select("claude_url").eq("id",v.id).maybeSingle();u=r.data?.claude_url||"";
+    if(!u)return toast(r.error?errMsg(r.error):v.stage==="new"?"ഈ വീഡിയോയുടെ എഡിറ്റിംഗ് തുടങ്ങിയിട്ടില്ല":"ഈ വീഡിയോയുടെ Claude ചാറ്റ് ലിങ്ക് സേവ് ആയിട്ടില്ല",true);
+    v.claude_url=u;}
+  if(!u)u=g;
+  if(!u){u=(prompt("Claude ചാറ്റ് ലിങ്ക് ഒട്ടിക്കൂ")||"").trim();if(!/^https:\/\//.test(u))return;try{localStorage.setItem("vt_claude_url",u);}catch{}}
+  window.open(u,"_blank","noopener");
+}
+function chatRow(v){
+  const s=STAGES[v.stage],m=lastAny[v.id],n=newMsgs[v.id]||0;
+  return `<button class="crow ${isReel(v)?"reel":""}" style="--k:${isReel(v)?"#c13584":"#2f6fd6"};--c:${s.c}" data-chat="${v.id}">
+    <span class="cav ${cavCls(v)}">${v.video_no?esc(v.video_no):"–"}</span>
+    <span class="cbm"><span class="ctop"><span class="cbt">${esc(v.title)}</span><time class="${n?"new":""}">${shortWhen(m?m.created_at:v.created_at)}</time></span>
+      <span class="ctop"><span class="cprev">${m?`${m.sender===me.user_id?"നിങ്ങൾ":esc(m.sender_name)}: ${esc(m.body.slice(0,80))}`:`<b>${s.ml}</b>`}</span>${n?`<i class="ncnt">${n}</i>`:""}</span>
+      <small>${esc(nameOf(v.doctor_id))} · ${fmt(v.created_at)}</small></span></button>`;
+}
+function chatView(v){
+  const s=STAGES[v.stage],done=["confirmed","ready","done"].includes(v.stage),link=done?(v.final_link||v.review_link):(v.review_link||v.final_link);
+  const b=(cls,attr,ic,label)=>`<button class="ci ${cls}" ${attr}>${ic}<small>${label}</small></button>`;
+  return `<div id="chatv" style="--k:${isReel(v)?"#c13584":"#2f6fd6"}">
+    <div class="chd"><button class="ib" data-chatback aria-label="പുറകോട്ട്"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
+      <button class="prof" data-brief="${v.id}" aria-label="വീഡിയോ വിവരങ്ങൾ"><span class="cav ${cavCls(v)}">${v.video_no?esc(v.video_no):"–"}</span>
+      <span class="cbm"><b>${esc(v.title)}</b><small>${esc(nameOf(v.doctor_id))} · ${s.ml}</small></span></button>${isAdmin()?CLBTN.replace('data-claudechat=""',`data-claudechat="${v.id}"${v.claude_url?"":' style="opacity:.5"'}`):""}</div>
+    <div class="cicons">
+      ${isUploader()?"":b(v.raw_link?"on":"",`data-upl="${v.id}"`,icon("up"),"അപ്‌ലോഡ്")}
+      ${link?`<a class="ci on" href="${esc(link)}" target="_blank" rel="noopener">${icon("play")}<small>കാണുക</small></a>`:b("","data-nolink",icon("play"),"കാണുക")}
+      ${canConfirm(v)?b(`${done?"ok":""} ${armed==="ok:"+v.id?"armed":""}`,`data-ok="${v.id}"`,icon("ok"),done?"ഓക്കെ":"കൺഫേം"):(done?`<span class="ci ok">${icon("ok")}<small>ഓക്കെ</small></span>`:"")}
+      ${canVno()||canName(v)?b("",`data-menu="${v.id}"`,"<b>✏️</b>","തിരുത്തുക"):""}
+    </div>${armed==="ok:"+v.id?`<div class="chint">കൺഫേം ചെയ്യാൻ ✔ ഒന്നുകൂടി അമർത്തുക</div>`:""}
+    ${plSlot(v,link)}
+    <div class="msgs" id="msgs-${v.id}">${msgsHtml(v.id)}</div>
+    ${chatInput(v)}
+  </div>`;
+}
+/* ---- in-chat video player (v3.14): plays the Drive preview/final, "ഇ" drops the current time into the message ---- */
+const driveId=u=>{const m=/\/d\/([\w-]{10,})/.exec(u||"")||/[?&]id=([\w-]{10,})/.exec(u||"");return m?m[1]:"";};
+const tsLinks=t=>t.replace(/✂\s?(\d{1,2}):(\d{2})\s?[–-]\s?\d{1,2}:\d{2}/g,(a,x,y)=>`<button class="tsl" data-seek="${(+x)*60+(+y)}" style="background:#fdeceb;color:#a52a1f">${a}</button>`).replace(/⏱\s?(\d{1,2}):(\d{2})(?::(\d{2}))?/g,(a,x,y,z)=>{const sec=z!==undefined?(+x)*3600+(+y)*60+(+z):(+x)*60+(+y);return `<button class="tsl" data-seek="${sec}">${a}</button>`;});
+function plSlot(v,link){if(!(me.role==="doctor"||isAdmin()))return "";const id=driveId(link);return (id||v.play_path)?`<div id="plslot" data-plvid="${v.id}" data-plsrc="${esc(v.play_path||"")}" data-plver="${v.play_ver||""}" data-pldrive="${id}"></div>`:"";}
+/* the small 720p play copy lives in the app's own storage; downloaded once, then kept on the phone */
+async function playBlobUrl(path){
+  const key=new URL("play-media/"+path,location.href).href;let cache=null,blob=null;
+  try{cache=await caches.open("vt-play");const hit=await cache.match(key);if(hit)blob=await hit.blob();}catch{}
+  if(!blob){const {data,error}=await sb.storage.from("vt-play").download(path);if(error)throw error;blob=data;try{await cache?.put(key,new Response(blob,{headers:{"Content-Type":"video/mp4"}}));}catch{}}
+  try{if(cache){const id=path.split("/")[0];for(const k of await cache.keys()){if(k.url.includes("play-media/"+id+"/")&&k.url!==key)await cache.delete(k);}}}catch{}
+  return URL.createObjectURL(blob);
+}
+const PLY={cut:null,cutVid:null,vid:null,src:null,el:null,speed:1,hidden:false,pos:{}};
+const tfmt=n=>{n=Math.max(0,Math.floor(n||0));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${m}:${String(s).padStart(2,"0")}`;};
+function plBuild(vid,src,drive,ver){
+  const el=document.createElement("div");el.className="plr";
+  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.28</small></span><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></div>
+  <div class="plbody" ${PLY.hidden?"hidden":""}><div class="pv"><video playsinline preload="metadata"></video>${ver?`<span class="pver">v${esc(String(ver))}</span>`:""}<span class="ptime">0:00 / 0:00</span><span class="pmsg" hidden>ലോഡ് ആകുന്നു…</span></div>
+  <input type="range" min="0" max="1000" value="0" step="1" aria-label="ടൈംലൈൻ">
+  <div class="pctl"><button data-pl="back">−5s</button><button class="pp" data-pl="pp">▶︎</button><button data-pl="fwd">+5s</button>
+  <span class="sp"><button data-pl="sp1">1x</button><button data-pl="sp1.5">1.5x</button><button data-pl="sp2">2x</button><button data-pl="sp3">3x</button></span>
+  <button class="pr" data-pl="cut" aria-label="നീക്കേണ്ട ഭാഗം: തുടക്കം/അവസാനം">R</button><button class="pe" data-pl="mark" aria-label="ഇപ്പോഴത്തെ സമയം ചാറ്റിൽ ചേർക്കുക">E</button></div></div>`;
+  const v=el.querySelector("video"),rg=el.querySelector("input"),tm=el.querySelector(".ptime"),pp=el.querySelector(".pp"),msg=el.querySelector(".pmsg");
+  let drag=false;
+  const upd=()=>{tm.textContent=`${tfmt(v.currentTime)} / ${tfmt(v.duration)}`;if(!drag&&v.duration)rg.value=Math.round(v.currentTime/v.duration*1000);PLY.pos[vid]=v.currentTime;};
+  v.addEventListener("timeupdate",()=>{upd();if(!v.paused&&v.readyState>=3)msg.hidden=true;});v.addEventListener("loadedmetadata",()=>{msg.hidden=true;if(PLY.pos[vid])v.currentTime=PLY.pos[vid];upd();});
+  v.addEventListener("play",()=>pp.textContent="⏸︎");v.addEventListener("pause",()=>pp.textContent="▶︎");
+  const okHide=()=>{if(v.readyState>=2||v.paused&&v.currentTime>0)msg.hidden=true;};
+  v.addEventListener("waiting",()=>{setTimeout(()=>{if(v.readyState<3&&!v.paused){msg.hidden=false;msg.textContent="ലോഡ് ആകുന്നു…";}},700);});
+  ["playing","canplay","canplaythrough","seeked","loadeddata","pause","timeupdate","progress"].forEach(ev=>v.addEventListener(ev,okHide));
+  setInterval(()=>{if(!msg.hidden&&(v.readyState>=2||(v.paused&&el._p&&v.currentTime>0)))msg.hidden=true;},300);
+  v.addEventListener("click",()=>setTimeout(okHide,300));
+  v.addEventListener("error",()=>{ // Drive refused direct streaming (very big file): use Drive's own player
+    if(el.dataset.fb)return;el.dataset.fb="1";
+    el.querySelector(".pv").innerHTML=drive?`<iframe src="https://drive.google.com/file/d/${drive}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`:`<div class="pmsg" style="position:static;height:20vh">വീഡിയോ ലോഡ് ആയില്ല</div>`;
+    el.querySelector("input").hidden=true;el.querySelector(".pctl").innerHTML=`<span style="font-size:12px;color:var(--mut);padding:4px 6px">ഈ വീഡിയോയുടെ ചെറിയ പ്ലേ കോപ്പി ഇതുവരെ തയ്യാറായിട്ടില്ല (ലാപ്ടോപ് ഓൺ ആണെങ്കിൽ കുറച്ച് കഴിഞ്ഞ് വരും). അതുവരെ സമയം കൈകൊണ്ട് എഴുതുക (ഉദാ: ⏱ 0:23 – ...)</span>`;
+  });
+  rg.addEventListener("input",()=>{drag=true;if(v.duration)v.currentTime=rg.value/1000*v.duration;});rg.addEventListener("change",()=>{drag=false;});
+  v.addEventListener("click",async()=>{await el._ensure();v.paused?v.play():v.pause();});
+  v.playbackRate=PLY.speed;v.addEventListener("loadedmetadata",()=>{v.playbackRate=PLY.speed;});
+  el._v=v;PLY.vid=vid;PLY.src=src;PLY.el=el;plSpeedUi();
+  /* the file is downloaded only when he first taps play (saves data/egress) */
+  el._ensure=()=>{if(el._p)return el._p;if(!src){v.dispatchEvent(new Event("error"));return el._p=Promise.resolve();}
+    msg.hidden=false;msg.textContent="ലോഡ് ആകുന്നു…";
+    return el._p=playBlobUrl(src).then(u=>new Promise(res=>{v.addEventListener("loadedmetadata",res,{once:true});v.src=u;v.load();})).catch(()=>{v.dispatchEvent(new Event("error"));});};
+  if(!src)el._ensure();else{msg.hidden=false;msg.textContent="പ്ലേ അമർത്തുക";}
+  return el;
+}
+function plSpeedUi(){if(!PLY.el)return;PLY.el.querySelectorAll("[data-pl^=sp]").forEach(b=>b.classList.toggle("on",+b.dataset.pl.slice(2)===PLY.speed));}
+function plSync(){
+  const slot=document.getElementById("plslot");
+  if(!slot){if(PLY.el?._v&&!PLY.el._v.paused)PLY.el._v.pause();return;}
+  const vid=slot.dataset.plvid,src=slot.dataset.plsrc,drive=slot.dataset.pldrive,ver=slot.dataset.plver;
+  if(!PLY.el||PLY.vid!==vid||PLY.src!==src){const upd=PLY.el&&PLY.vid===vid&&PLY.src&&PLY.src!==src;PLY.el?._v?.pause();PLY.cut=null;if(upd){delete PLY.pos[vid];toast("പുതിയ എഡിറ്റ് ചെയ്ത വീഡിയോ വന്നു");}plBuild(vid,src,drive,ver);}
+  if(slot.firstChild!==PLY.el)slot.replaceChildren(PLY.el);
+}
+new MutationObserver(plSync).observe($("#main"),{childList:true,subtree:true});
+function plAdd(t){const id=PLY.vid;if(!id)return;const cur=drafts[id]||"";drafts[id]=cur+(cur&&!cur.endsWith("\n")?"\n":"")+t;
+  const ta=document.getElementById("msg-"+id);
+  if(ta){ta.value=drafts[id];ta.parentNode.classList.toggle("has",!!ta.value.trim());ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);}}
+function plCut(b){
+  const v=PLY.el?._v;if(!v)return;
+  if(PLY.cut==null||PLY.cutVid!==PLY.vid){PLY.cut=v.currentTime;PLY.cutVid=PLY.vid;b.textContent="✂";b.classList.add("cut");toast("തുടക്കം "+tfmt(PLY.cut)+" · അവസാനം എത്തുമ്പോൾ ✂ അമർത്തുക");return;}
+  let a=PLY.cut,e=v.currentTime;if(e<a)[a,e]=[e,a];
+  PLY.cut=null;b.textContent="R";b.classList.remove("cut");v.pause();
+  plAdd(`✂ ${tfmt(a)}–${tfmt(e)} നീക്കണം`+" – ");
+}
+function plMark(){
+  const v=PLY.el?._v,id=PLY.vid;if(!v||!id)return;
+  const t=`⏱ ${tfmt(v.currentTime)} – `;v.pause();
+  const cur=drafts[id]||"";drafts[id]=cur+(cur&&!cur.endsWith("\n")?"\n":"")+t;
+  const ta=document.getElementById("msg-"+id);
+  if(ta){ta.value=drafts[id];ta.parentNode.classList.toggle("has",!!ta.value.trim());ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);}
+}
+$("#main").addEventListener("click",e=>{
+  const sk=e.target.closest("[data-seek]");
+  if(sk){const v=PLY.el?._v;if(v&&!PLY.el._p){PLY.el._ensure().then(()=>sk.click());return;}if(v){v.currentTime=+sk.dataset.seek;v.pause();toast("വീഡിയോ "+tfmt(+sk.dataset.seek)+"-ലേക്ക് പോയി");}else toast("പ്ലെയർ ഇല്ല",true);return;}
+  const b=e.target.closest("[data-pl]");if(!b||!PLY.el)return;const v=PLY.el._v,a=b.dataset.pl;
+  if(a!=="hide"&&!PLY.el._p){PLY.el._ensure().then(()=>b.click());return;}
+  if(a==="pp")v.paused?v.play():v.pause();
+  else if(a==="back")v.currentTime=Math.max(0,v.currentTime-5);
+  else if(a==="fwd")v.currentTime=Math.min(v.duration||1e9,v.currentTime+5);
+  else if(a.startsWith("sp")){PLY.speed=+a.slice(2);v.playbackRate=PLY.speed;plSpeedUi();}
+  else if(a==="mark")plMark();
+  else if(a==="cut")plCut(b);
+  else if(a==="hide"){PLY.hidden=!PLY.hidden;PLY.el.querySelector(".plbody").hidden=PLY.hidden;b.textContent=PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക";if(PLY.hidden)v.pause();}
+});
+const mmss=n=>`${Math.floor(n/60)}:${String(n%60).padStart(2,"0")}`;
+const CAM=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 7h3l2-2.5h6L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>`;
+const MIC=`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
+function chatInput(v){
+  if(rec&&rec.id===v.id)return `<div class="chatin"><button class="rx" data-recx aria-label="ഒഴിവാക്കുക">✕</button><div class="recbar">● റെക്കോർഡിംഗ് <b id="rect">${mmss(rec.sec)}</b></div><button data-recsend aria-label="അയക്കുക">➤</button></div>`;
+  return `<div class="chatin ${(drafts[v.id]||"").trim()?"has":""}"><label class="att" aria-label="സ്ക്രീൻഷോട്ട്">${CAM}<input type="file" accept="image/*" data-pic="${v.id}" hidden></label>
+    <textarea id="msg-${v.id}" data-draft="${v.id}" rows="1" maxlength="2000" placeholder="മെസ്സേജ്…">${esc(drafts[v.id]||"")}</textarea>
+    <button class="snd" data-send="${v.id}" aria-label="അയക്കുക">➤</button><button class="mic" data-mic="${v.id}" aria-label="വോയിസ്">${MIC}</button></div>`;
+}
+
+/* files are private; each one is downloaded once and then kept on the phone (saves egress) */
+const mediaUrls={};
+async function mediaUrl(path){
+  if(mediaUrls[path])return mediaUrls[path];
+  const key=new URL("chat-media/"+path,location.href).href;let cache=null,blob=null;
+  try{cache=await caches.open("vt-chat");const hit=await cache.match(key);if(hit)blob=await hit.blob();}catch{}
+  if(!blob){
+    const {data,error}=await sb.storage.from("vt-chat").download(path);if(error)throw error;blob=data;
+    try{await cache?.put(key,new Response(blob,{headers:{"Content-Type":blob.type}}));}catch{}
+  }
+  return mediaUrls[path]=URL.createObjectURL(blob);
+}
+function hydrate(box){
+  box.querySelectorAll("img[data-media]:not([src])").forEach(async img=>{
+    try{img.onload=()=>{if(box.scrollHeight-box.scrollTop-box.clientHeight<img.height+80)box.scrollTop=box.scrollHeight;};img.src=await mediaUrl(img.dataset.media);}catch{img.alt="തുറക്കാൻ പറ്റിയില്ല";}
+  });
+}
+async function sendMedia(id,blob,type,ext,label){
+  const path=`${id}/${crypto.randomUUID()}.${ext}`;
+  toast("അയക്കുന്നു…");
+  const up=await sb.storage.from("vt-chat").upload(path,blob,{contentType:blob.type,cacheControl:"31536000"});
+  if(up.error)return toast(errMsg(up.error),true);
+  const {data,error}=await sb.rpc("vt_send_media",{p_id:id,p_path:path,p_type:type,p_body:label});
+  if(error){sb.storage.from("vt-chat").remove([path]).catch(()=>{});return toast(errMsg(error),true);}
+  api("vt-chat-push",{message_id:data}).catch(()=>{});
+  await loadChat(id);
+}
+let rec=null;
+async function startRec(id){
+  if(rec)return;
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});}catch{return toast("മൈക്ക് അനുമതി കിട്ടിയില്ല",true);}
+  const type=["audio/webm;codecs=opus","audio/mp4","audio/ogg;codecs=opus"].find(t=>MediaRecorder.isTypeSupported(t));
+  if(!type){stream.getTracks().forEach(t=>t.stop());return toast("ഈ ഫോണിൽ വോയിസ് റെക്കോർഡ് ചെയ്യാൻ പറ്റില്ല",true);}
+  const r={id,sec:0,chunks:[],send:false,mr:new MediaRecorder(stream,{mimeType:type,audioBitsPerSecond:48000})};rec=r;
+  r.mr.ondataavailable=e=>{if(e.data.size)r.chunks.push(e.data);};
+  r.mr.onstop=()=>{
+    clearInterval(r.timer);stream.getTracks().forEach(t=>t.stop());rec=null;render();
+    if(!r.send||!r.chunks.length)return;
+    const base=type.split(";")[0],ext={"audio/webm":"webm","audio/mp4":"m4a","audio/ogg":"ogg"}[base];
+    sendMedia(id,new Blob(r.chunks,{type:base}),"audio",ext,`🎤 വോയിസ് ${mmss(r.sec)}`);
+  };
+  r.timer=setInterval(()=>{r.sec++;const el=$("#rect");if(el)el.textContent=mmss(r.sec);if(r.sec>=120)stopRec(true);},1000);
+  r.mr.start(1000);render();
+}
+function stopRec(send){if(!rec||rec.mr.state==="inactive")return;rec.send=send;rec.mr.stop();}
+$("#main").addEventListener("click",e=>{const i=e.target.closest("img.mimg");if(i?.src)modal(`<img src="${i.src}" style="display:block;max-width:100%;max-height:70vh;margin:0 auto"><div class="mrow"><button class="btn sec" data-close>അടയ്ക്കുക</button></div>`);});
+$("#main").addEventListener("change",async e=>{
+  const id=e.target.dataset?.pic,file=e.target.files?.[0];if(!id||!file)return;e.target.value="";
+  try{await sendMedia(id,await shrink(file,1080),"image","jpg","📷 സ്ക്രീൻഷോട്ട്");}catch(err){toast(errMsg(err),true);}
+});
+
+function chatPage(base){
+  const nP=base.filter(v=>v.stage!=="done").length;
+  let h=(isAdmin()?`<div class="clbar">${CLBTN}</div>`:"")+`<div class="seg pu"><button data-ctab="pending" class="${chatTab==="pending"?"on":""}">💬 Pending <span>${nP}</span></button><button data-ctab="done" class="${chatTab==="done"?"on":""}">✅ Uploaded <span>${base.length-nP}</span></button></div>`;
+  const t=v=>new Date(lastAny[v.id]?.created_at||v.created_at);
+  const FM={video:v=>!isReel(v),reel:isReel,noraw:v=>!v.raw_link&&!["confirmed","ready","done"].includes(v.stage),review:v=>v.stage==="discussion"};
+  const FL=[["all","എല്ലാം"],["video","🎬 ലോങ്"],["reel","🎞️ ഷോർട്ട്"],["noraw","📁 റോ അയച്ചില്ല"],["review","👀 റിവ്യൂ"]];
+  if(chatTab!=="done")h+=`<div class="cfil">${FL.map(([k,l])=>`<button data-cfil="${k}" class="${chatF===k?"on":""}">${l}</button>`).join("")}</div>`;
+  const list=base.filter(v=>canChat(v)&&(chatTab==="done"?v.stage==="done":v.stage!=="done"&&(chatF==="all"||FM[chatF](v)))).sort((a,b)=>t(b)-t(a));
+  const open=chatId&&videos.find(v=>v.id===chatId&&canChat(v));
+  return h+(list.length?`<div class="clist">${list.map(chatRow).join("")}</div>`:`<div class="empty">ഒന്നുമില്ല</div>`)+(open?chatView(open):"");
+}
+function uploadForm(v){
+  const rv=isAdmin()||isEditor();
+  let raw=RAW_FOLDER;
+  const doc=/sahla/i.test(team.find(m=>m.user_id===v.doctor_id)?.display_name||"")?"sahla":"shibili";
+  const own=`${doc}_${v.kind==="reel"?"reel":"long"}`;
+  if(rv||me.role==="doctor")raw=RAW_SUB[own];
+  const nm=`Video ${v.video_no||"?"}: ${v.title}`;
+  const block=(w,title,folder,val)=>`<div class="sech">${title}</div>${w==="raw"?`<div class="svline"><b>${esc(nm)}</b><button type="button" class="btn" id="nmcp" style="width:auto;padding:9px 14px">📋 Copy</button></div><div class="note" style="margin:2px 0 6px">ഡ്രൈവിൽ ഈ പേരിൽ തന്നെ ഫയൽ ഇടുക</div>`:""}<a class="btn sec ulink" href="${folder}" target="_blank" rel="noopener">⬆️ Drive ഫോൾഡർ തുറന്ന് അപ്‌ലോഡ് ചെയ്യുക</a>
+    <div class="note" id="df-${w}" hidden></div>
+    <label class="fld"><span>ലിങ്ക് തനിയെ വന്നില്ലെങ്കിൽ മുകളിലെ ഫയൽ തൊടുക, അല്ലെങ്കിൽ പേസ്റ്റ് ചെയ്യുക</span><input id="u-${w}" inputmode="url" autocapitalize="none" value="${esc(val||"")}"></label>`;
+  modal(`<h3>⬆️ അപ്‌ലോഡ്</h3><div class="note">${esc(v.title)}</div>${block("raw","📁 Raw വീഡിയോ",raw,v.raw_link)}${rv?block("review","▶️ എഡിറ്റ് ചെയ്ത വീഡിയോ",REVIEW_FOLDER,v.review_link):""}
+    <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="usave">സേവ് ചെയ്യുക</button></div>`);
+  // files already in the Drive folders: tap one instead of pasting a link
+  sb.from("drive_files").select("folder,name,url").in("folder",[own,"raw","review"]).order("created_at",{ascending:false}).limit(60).then(({data})=>{
+    for(const w of rv?["raw","review"]:["raw"]){
+      const box=$("#df-"+w);
+      // files already linked to some video (in either field) are not offered again, except this video's own
+      const used=new Set();videos.forEach(x=>{if(x.id!==v.id){if(x.raw_link)used.add(x.raw_link);if(x.review_link)used.add(x.review_link);if(x.final_link)used.add(x.final_link);}});
+      const list=(data||[]).filter(f=>(w==="review"?f.folder==="review":f.folder!=="review")&&!used.has(f.url)).slice(0,8);
+      if(!box||!list.length)continue;
+      // auto-pick the file named "Video <no>: ..." when exactly one matches and nothing is chosen yet
+      const pre=new RegExp("^\\s*video\\s*"+String(v.video_no||"@@").replace(/[^\w]/g,"")+"\\s*[:：\\-_ ]","i");
+      const hit=list.filter(f=>pre.test(f.name));
+      const inp=$("#u-"+w);
+      if(hit.length===1&&inp&&!inp.value.trim()){inp.value=hit[0].url;toast("✔ ഫയൽ തനിയെ തിരഞ്ഞെടുത്തു: "+hit[0].name.slice(0,40));}
+      box.innerHTML=list.map(f=>`<button type="button" class="btn sec" style="display:block;width:100%;text-align:left;margin:4px 0${hit.length===1&&hit[0]===f?";outline:2px solid var(--g);background:#e6f4ec":""}" data-df="${esc(f.url)}">${hit.length===1&&hit[0]===f?"✅":"🎬"} ${esc(f.name)}</button>`).join("");
+      box.hidden=false;
+      box.onclick=e=>{const b=e.target.closest("[data-df]");if(b){$("#u-"+w).value=b.dataset.df;toast("✔ തിരഞ്ഞെടുത്തു. സേവ് അമർത്തുക");}};
+    }
+  });
+  {const c=$("#nmcp");if(c)c.onclick=async e=>{if(await copyText(nm)){e.target.textContent="✓ Copied";}else toast("Copy ആയില്ല",true);};}
+  $("#usave").onclick=async()=>{
+    const btn=$("#usave");btn.disabled=true;
+    for(const w of rv?["raw","review"]:["raw"]){
+      const url=$("#u-"+w).value.trim();if(url===(v[w+"_link"]||""))continue;
+      const {error}=await sb.rpc("vt_set_link",{p_id:v.id,p_which:w,p_url:url});
+      if(error){btn.disabled=false;return toast(errMsg(error),true);}
+      // a new edited video goes to discussion by itself
+      if(w==="review"&&url&&["new","editing"].includes(v.stage)){
+        const steps=v.stage==="new"?["editing","discussion"]:["discussion"];
+        for(const st of steps){const r=await sb.rpc("vt_set_stage",{p_id:v.id,p_stage:st});if(r.error){toast(errMsg(r.error),true);break;}if(st==="discussion")notify(v.id,"discussion");}
+      }
+    }
+    closeModal();toast("✔ സേവ് ചെയ്തു");load(true);
+  };
+}
+async function confirmVideo(id){
+  const v=videos.find(x=>x.id===id);if(!v)return;
+  if(["confirmed","ready","done"].includes(v.stage))return toast("ഇത് കൺഫേം ചെയ്തതാണ്");
+  if(v.stage!=="discussion")return toast("എഡിറ്റ് ചെയ്ത വീഡിയോ ഇതുവരെ വന്നിട്ടില്ല",true);
+  if(armed!=="ok:"+id){armed="ok:"+id;render();setTimeout(()=>{if(armed==="ok:"+id){armed=null;render();}},3500);return;}
+  armed=null;return setStage(id,"confirmed");
+}
+async function loadChat(id){
+  const have=chats[id],since=have?.length?have.at(-1).created_at:null;
+  let q=sb.from("video_messages").select("id,sender,sender_name,body,created_at,media_path,media_type").eq("video_id",id);
+  if(since)q=q.gt("created_at",since);
+  const {data,error}=await q.order("created_at",{ascending:false}).limit(100);
+  if(error)return;
+  const fresh=data.reverse().filter(m=>!(chats[id]||[]).some(x=>x.id===m.id));
+  const first=!chats[id];
+  chats[id]=[...(chats[id]||[]),...fresh];markSeen(id);delete newMsgs[id];
+  const box=document.getElementById("msgs-"+id);
+  if(box&&(first||fresh.length)){box.innerHTML=msgsHtml(id);box.scrollTop=box.scrollHeight;hydrate(box);}
+}
+const chatOpen=()=>me&&page==="chat"&&chatId&&videos.some(v=>v.id===chatId)?chatId:null;
+setInterval(()=>{const id=chatOpen();if(id&&!document.hidden)loadChat(id);},15000);
+async function sendMsg(id,btn){
+  const body=(drafts[id]||"").trim();if(!body)return;
+  btn.disabled=true;
+  const {data,error}=await sb.rpc("vt_send_message",{p_id:id,p_body:body});
+  btn.disabled=false;
+  if(error)return toast(errMsg(error),true);
+  drafts[id]="";const t=document.getElementById("msg-"+id);if(t){t.value="";t.parentNode.classList.remove("has");}
+  api("vt-chat-push",{message_id:data}).catch(()=>{});
+  await loadChat(id);
+}
+$("#main").addEventListener("pointerdown",e=>{if(e.target.closest("[data-send]"))e.preventDefault();});
+$("#main").addEventListener("input",e=>{const id=e.target.dataset?.draft;if(id){drafts[id]=e.target.value;e.target.parentNode.classList.toggle("has",!!e.target.value.trim());}});
+
+/* videos that have not moved for 2+ days; shown to the owner on the menu page */
+function stuckCard(){
+  const list=videos.filter(v=>!["ready","done"].includes(v.stage)&&(Date.now()-new Date(v.stage_at))/36e5>LATE_HOURS)
+    .sort((a,b)=>new Date(a.stage_at)-new Date(b.stage_at));
+  if(!list.length)return "";
+  return `<div class="askcard"><b>⚠️ 2 ദിവസത്തിൽ കൂടുതൽ അനങ്ങാത്തവ (${list.length})</b>${list.map(v=>
+    `<button class="askrow" data-tkopen="${v.id}"><span class="t">${vnoTag(v)}${esc(v.title)}</span><small>${esc(nameOf(v.doctor_id))} · ${STAGES[v.stage].ml} · ${ago(v.stage_at)}</small></button>`).join("")}</div>`;
+}
+
+/* ---------- THUMBNAILS & SEO ---------- */
+const BUCKET="vt-assets";
+const pubUrl=p=>`${SB_URL}/storage/v1/object/public/${BUCKET}/${p.split("/").map(encodeURIComponent).join("/")}`;
+const canAttach=v=>v.stage!=="done"&&(isAdmin()||isEditor()||(me.role==="doctor"&&v.doctor_id===me.user_id));
+const hasAssets=v=>!!(v.yt_thumb_path||v.ig_thumb_path||v.fb_thumb_path||v.seo_title||v.seo_desc||v.seo_tags||v.fb_caption);
+function assetChip(v){
+  if(!canAttach(v)&&!hasAssets(v))return "";
+  const ok=(b,l)=>`<span class="ach ${b?"on":""}">${b?"✓":"○"} ${l}</span>`;
+  return `<button class="asset" data-assets="${v.id}"><span class="al">📎 തമ്പ്നെയിൽ & SEO</span>${ok(v.yt_thumb_path,"YT")}${ok(v.ig_thumb_path,"Insta/FB")}${ok(v.seo_title||v.seo_desc,"SEO")}</button>`;
+}
+async function shrink(file,maxW=1280){ // ≤1280px (YT) / ≤1080px (Insta) wide JPEG, ~200–600 KB: keeps storage & egress small
+  const bmp=await createImageBitmap(file);
+  const sc=Math.min(1,maxW/bmp.width),w=Math.round(bmp.width*sc),h=Math.round(bmp.height*sc);
+  const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(bmp,0,0,w,h);
+  let q=0.9,b;do{b=await new Promise(r=>c.toBlob(r,"image/jpeg",q));q-=0.1;}while(b&&b.size>600*1024&&q>0.5);
+  if(!b)throw new Error("ഫോട്ടോ വായിക്കാൻ പറ്റിയില്ല");return b;
+}
+async function dl(url,name){
+  try{const r=await fetch(url);if(!r.ok)throw 0;const b=await r.blob();const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},3000);}
+  catch{window.open(url,"_blank");}
+}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true;}catch{}
+  try{const ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();return ok;}catch{return false;}
+}
+async function autoTick(v,task){ // editor: uploading here also ticks the matching tile
+  const col={yt_thumb:"t_yt_thumb",fb_thumb:"t_fb_thumb",seo:"t_seo"}[task];
+  if(!(isEditor()||isAdmin())||v.stage!=="confirmed"||v[col])return;
+  const {data,error}=await sb.rpc("vt_set_task",{p_id:v.id,p_task:task,p_val:true});
+  if(!error&&data==="ready"){toast("✔ അപ്‌ലോഡറിന് അയച്ചു");notify(v.id,"ready");}
+}
+async function reopenAssets(id){closeModal();await load(true);const v=videos.find(x=>x.id===id);if(v)assetsForm(v);}
+function assetsForm(v){
+  if(!v)return;
+  const edit=canAttach(v),slug=v.title.replace(/[^\wഀ-ൿ]+/g,"-").slice(0,40);
+  const thumb=(w,l)=>{const p=v[w+"_thumb_path"];
+    return `<div class="th ${w}"><div class="thl">${l}</div>${p?`<img src="${pubUrl(p)}" alt="">`:`<div class="thx">ഇതുവരെ ഇട്ടിട്ടില്ല</div>`}
+      <div class="thb">${edit?`<label class="btn sec">${p?"🔄 മാറ്റുക":"⬆ അപ്‌ലോഡ്"}<input type="file" accept="image/*" hidden data-thf="${w}"></label>${p?`<button class="btn sec" data-thdel="${w}">🗑</button>`:""}`:""}${p?`<button class="btn" data-thdl="${w}">⬇ Download</button>`:""}</div></div>`;};
+  const cbtn=id=>`<button class="cbtn" data-copy="${id}">📋 Copy</button>`;
+  const fld=(id,l,val,rows)=>edit
+    ?`<div class="fld"><div class="cpl"><span>${l}</span>${cbtn(id)}</div>${rows?`<textarea id="${id}" rows="${rows}">${esc(val||"")}</textarea>`:`<input id="${id}" value="${esc(val||"")}">`}</div>`
+    :(val?`<div class="cp"><div class="cpl"><span>${l}</span>${cbtn(id)}</div><div class="cpt" id="${id}">${esc(val)}</div></div>`:"");
+  modal(`<h3>${esc(v.title)}</h3>
+    ${thumb("yt","▶ YouTube തമ്പ്നെയിൽ")}${thumb("ig","◎ Instagram / Facebook തമ്പ്നെയിൽ")}${v.fb_thumb_path?thumb("fb","f Facebook തമ്പ്നെയിൽ"):""}
+    <div class="sech">🔎 SEO</div>
+    ${fld("s1","YouTube Title",v.seo_title)}${fld("s2","Description",v.seo_desc,5)}${fld("s3","Tags",v.seo_tags,2)}${fld("s4","Facebook Caption",v.fb_caption,3)}
+    ${!edit&&!(v.seo_title||v.seo_desc||v.seo_tags||v.fb_caption)?`<div class="note">SEO ഇട്ടിട്ടില്ല</div>`:""}
+    ${v.stage==="done"?`<div class="note">അപ്‌ലോഡ് കഴിഞ്ഞ് 7 ദിവസം കഴിഞ്ഞാൽ ഇവ ഓട്ടോമാറ്റിക് ആയി മായും</div>`:""}
+    <div class="mrow"><button class="btn sec" data-close>${edit?"Cancel":"Close"}</button>${edit?`<button class="btn" id="seosave">SEO സേവ് ചെയ്യുക</button>`:""}</div>`);
+  const box=$("#mbox");
+  box.querySelectorAll("[data-thf]").forEach(inp=>inp.onchange=async()=>{
+    const f=inp.files[0],w=inp.dataset.thf;if(!f)return;
+    const lab=inp.parentElement;lab.style.opacity=".6";lab.firstChild.textContent="⏳ ...";
+    try{
+      const blob=await shrink(f,w==="ig"?1080:1280),path=`${v.id}/${w}-${Date.now()}.jpg`;
+      const up=await sb.storage.from(BUCKET).upload(path,blob,{contentType:"image/jpeg",cacheControl:"604800",upsert:false});
+      if(up.error)throw up.error;
+      const {data:old,error}=await sb.rpc("vt_set_thumb",{p_id:v.id,p_which:w,p_path:path});
+      if(error){await sb.storage.from(BUCKET).remove([path]);throw error;}
+      if(old)sb.storage.from(BUCKET).remove([old]).catch(()=>{});
+      toast("✔ തമ്പ്നെയിൽ ഇട്ടു");await autoTick(v,w==="yt"?"yt_thumb":"fb_thumb");
+    }catch(e){toast(errMsg(e),true);}
+    reopenAssets(v.id);
+  });
+  box.querySelectorAll("[data-thdel]").forEach(b=>b.onclick=async()=>{
+    if(!confirm("ഈ തമ്പ്നെയിൽ കളയണോ?"))return;const w=b.dataset.thdel;
+    const {data:old,error}=await sb.rpc("vt_set_thumb",{p_id:v.id,p_which:w,p_path:null});
+    if(error)return toast(errMsg(error),true);
+    if(old)sb.storage.from(BUCKET).remove([old]).catch(()=>{});reopenAssets(v.id);
+  });
+  box.querySelectorAll("[data-thdl]").forEach(b=>b.onclick=()=>{const w=b.dataset.thdl;dl(pubUrl(v[w+"_thumb_path"]),`${slug}-${{yt:"youtube",ig:"instagram",fb:"facebook"}[w]}.jpg`);});
+  box.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{
+    const el=$("#"+b.dataset.copy),txt=("value" in el?el.value:el.textContent).trim();
+    if(!txt)return toast("ഒന്നും എഴുതിയിട്ടില്ല",true);
+    if(await copyText(txt)){b.textContent="✓ Copied";b.classList.add("ok");setTimeout(()=>{b.textContent="📋 Copy";b.classList.remove("ok");},1800);}
+    else toast("Copy പറ്റിയില്ല",true);});
+  const sv=$("#seosave");if(sv)sv.onclick=async()=>{
+    sv.disabled=true;const t=$("#s1").value,dsc=$("#s2").value;
+    const {error}=await sb.rpc("vt_set_seo",{p_id:v.id,p_title:t,p_desc:dsc,p_tags:$("#s3").value,p_fb:$("#s4").value});
+    if(error){sv.disabled=false;return toast(errMsg(error),true);}
+    toast("✔ SEO സേവ് ചെയ്തു");if(t.trim()||dsc.trim())await autoTick(v,"seo");closeModal();load(true);
+  };
+}
+
+/* ---------- DOCTOR DIARY ---------- */
+const canDiary=()=>!!me&&(me.role==="doctor"||isAdmin());
+const ymd=d=>d.toLocaleDateString("en-CA");
+const platOf=u=>/youtu\.?be/i.test(u)?"yt":/instagram\.com/i.test(u)?"ig":/(facebook\.com|fb\.watch|fb\.com)/i.test(u)?"fb":"web";
+const PL={yt:["▶","YouTube","#e02b2b"],ig:["◎","Instagram","#c13584"],fb:["f","Facebook","#1877f2"],web:["🔗","Link","#5b6b64"]};
+const DST={planned:["📝","പ്ലാൻ","#9aa8a1"],prepared:["✅","പ്രിപ്പയർ ആയി","#2f6fd6"],recorded:["🎥","റെക്കോർഡ് ചെയ്തു","#1f7a55"]};
+let dy={doc:null,month:null,sel:null,rows:{},key:null},dyToday=0;
+const DYCOLS="id,day,slot,link,topic,notes,status,kind,video_id,is_idea";
+// nearest day from tomorrow that has nothing planned yet
+async function nextFreeDay(){
+  const t=new Date(),from=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1),to=new Date(from.getFullYear(),from.getMonth(),from.getDate()+180);
+  const {data}=await sb.from("vt_diary").select("day").eq("doctor_id",dy.doc).gte("day",ymd(from)).lte("day",ymd(to));
+  const used=new Set((data||[]).map(x=>x.day));
+  for(let d=new Date(from);d<=to;d.setDate(d.getDate()+1))if(!used.has(ymd(d)))return ymd(d);
+  return ymd(from);
+}
+async function quickIdea(){
+  dy.doc=dy.doc||(me.role==="doctor"?me.user_id:doctors()[0]?.user_id);if(!dy.doc)return;
+  const day=await nextFreeDay();dyEdit(0,"idea",day);
+}
+const freeSlot=day=>[1,2,3,4].find(sl=>!dy.rows[`${day}|${sl}`]);
+async function diaryTodayCount(){
+  if(!canDiary())return;
+  const doc=me.role==="doctor"?me.user_id:null;if(!doc)return;
+  const {count}=await sb.from("vt_diary").select("id",{count:"exact",head:true}).eq("doctor_id",doc).eq("day",ymd(new Date()));
+  const n=count||0;$("#diaryDot")?.classList.toggle("hide",!n);if(n!==dyToday){dyToday=n;render();}
+}
+function openDiary(){
+  const t=new Date();
+  dy.doc=dy.doc||(me.role==="doctor"?me.user_id:doctors()[0]?.user_id);
+  dy.month=dy.month||new Date(t.getFullYear(),t.getMonth(),1);dy.sel=dy.sel||ymd(t);
+  $("#diary").classList.remove("hide");document.body.style.overflow="hidden";
+  history.pushState({diary:1},"");loadDiary();
+}
+function closeDiary(){$("#diary").classList.add("hide");document.body.style.overflow="";diaryTodayCount();}
+window.addEventListener("popstate",()=>{if(pad){savePad().then(ok=>{if(!ok)history.pushState({pad:1},"");});return;}if(!$("#diary").classList.contains("hide"))closeDiary();});
+async function loadDiary(force){
+  const y=dy.month.getFullYear(),m=dy.month.getMonth(),from=ymd(new Date(y,m,1)),to=ymd(new Date(y,m+1,0)),key=`${dy.doc}|${from}`;
+  if(!force&&dy.key===key)return renderDiary();
+  renderDiary(true);
+  const {data,error}=await sb.from("vt_diary").select(DYCOLS).eq("doctor_id",dy.doc).gte("day",from).lte("day",to);
+  if(error)return toast(errMsg(error),true);
+  dy.rows={};data.forEach(r=>dy.rows[`${r.day}|${r.slot}`]=r);dy.key=key;renderDiary();
+}
+function renderDiary(loading){
+  const y=dy.month.getFullYear(),m=dy.month.getMonth(),first=new Date(y,m,1),days=new Date(y,m+1,0).getDate(),today=ymd(new Date());
+  const lead=(first.getDay()+6)%7; // Monday first
+  let g=["തി","ചൊ","ബു","വ്യാ","വെ","ശ","ഞാ"].map(w=>`<div class="dy-wd">${w}</div>`).join("");
+  for(let i=0;i<lead;i++)g+=`<div class="dy-c out"></div>`;
+  for(let d=1;d<=days;d++){const k=ymd(new Date(y,m,d));
+    const dots=[1,2,3,4].map(sl=>dy.rows[`${k}|${sl}`]).filter(Boolean).map(r=>`<i style="--c:${DST[r.status][2]}"></i>`).join("");
+    g+=`<button class="dy-c ${k===today?"today":""} ${k===dy.sel?"sel":""}" data-dyday="${k}">${d}<span class="dy-dots">${dots}</span></button>`;}
+  const selD=new Date(dy.sel+"T00:00:00");
+  const docSel=isAdmin()&&doctors().length>1?`<select id="dydoc">${doctors().map(d=>`<option value="${d.user_id}" ${d.user_id===dy.doc?"selected":""}>${esc(d.display_name)}</option>`).join("")}</select>`:"";
+  $("#diary").innerHTML=`<div class="dy-wrap"><div class="dy-head"><button data-dyback aria-label="Back">←</button><b>📔 ഡയറി</b>${docSel}<button data-dyquick aria-label="New idea" style="font-size:20px">💡</button></div>
+    <div class="dy-month"><button data-dym="-1">◀</button><b>${first.toLocaleDateString("ml-IN",{month:"long"})} ${y}</b><button data-dym="1">▶</button></div>
+    <div class="dy-grid">${g}</div>
+    <div class="dy-day"><h3>${selD.toLocaleDateString("ml-IN",{weekday:"long"})} · ${dmy(dy.sel)}${dy.sel===today?" · ഇന്ന്":""}</h3>
+    ${loading?`<div class="empty">⏳</div>`:[1,2,3,4].map(slotHtml).join("")+(freeSlot(dy.sel)?`<button class="dy-empty" data-dynew>+ ചേർക്കുക (ഐഡിയ / ലിങ്ക്)</button>`:"")}</div></div>`;
+}
+function slotHtml(sl){
+  const r=dy.rows[`${dy.sel}|${sl}`];
+  if(!r)return "";
+  const [ic,name,col]=r.link?PL[platOf(r.link)]:["💡","ഐഡിയ","#d08a00"];
+  const lv=r.video_id&&videos.find(x=>x.id===r.video_id);
+  const track=r.video_id
+    ?(lv?`<button class="dy-done" data-dyvid="${lv.id}" style="width:100%;border:0">🎬 ട്രാക്കറിൽ: <b style="color:${STAGES[lv.stage].c}">${STAGES[lv.stage].ml}</b> ›</button>`:`<div class="dy-done">✓ ട്രാക്കറിൽ ചേർത്തു</div>`)
+    :`<button class="btn" data-dytrack="${sl}">🎬 ട്രാക്കറിൽ ചേർക്കുക (റെക്കോർഡ് ചെയ്താൽ)</button>`;
+  return `<div class="dy-slot" style="--c:${col}">
+    <div class="dy-top"><span class="dy-pl">${ic} ${name}</span><span class="dy-kind"></span><button class="lnk" data-dyedit="${sl}">✏️ തുറക്കുക</button></div>
+    <div class="dy-tap" data-dyedit="${sl}">${r.topic?`<div class="dy-topic">${esc(r.topic)}</div>`:""}${r.notes?`<div class="dy-notes">${esc(r.notes)}</div>`:""}</div>
+    ${r.link?`<a class="dy-open" href="${esc(r.link)}" target="_blank" rel="noopener">▶ വീഡിയോ കാണുക</a>`:""}
+    <div class="dy-st">${Object.entries(DST).map(([k,[i,l]])=>`<button class="${r.status===k?"on":""}" data-dyst="${sl}:${k}">${i} ${l}</button>`).join("")}</div>
+    ${track}
+  </div>`;
+}
+// save to a day (possibly another day/month); moves the entry if the date changed
+async function dyPut(sl,day,patch){
+  const old=sl?dy.rows[`${dy.sel}|${sl}`]:null;
+  if(!old||day!==dy.sel){
+    const {data:taken,error:e1}=await sb.from("vt_diary").select("slot").eq("doctor_id",dy.doc).eq("day",day);
+    if(e1){toast(errMsg(e1),true);return false;}
+    const used=new Set(taken.map(x=>x.slot)),free=[1,2,3,4].find(n=>!used.has(n));
+    if(!free){toast("ആ ദിവസം 4 എണ്ണം ആയി. വേറെ ദിവസം തിരഞ്ഞെടുക്കൂ",true);return false;}
+    const row={doctor_id:dy.doc,day,slot:free,link:null,topic:null,notes:null,status:"planned",kind:"video",video_id:null,is_idea:false,...(old?{status:old.status,kind:old.kind,video_id:old.video_id}:{}),...patch,updated_at:new Date().toISOString()};
+    const {data,error}=await sb.from("vt_diary").insert(row).select(DYCOLS).single();
+    if(error){toast(errMsg(error),true);return false;}
+    if(old){await sb.from("vt_diary").delete().eq("id",old.id);delete dy.rows[`${dy.sel}|${sl}`];}
+    if(dy.key&&dy.key.endsWith("|"+day.slice(0,7)+"-01"))dy.rows[`${day}|${free}`]=data;
+    toast(day===dy.sel?"✔ സേവ് ചെയ്തു":`✔ ${dmy(day)}-ലേക്ക് ചേർത്തു`);
+    diaryTodayCount();return true;
+  }
+  return dySave(sl,patch);
+}
+async function dySave(sl,patch,quiet){
+  const r=dy.rows[`${dy.sel}|${sl}`]||{};
+  const row={doctor_id:dy.doc,day:dy.sel,slot:sl,link:r.link??null,topic:r.topic??null,notes:r.notes??null,status:r.status||"planned",kind:r.kind||"video",video_id:r.video_id??null,is_idea:!!r.is_idea,...patch,updated_at:new Date().toISOString()};
+  const {data,error}=await sb.from("vt_diary").upsert(row,{onConflict:"doctor_id,day,slot"}).select(DYCOLS).single();
+  if(error){toast(errMsg(error),true);return false;}
+  dy.rows[`${data.day}|${data.slot}`]=data;if(!quiet)toast("✔ സേവ് ചെയ്തു");return true;
+}
+
+/* ---- notepad: one plain text box. 1st line = topic, any link = link, rest = notes ---- */
+function parsePad(txt){
+  const m=txt.match(/https?:\/\/[^\s<>"']+/i);
+  const link=m?m[0].replace(/[).,]+$/,""):null;
+  let rest=link?txt.replace(m[0],""):txt;
+  const lines=rest.split("\n").map(s=>s.replace(/\s+$/,""));
+  while(lines.length&&!lines[0].trim())lines.shift();
+  const topic=(lines.shift()||"").trim().slice(0,200)||null;
+  const notes=lines.join("\n").replace(/^\s*\n+/,"").replace(/\n{3,}/g,"\n\n").trim()||null;
+  return {link,topic,notes};
+}
+function padText(r){return [r.topic,r.link,r.notes].filter(Boolean).join("\n");}
+let pad=null;
+function dyEdit(sl,_t,atDay){
+  const r=sl?dy.rows[`${dy.sel}|${sl}`]||{}:{};
+  pad={sl,day:atDay||dy.sel||ymd(new Date())};
+  const el=$("#pad");
+  el.innerHTML=`<div class="pad-head"><button data-padx aria-label="Back">←</button>
+      <label class="pad-date">📅 <span id="padd">${dmy(pad.day)}</span><input type="date" id="padi" value="${pad.day}"></label>
+      <button class="pad-save" data-pads>സേവ്</button></div>
+    <div class="pad-hint" id="padh"></div>
+    <textarea id="padt" placeholder="ഇവിടെ എഴുതൂ...&#10;&#10;ആദ്യ വരി വിഷയം ആകും.&#10;ലിങ്ക് paste ചെയ്താൽ അത് ലിങ്ക് ആയി എടുക്കും.&#10;ബാക്കി എല്ലാം നോട്ട്സ്.">${esc(padText(r))}</textarea>
+    <div class="pad-foot"><button data-padc>📋 Copy</button>${r.id?`<button data-padd style="color:var(--red)">🗑 കളയുക</button>`:""}</div>`;
+  el.classList.remove("hide");history.pushState({pad:1},"");
+  const ta=$("#padt");padHint();ta.addEventListener("input",padHint);
+  setTimeout(()=>{ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);},80);
+}
+function padHint(){const p=parsePad($("#padt").value);
+  $("#padh").innerHTML=p.link?`${PL[platOf(p.link)][0]} ${PL[platOf(p.link)][1]} ലിങ്ക് കിട്ടി`:(p.topic?"💡 ഐഡിയ":"");}
+function closePad(){$("#pad").classList.add("hide");$("#pad").innerHTML="";pad=null;}
+// back button / സേവ് both save; returns false (pad stays open) if saving failed
+async function savePad(){
+  if(!pad)return true;if(pad.deleted){closePad();return true;}
+  const p=parsePad($("#padt").value);
+  if(!p.link&&!p.topic){closePad();return true;} // empty: nothing to save
+  const b=$("#pad [data-pads]");if(b)b.disabled=true;
+  const ok=await dyPut(pad.sl,pad.day,{link:p.link,topic:p.topic,notes:p.notes,is_idea:!p.link});
+  if(!ok){if(b)b.disabled=false;return false;}
+  closePad();if(!$("#diary").classList.contains("hide"))renderDiary();return true;
+}
+$("#pad").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.pads!==undefined){history.back();return;}
+  if(d.padx!==undefined){history.back();return;}
+  if(d.padc!==undefined){const t=$("#padt").value.trim();if(t&&await copyText(t))toast("📋 Copied");return;}
+  if(d.padd!==undefined){if(!confirm("ഇത് കളയണോ?"))return;const r=dy.rows[`${dy.sel}|${pad.sl}`];
+    const {error}=await sb.from("vt_diary").delete().eq("id",r.id);if(error)return toast(errMsg(error),true);
+    delete dy.rows[`${dy.sel}|${pad.sl}`];pad.deleted=true;renderDiary();diaryTodayCount();history.back();}
+});
+$("#pad").addEventListener("change",e=>{if(e.target.id==="padi"&&e.target.value){pad.day=e.target.value;$("#padd").textContent=dmy(pad.day);}});
+
+$("#diary").addEventListener("click",async e=>{
+  const b=e.target.closest("button,[data-dyedit]");if(!b)return;const d=b.dataset;
+  if(d.dyback!==undefined){history.back();return;}
+  if(d.dym){dy.month=new Date(dy.month.getFullYear(),dy.month.getMonth()+(+d.dym),1);
+    const t=new Date();dy.sel=dy.month.getMonth()===t.getMonth()&&dy.month.getFullYear()===t.getFullYear()?ymd(t):ymd(dy.month);return loadDiary();}
+  if(d.dyday){dy.sel=d.dyday;return renderDiary();}
+  if(d.dyedit)return dyEdit(+d.dyedit);
+  if(d.dynew!==undefined)return dyEdit(0);
+  if(d.dyquick!==undefined)return quickIdea();
+  if(d.dyst){const [sl,st]=d.dyst.split(":");await dySave(+sl,{status:st},true);return renderDiary();}
+  if(d.dyvid){openId=d.dyvid;history.back();setTimeout(()=>{render();document.getElementById("bar-"+openId)?.scrollIntoView({block:"center"});},120);return;}
+  if(d.dytrack){const sl=+d.dytrack,r=dy.rows[`${dy.sel}|${sl}`],day=dy.sel,doc=dy.doc;
+    addForm({title:r.topic||"",kind:r.kind,doctor:doc,onDone:async vid=>{
+      await sb.from("vt_diary").update({video_id:vid,status:"recorded",updated_at:new Date().toISOString()}).eq("doctor_id",doc).eq("day",day).eq("slot",sl);
+      dy.key=null;loadDiary(true);}});
+    return;}
+});
+$("#diary").addEventListener("change",e=>{if(e.target.id==="dydoc"){dy.doc=e.target.value;dy.key=null;loadDiary();}});
+
+/* ---------- EDITOR DAILY TASKS ---------- */
+let carousels=[],carTab="pending";
+let tasks=[],duties=[],streak=0,tkOpen=null,plan=null;
+/* today's upload plan: one doctor's long video (YouTube + Facebook) + the other doctor's reel */
+function planCard(){
+  if(!plan||!plan.day)return "";
+  const row=(vid,doc,reel)=>{
+    const v=vid&&videos.find(x=>x.id===vid),lbl=reel?"🎞️ റീൽ":"🎬 ലോങ് വീഡിയോ";
+    if(!v)return `<div class="prow miss" style="--k:${reel?"#c13584":"#2f6fd6"}"><div class="pk">${lbl} · ${esc(nameOf(doc))}</div><div class="pt">⚠️ റെഡിയായത് ഇല്ല</div><small>ഡോക്ടറെ notification വഴി അറിയിക്കും (രാവിലെ 9 മണി)</small></div>`;
+    const pf=reel?[["yt_at","YouTube"],["fb_at","Facebook"],["ig_at","Instagram"]]:[["yt_at","YouTube"],["fb_at","Facebook വീഡിയോ"]];
+    const all=pf.every(([f])=>v[f]);
+    return `<button class="prow ${all?"ok":""}" style="--k:${reel?"#c13584":"#2f6fd6"}" data-open="${v.id}"><div class="pk">${lbl} · ${esc(nameOf(doc))}</div><div class="pt">${all?"✅ ":""}${vnoTag(v)}${esc(v.title)}</div><div class="pp">${pf.map(([f,l])=>`<span class="${v[f]?"on":""}">${v[f]?"✓":"○"} ${l}</span>`).join("")}</div></button>`;
+  };
+  if(planOpen===null)planOpen=isUploader();
+  const show=d=>!view.doctor||d===view.doctor;
+  const todayI=new Date(Date.now()+5.5*36e5).toISOString().slice(0,10);
+  const cq=carousels.filter(c=>!carDone(c)).sort((a,b)=>a.day>b.day?1:a.day<b.day?-1:new Date(a.created_at)-new Date(b.created_at))[0];
+  const carRow=cq&&cq.day<=todayI?`<button class="prow" style="--k:#e08a00" data-cargo><div class="pk">📸 കാരൗസൽ${cq.day<todayI?" · വൈകി":""}</div><div class="pt">${esc(cq.title)}</div><div class="pp">${[["ig_at","Instagram"],["fb_at","Facebook"],["yt_at","YouTube Community"]].map(([f,l])=>`<span class="${cq[f]?"on":""}">${cq[f]?"✓":"○"} ${l}</span>`).join("")}</div></button>`:`<div class="prow miss" style="--k:#e08a00"><div class="pk">📸 കാരൗസൽ</div><div class="pt">ഇന്നത്തേത് ഇല്ല</div></div>`;
+  const rows=(show(plan.long_doctor)?row(plan.long_video,plan.long_doctor,false):"")+(show(plan.reel_doctor)?row(plan.reel_video,plan.reel_doctor,true):"")+(view.doctor?"":carRow);
+  return `<div class="plan"><button class="planh" data-planfold><b>📅 ഇന്ന് അപ്‌ലോഡ് ചെയ്യാനുള്ളത് <small>${fmt(plan.day)}</small></b><span>${planOpen?"▲":"▼"}</span></button>${planOpen?rows||`<div class="cempty">ഒന്നുമില്ല</div>`:""}</div>`;
+}
+const SRC_ML={none:"പൊതുവായത് (വീഡിയോ ഇല്ല)",reel_edit:"പെൻഡിങ് റീൽ എഡിറ്റ്",long_edit:"പെൻഡിങ് ലോങ് വീഡിയോ എഡിറ്റ്",reel_assets:"റീൽ തമ്പ്നെയിൽ & SEO",long_assets:"ലോങ് വീഡിയോ തമ്പ്നെയിൽ & SEO"};
+const dutyOf=t=>duties.find(d=>d.id===t.duty_id)||{name:"ജോലി",emoji:"📌"};
+function tasksCard(){
+  if(tkOpen===null)tkOpen=isEditor();
+  const dn=tasks.filter(t=>t.done).length,tot=tasks.length,pct=Math.round(dn*100/tot),can=isEditor()||isAdmin();
+  const title=isEditor()?"📋 ഇന്നത്തെ ജോലി":"📋 എഡിറ്ററുടെ ഇന്നത്തെ ജോലി";
+  let h=`<div class="tk-card ${tkOpen?"":"fold"}"><button class="tk-head" data-tkfold><b>${title}</b><span class="tk-n">${dn}/${tot}${dn===tot?" 🏆":""}</span><svg class="tk-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="tk-bar"><i style="width:${pct}%"></i></div>
+    <div class="tk-sub"><span>${dn===tot?"എല്ലാം കഴിഞ്ഞു! 🎉":`${tot-dn} എണ്ണം കൂടി`}</span><span>${streak?`🔥 ${streak} ദിവസം തുടർച്ചയായി`:""}</span></div>`;
+  if(tkOpen){
+    h+=tasks.map(t=>{const du=dutyOf(t);
+      return `<div class="tk ${t.done?"done":""} ${can?"":"tk-ro"}" ${can?`data-tk="${t.id}" role="button"`:""}><span class="bx">${t.done?"✓":""}</span>
+        <span class="tt"><b>${du.emoji} ${esc(du.name)}</b>${t.title?`<small>${esc(t.title)}</small>`:""}</span>
+        ${t.video_id&&videos.some(v=>v.id===t.video_id)?`<button class="go" data-tkopen="${t.video_id}" aria-label="Open">›</button>`:""}</div>`;}).join("");
+    if(vt_canPlan())h+=`<div class="tk-foot"><button class="btn sec" data-duties>⚙️ ഡ്യൂട്ടികൾ & എണ്ണം</button></div>`;
+  }
+  return h+`</div>`;
+}
+const vt_canPlan=()=>isAdmin();
+const CHEERS=["അടിപൊളി! 👏","സൂപ്പർ വർക്ക്! 💪","കിടിലൻ! 🔥","നന്നായി ചെയ്തു! ⭐","ഒരെണ്ണം കൂടി കഴിഞ്ഞു! 🚀","ഗംഭീരം! 🙌"];
+async function tickTask(id,el){
+  const t=tasks.find(x=>x.id===id);if(!t||!(isEditor()||isAdmin()))return;
+  const to=!t.done;if(!to&&!confirm("ഈ ടിക്ക് മാറ്റണോ?"))return;
+  t.done=to;render(); // instant feedback
+  const {data,error}=await sb.rpc("vt_task_done",{p_id:id,p_done:to});
+  if(error){t.done=!to;render();return toast(errMsg(error),true);}
+  streak=data.streak;render();
+  if(to)celebrate(dutyOf(t),data);
+  if(to&&data.done===data.total)api("vt-push",{action:"tasks_done"}).catch(()=>{});
+}
+function chime(big){try{const a=new (window.AudioContext||window.webkitAudioContext)();
+  (big?[523,659,784,1047]:[659,988]).forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type="triangle";o.frequency.value=f;o.connect(g);g.connect(a.destination);
+    const t0=a.currentTime+i*0.11;g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.25,t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+0.35);o.start(t0);o.stop(t0+0.4);});}catch{}}
+function celebrate(du,r){
+  const all=r.done===r.total;
+  document.getElementById("cele")?.remove();
+  const el=document.createElement("div");el.id="cele";
+  const cols=["#1f9d63","#7ed957","#ffcc33","#ff6b6b","#4d9de0","#c13584","#ff9f1c"];
+  let conf="";for(let i=0;i<(all?90:45);i++)conf+=`<i class="cf" style="left:${Math.random()*100}vw;background:${cols[i%cols.length]};animation-duration:${1.6+Math.random()*1.8}s;animation-delay:${Math.random()*.5}s;transform:rotate(${Math.random()*360}deg)"></i>`;
+  el.innerHTML=conf+`<div class="cbox"><div class="cbig">${all?"🏆":"🎉"}</div>
+    <h2>${all?"ഇന്നത്തെ ജോലി മുഴുവൻ തീർത്തു!":"Congratulations!"}</h2>
+    <p style="color:var(--mut);font-size:13.5px">${du.emoji} ${esc(du.name)} ✓</p>
+    <div class="cprog"><i style="width:${Math.round((r.done-1)*100/r.total)}%"></i></div>
+    <p style="font-weight:800">${r.done}/${r.total} കഴിഞ്ഞു</p>
+    ${r.streak?`<p style="margin-top:10px;font-weight:800">🔥 ${r.streak} ദിവസം തുടർച്ചയായി എല്ലാം തീർത്തു</p>`:""}
+    <p style="color:var(--mut);font-size:12px;margin-top:12px">തൊട്ടാൽ അടയും</p></div>`;
+  document.body.appendChild(el);
+  requestAnimationFrame(()=>{const b=el.querySelector(".cprog i");if(b)b.style.width=Math.round(r.done*100/r.total)+"%";});
+  chime(all);try{navigator.vibrate&&navigator.vibrate(all?[80,60,80,60,200]:[60,40,90]);}catch{}
+  const close=()=>el.remove();el.onclick=close;setTimeout(close,all?6000:3200);
+}
+function dutiesForm(){
+  const row=d=>`<div class="du-row ${d.active?"":"off"}"><div class="nm">${d.emoji} ${esc(d.name)}<small>${SRC_ML[d.source]||""}</small></div>
+    <div class="step"><button data-dstep="${d.id}:-1">−</button><b>${d.active?d.per_day:0}</b><button data-dstep="${d.id}:1">+</button></div>
+    <button class="lnk" data-doff="${d.id}">${d.active?"🗑":"↩"}</button></div>`;
+  modal(`<h3>⚙️ എഡിറ്ററുടെ ഡ്യൂട്ടികൾ</h3><div class="note">ഓരോ ഡ്യൂട്ടിയും ഒരു ദിവസം എത്ര എണ്ണം എന്ന് സെറ്റ് ചെയ്യൂ. പെൻഡിങ് വർക്കിൽ നിന്ന് പഴയത് ആദ്യം എന്ന ക്രമത്തിൽ ആപ്പ് തനിയെ എടുത്ത് ടാസ്ക് ആക്കും.</div>
+    <div id="dulist">${duties.map(row).join("")}</div>
+    <div class="sech" style="margin-top:14px">+ പുതിയ ഡ്യൂട്ടി</div>
+    <div class="dy-row"><input id="dne" maxlength="4" value="📌" style="width:52px;text-align:center;padding:10px;border:1.5px solid var(--line);border-radius:10px"><input id="dnn" maxlength="80" placeholder="ഉദാ: സ്റ്റോറി പോസ്റ്റർ" style="flex:1;padding:10px;border:1.5px solid var(--line);border-radius:10px"></div>
+    <label class="fld" style="margin-top:8px"><span>പെൻഡിങ് വർക്കിൽ നിന്ന് എടുക്കേണ്ടത്</span><select id="dns">${Object.entries(SRC_ML).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label>
+    <div class="mrow"><button class="btn sec" data-close>അടയ്ക്കുക</button><button class="btn" id="dnadd">ചേർക്കുക</button></div>`);
+  const box=$("#mbox");
+  const upd=async(id,patch)=>{const {error}=await sb.from("vt_duties").update({...patch,updated_at:new Date().toISOString()}).eq("id",id);if(error){toast(errMsg(error),true);return false;}
+    Object.assign(duties.find(x=>x.id===id),patch);$("#dulist").innerHTML=duties.map(row).join("");return true;};
+  box.onclick=async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+    if(d.dstep){const [id,dl]=d.dstep.split(":"),du=duties.find(x=>x.id===id);const n=Math.max(0,Math.min(20,(du.active?du.per_day:0)+(+dl)));await upd(id,{per_day:n,active:true});}
+    if(d.doff){const du=duties.find(x=>x.id===d.doff);if(du.active&&!confirm(`"${du.name}" ഒഴിവാക്കണോ?`))return;await upd(du.id,{active:!du.active});}
+  };
+  $("#dnadd").onclick=async()=>{const name=$("#dnn").value.trim();if(!name)return toast("പേര് എഴുതൂ",true);
+    const {data,error}=await sb.from("vt_duties").insert({name,emoji:$("#dne").value.trim()||"📌",source:$("#dns").value,per_day:1,sort:Math.max(0,...duties.map(x=>x.sort))+1}).select("id,name,emoji,source,per_day,sort,active").single();
+    if(error)return toast(errMsg(error),true);duties.push(data);$("#dulist").innerHTML=duties.map(row).join("");$("#dnn").value="";toast("✔ ചേർത്തു");};
+  // when the sheet closes, rebuild today's tasks from the new counts
+  const mo=new MutationObserver(()=>{if($("#modal").classList.contains("hide")){mo.disconnect();box.onclick=null;load(true);}});
+  mo.observe($("#modal"),{attributes:true,attributeFilter:["class"]});
+}
+
+/* ---------- DOCTOR'S BRIEF FOR THE EDITOR ---------- */
+const canBrief=v=>v.stage!=="done"&&(isAdmin()||v.doctor_id===me.user_id||v.created_by===me.user_id);
+const briefDefs=v=>[["brief_thumb",isReel(v)?"🖼️ തമ്പ്നെയിൽ കണ്ടന്റ്":"▶ YouTube തമ്പ്നെയിൽ കണ്ടന്റ്"],["brief_caption","✍️ ക്യാപ്ഷൻ"],
+  ...(isReel(v)?[]:[["brief_fb","f FB വീഡിയോ കണ്ടന്റ്"],["brief_fb_thumb","f FB തമ്പ്നെയിൽ കണ്ടന്റ്"]])];
+/* ask the owner to write a brief field (non-owner doctors) */
+const ASKF={brief_thumb:"thumb",brief_caption:"caption",brief_fb:"fb",brief_fb_thumb:"fb_thumb"};
+const askLabel=(k,reel)=>({thumb:reel?"തമ്പ്നെയിൽ":"YouTube തമ്പ്നെയിൽ",caption:"ക്യാപ്ഷൻ",fb:"FB വീഡിയോ കണ്ടന്റ്",fb_thumb:"FB തമ്പ്നെയിൽ"})[k];
+const canAsk=()=>!!me&&me.role==="doctor"&&!isAdmin();
+const askBtn=(k,on)=>canAsk()?`<button type="button" class="askb ${on?"on":""}" data-askk="${k}">🙋 ${on?"ഓണർ ചേർക്കും ✓":"ഓണറോട്"}</button>`:"";
+// wire the toggles inside the open modal; returns a getter for the chosen keys
+function wireAsk(start,fieldOf){
+  const set=new Set(start||[]);
+  const paint=b=>{const k=b.dataset.askk,on=set.has(k),ta=$("#"+fieldOf[k]);b.classList.toggle("on",on);b.textContent=on?"🙋 ഓണർ ചേർക്കും ✓":"🙋 ഓണറോട്";
+    if(ta){ta.disabled=on;ta.classList.toggle("asked",on);if(on)ta.value="";ta.placeholder=on?"ഓണർ ചേർക്കും":(ta.dataset.ph||"");}};
+  $("#mbox").querySelectorAll("[data-askk]").forEach(b=>{const ta=$("#"+fieldOf[b.dataset.askk]);if(ta)ta.dataset.ph=ta.placeholder||"";paint(b);
+    b.onclick=e=>{e.preventDefault();const k=b.dataset.askk;set.has(k)?set.delete(k):set.add(k);paint(b);};});
+  return ()=>[...set];
+}
+async function saveAsk(id,keys,before){
+  const {data,error}=await sb.rpc("vt_ask_owner",{p_id:id,p_fields:keys});
+  if(error)return toast(errMsg(error),true);
+  if((data||[]).some(k=>!(before||[]).includes(k)))api("vt-push",{action:"ask_owner",video_id:id}).catch(()=>{});
+}
+function askCard(){
+  const list=videos.filter(v=>v.stage!=="done"&&(v.brief_ask||[]).length);
+  if(!list.length)return "";
+  return `<div class="askcard"><b>🙋 നിങ്ങൾ ചേർക്കേണ്ടവ (${list.length})</b>${list.map(v=>`<button class="askrow" data-brief="${v.id}"><span class="t">${esc(v.title)}</span><small>${v.brief_ask.map(k=>askLabel(k,isReel(v))).join(", ")} · ${esc(nameOf(v.doctor_id))}</small></button>`).join("")}</div>`;
+}
+function briefHtml(v){
+  const ask=(v.brief_ask||[]).length?`<div class="askline">🙋 ഓണർ ചേർക്കും: ${v.brief_ask.map(k=>askLabel(k,isReel(v))).join(", ")}${isAdmin()&&v.stage!=="done"?` <button class="lnk" data-brief="${v.id}">✏️ ഇപ്പോൾ ചേർക്കുക</button>`:""}</div>`:"";
+  return briefCore(v)+ask;
+}
+function briefCore(v){
+  const items=briefDefs(v).filter(([f])=>v[f]);
+  if(!items.length)return canBrief(v)?`<button class="asset" data-brief="${v.id}" style="border-color:#f0d9a8;background:#fffaf0"><span class="al">📝 എഡിറ്റർക്കുള്ള നിർദ്ദേശം ചേർക്കുക</span></button>`:"";
+  return `<div class="brief"><div class="brh"><b>📝 ഡോക്ടറുടെ നിർദ്ദേശം</b>${canBrief(v)?`<button class="lnk" data-brief="${v.id}">✏️ മാറ്റുക</button>`:""}</div>
+    ${items.map(([f,l])=>`<div class="bri"><div class="cpl"><span>${l}</span><button class="cbtn" data-bcopy="${v.id}:${f}">📋 Copy</button></div><div class="cpt">${esc(v[f])}</div></div>`).join("")}</div>`;
+}
+function briefForm(v){
+  if(!v)return;
+  const edit=canBrief(v),noteEdit=canName(v)&&v.stage!=="done";
+  const ro=t=>`<div class="note" style="white-space:pre-wrap">${t?esc(t):"—"}</div>`;
+  const canEd=canVno()||canName(v);
+  modal(`<div class="phead"><span class="cav ${cavCls(v)}">${v.video_no?esc(v.video_no):"–"}</span><span class="pn" id="pf-name"><b>${esc(v.title)}</b><small>${esc(nameOf(v.doctor_id))} · ${isReel(v)?"റീൽ":"വീഡിയോ"} · ${STAGES[v.stage].ml}</small></span>${canEd?`<button class="kebab" id="pf-menu" aria-label="തിരുത്തുക">⋮</button>`:""}</div>
+    ${briefDefs(v).map(([f,l])=>{const asked=(v.brief_ask||[]).includes(ASKF[f]);return `<div class="fld"><span class="fl">${l}${isAdmin()&&asked?` <em class="askedtag">🙋 ചോദിച്ചത്</em>`:""}${edit?askBtn(ASKF[f],asked):""}</span>${edit?`<textarea id="bf-${f}" rows="${f.endsWith("thumb")?2:3}">${esc(v[f]||"")}</textarea>`:ro(v[f])}</div>`;}).join("")}
+    <div class="fld"><span class="fl">📌 മറ്റുള്ളവ</span>${noteEdit?`<textarea id="bf-note" rows="3">${esc(v.note||"")}</textarea>`:ro(v.note)}</div>
+    ${linksRow(v)}
+    ${canAttach(v)||hasAssets(v)?`<button class="btn sec" id="pf-assets">📎 തമ്പ്നെയിൽ ഫോട്ടോ & SEO</button>`:""}
+    <div class="mrow"><button class="btn sec" data-close>അടയ്ക്കുക</button>${edit||noteEdit?`<button class="btn" id="bfsave">സേവ് ചെയ്യുക</button>`:""}</div>`);
+  if($("#pf-assets"))$("#pf-assets").onclick=()=>assetsForm(v);
+  if(canEd)$("#pf-menu").onclick=$("#pf-name").onclick=()=>videoMenu(v);
+  if(!$("#bfsave"))return;
+  const getAsk=edit&&canAsk()?wireAsk(v.brief_ask,{thumb:"bf-brief_thumb",caption:"bf-brief_caption",fb:"bf-brief_fb",fb_thumb:"bf-brief_fb_thumb"}):null;
+  $("#bfsave").onclick=async()=>{
+    const g=f=>$("#bf-"+f)?.value||"";$("#bfsave").disabled=true;
+    const fail=e=>{$("#bfsave").disabled=false;toast(errMsg(e),true);};
+    if(edit){const {error}=await sb.rpc("vt_set_brief",{p_id:v.id,p_thumb:g("brief_thumb"),p_caption:g("brief_caption"),p_fb:g("brief_fb"),p_fb_thumb:g("brief_fb_thumb")});
+      if(error)return fail(error);if(getAsk)await saveAsk(v.id,getAsk(),v.brief_ask);}
+    if(noteEdit&&g("note").trim()!==(v.note||"").trim()){const {error}=await sb.rpc("vt_edit_video",{p_id:v.id,p_title:v.title,p_note:g("note")});if(error)return fail(error);}
+    closeModal();toast("✔ സേവ് ചെയ്തു");load(true);
+  };
+}
+
+/* ---------- MODALS ---------- */
+function modal(html){$("#mbox").innerHTML=html;if($("#modal").classList.contains("hide")&&!history.state?.m)history.pushState({...(history.state||{}),m:1},"");$("#modal").classList.remove("hide");}
+function hideModal(){$("#modal").classList.add("hide");$("#mbox").innerHTML="";}
+function closeModal(){if(history.state?.m){history.back();return;}hideModal();}
+$("#modal").addEventListener("click",e=>{if(e.target.hasAttribute("data-close"))closeModal();});
+
+function addForm(pre={}){
+  const docs=doctors(),pick=isAdmin()||isEditor();
+  const suggested=nextVno();
+  const def=pre.doctor||view.doctor||(me.role==="doctor"?me.user_id:docs[0]?.user_id);
+  const sel={telegram:true,system:false};
+  let kind=pre.kind||(kindF==="reel"?"reel":"video");
+  modal(`<h3>പുതിയത് ചേർക്കുക</h3>
+    <div class="fld"><span>ഇനം</span><div class="pick"><button data-kd="video" class="${kind==="video"?"on":""}">🎬 വീഡിയോ</button><button data-kd="reel" class="${kind==="reel"?"on":""}">🎞️ റീൽ</button></div></div>
+    ${canVno()?`<label class="fld"><span>🔢 വീഡിയോ നമ്പർ (അടുത്തത്, മാറ്റാം)</span><input id="vnew" maxlength="20" inputmode="numeric" value="${suggested}"></label>`:""}
+    <label class="fld"><span>പേര്</span><input id="vt" maxlength="140" placeholder="ഉദാ: പ്രോസ്റ്റേറ്റ് വീക്കം" value="${esc(pre.title||"")}"></label>
+    <div class="sech" style="margin-top:6px">📝 എഡിറ്റർക്കുള്ള വിവരങ്ങൾ <small style="color:var(--mut);font-weight:600">(വേണമെങ്കിൽ)</small></div>
+    <div class="fld"><span class="fl"><i id="b1l" style="font-style:normal">${kind==="reel"?"🖼️ തമ്പ്നെയിലിൽ വരേണ്ട കണ്ടന്റ്":"▶ YouTube തമ്പ്നെയിലിൽ വരേണ്ട കണ്ടന്റ്"}</i>${askBtn("thumb")}</span><textarea id="b1" rows="2" placeholder="ഉദാ: വലിയ അക്ഷരത്തിൽ: ഈ 3 ലക്ഷണങ്ങൾ ശ്രദ്ധിക്കൂ"></textarea></div>
+    <div class="fld"><span class="fl">✍️ ക്യാപ്ഷൻ${askBtn("caption")}</span><textarea id="b2" rows="3"></textarea></div>
+    <div id="bfb" style="${kind==="reel"?"display:none":""}">
+      <div class="fld"><span class="fl">f FB വീഡിയോക്കുള്ള കണ്ടന്റ്${askBtn("fb")}</span><textarea id="b3" rows="3"></textarea></div>
+      <div class="fld"><span class="fl">f FB തമ്പ്നെയിൽ കണ്ടന്റ്${askBtn("fb_thumb")}</span><textarea id="b4" rows="2"></textarea></div>
+    </div>
+    <div class="fld"><span>ഫയൽ എവിടെ? (രണ്ടും തിരഞ്ഞെടുക്കാം)</span><div class="pick"><button data-src="telegram" class="on">📁 Google Drive</button><button data-src="system">💻 System</button></div></div>
+    ${me.role==="doctor"||isAdmin()?`<div class="pick"><button data-direct>⏩ എഡിറ്റർ വേണ്ട, നേരിട്ട് അപ്‌ലോഡർക്ക് അയക്കുക</button></div>`:""}
+    ${pick?`<label class="fld"><span>ഡോക്ടർ</span><select id="vd">${docs.map(d=>`<option value="${d.user_id}" ${d.user_id===def?"selected":""}>${esc(d.display_name)}</option>`).join("")}</select></label>`:""}
+    <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="vsave">ചേർക്കുക</button></div>`);
+  $("#mbox").querySelectorAll("[data-src]").forEach(b=>b.onclick=()=>{const k=b.dataset.src;sel[k]=!sel[k];if(!sel.telegram&&!sel.system)sel[k]=true;b.classList.toggle("on",sel[k]);});
+  $("#mbox").querySelectorAll("[data-kd]").forEach(b=>b.onclick=()=>{kind=b.dataset.kd;$("#mbox").querySelectorAll("[data-kd]").forEach(x=>x.classList.toggle("on",x.dataset.kd===kind));
+    $("#bfb").style.display=kind==="reel"?"none":"";$("#b1l").textContent=kind==="reel"?"🖼️ തമ്പ്നെയിലിൽ വരേണ്ട കണ്ടന്റ്":"▶ YouTube തമ്പ്നെയിലിൽ വരേണ്ട കണ്ടന്റ്";});
+  const getAsk=canAsk()?wireAsk([],{thumb:"b1",caption:"b2",fb:"b3",fb_thumb:"b4"}):null;
+  let direct=false;
+  const dBtn=$("#mbox").querySelector("[data-direct]");
+  if(dBtn)dBtn.onclick=()=>{direct=!direct;dBtn.classList.toggle("on",direct);};
+  setTimeout(()=>$("#vt").focus(),60);
+  $("#vsave").onclick=async()=>{
+    const title=$("#vt").value.trim();if(!title)return toast("പേര് എഴുതൂ",true);
+    if(videos.find(x=>x.stage!=="done"&&x.title.trim().toLowerCase()===title.toLowerCase())&&!confirm("ഇതേ പേരിൽ ഒരു വീഡിയോ ഉണ്ട്. എന്നാലും ചേർക്കണോ?"))return;
+    const num=($("#vnew")?.value||"").trim().replace(/^#/,"");
+    const dup=num&&videos.find(x=>(x.video_no||"").toLowerCase()===num.toLowerCase());
+    if(dup&&!confirm(`#${num} എന്ന നമ്പർ "${dup.title}" എന്ന വീഡിയോക്ക് ഉണ്ട്. എന്നാലും ഇതിനും ഇടണോ?`))return;
+    $("#vsave").disabled=true;
+    const {data,error}=await sb.rpc("vt_add_video",{p_title:title,p_doctor:$("#vd")?.value||def,p_source:sel.telegram&&sel.system?"both":sel.system?"system":"telegram",p_direct:direct,p_kind:kind});
+    if(error){toast(errMsg(error),true);$("#vsave").disabled=false;return;}
+    if(num&&num!==suggested){const r=await sb.rpc("vt_set_vno",{p_id:data,p_no:num});if(r.error)toast("നമ്പർ സേവ് ആയില്ല: "+errMsg(r.error),true);}
+    const br=["b1","b2","b3","b4"].map(id=>$("#"+id).value.trim());
+    if(br.some(Boolean)){const r2=await sb.rpc("vt_set_brief",{p_id:data,p_thumb:br[0],p_caption:br[1],p_fb:kind==="reel"?"":br[2],p_fb_thumb:kind==="reel"?"":br[3]});if(r2.error)toast("നിർദ്ദേശം സേവ് ആയില്ല: "+errMsg(r2.error),true);}
+    const ak=getAsk?getAsk().filter(k=>kind!=="reel"||["thumb","caption"].includes(k)):[];
+    if(ak.length)await saveAsk(data,ak,[]);
+    closeModal();toast(direct?"⏩ അപ്‌ലോഡർക്ക് അയച്ചു":"✔ എഡിറ്റർക്ക് അയച്ചു");notify(data,direct?"ready":"new");if(pre.onDone)pre.onDone(data);
+    let vn=num;if(!vn){const q=await sb.from("videos").select("video_no").eq("id",data).single();vn=q.data?.video_no||"";}
+    saveNameModal(vn,title);load(true);
+  };
+}
+function saveNameModal(no,title){
+  const line=`Video ${no||"?"}: ${title}`;
+  modal(`<h3>💾 ഈ പേരിൽ തന്നെ വീഡിയോ സേവ് ചെയ്യൂ</h3><div class="svline"><b>${esc(line)}</b><button class="btn" id="svcp" style="width:auto;padding:9px 14px">📋 Copy</button></div><div class="mrow"><button class="btn" data-close>ശരി</button></div>`);
+  $("#svcp").onclick=async e=>{if(await copyText(line)){e.target.textContent="✓ Copied";}else toast("Copy ആയില്ല",true);};
+}
+const canName=v=>isAdmin()||v.doctor_id===me.user_id||v.created_by===me.user_id;
+function videoMenu(v){
+  const locked=["ready","done"].includes(v.stage),canDel=isAdmin()||(v.doctor_id===me.user_id&&v.stage==="new");
+  modal(`<h3>✏️ വീഡിയോ തിരുത്തുക</h3>
+    ${canVno()?`<label class="fld"><span>🔢 വീഡിയോ നമ്പർ</span><input id="en" maxlength="20" inputmode="numeric" value="${esc(v.video_no||"")}"></label>`:""}
+    ${canName(v)?`<label class="fld"><span>പേര്</span><input id="et" maxlength="140" value="${esc(v.title)}"></label>`:""}
+    ${isAdmin()?`<label class="fld"><span>ഇനം</span><select id="ek" ${locked?"disabled":""}><option value="video" ${isReel(v)?"":"selected"}>🎬 വീഡിയോ</option><option value="reel" ${isReel(v)?"selected":""}>🎞️ റീൽ</option></select></label>
+    <label class="fld"><span>ഡോക്ടർ</span><select id="ed">${doctors().map(d=>`<option value="${d.user_id}" ${d.user_id===v.doctor_id?"selected":""}>${esc(d.display_name)}</option>`).join("")}</select></label>`:""}
+    ${isAdmin()?`<label class="fld"><span>🔗 ഈ വീഡിയോയുടെ Claude ചാറ്റ് ലിങ്ക്</span><input id="ecu" maxlength="500" placeholder="https://claude.ai/..." value="${esc(v.claude_url||"")}"></label>`:""}
+    <div class="mrow"><button class="btn sec" data-close>Cancel</button><button class="btn" id="esave">സേവ് ചെയ്യുക</button></div>
+    ${isAdmin()?`<label class="fld" style="margin-top:14px"><span>Stage</span><select id="es">${ORDER.map(st=>`<option value="${st}" ${st===v.stage?"selected":""}>${STAGES[st].ml}</option>`).join("")}</select></label><button class="btn sec" id="estage">Stage മാറ്റുക</button>`:""}
+    ${canDel?`<button class="btn" id="edel" style="background:var(--red);margin-top:14px">🗑 Delete</button>`:""}`);
+  $("#esave").onclick=async()=>{
+    const title=$("#et")?$("#et").value.trim():v.title,num=$("#en")?$("#en").value.trim().replace(/^#/,""):(v.video_no||"");
+    if(!title)return toast("പേര് എഴുതൂ",true);
+    const dup=num&&num!==(v.video_no||"")&&videos.find(x=>x.id!==v.id&&(x.video_no||"").toLowerCase()===num.toLowerCase());
+    if(dup&&!confirm(`#${num} എന്ന നമ്പർ "${dup.title}" എന്ന വീഡിയോക്ക് ഉണ്ട്. എന്നാലും ഇതിനും ഇടണോ?`))return;
+    const calls=[];
+    if(title!==v.title)calls.push(["vt_edit_video",{p_id:v.id,p_title:title,p_note:v.note}]);
+    if(num!==(v.video_no||""))calls.push(["vt_set_vno",{p_id:v.id,p_no:num}]);
+    if($("#ek")&&($("#ek").value!==(isReel(v)?"reel":"video")||$("#ed").value!==v.doctor_id))calls.push(["vt_set_kind_doctor",{p_id:v.id,p_kind:$("#ek").value,p_doctor:$("#ed").value}]);
+    if($("#ecu")&&$("#ecu").value.trim()!==(v.claude_url||""))calls.push(["vt_set_claude_url",{p_id:v.id,p_url:$("#ecu").value.trim()}]);
+    $("#esave").disabled=true;
+    for(const [fn,args] of calls){const {error}=await sb.rpc(fn,args);if(error){$("#esave").disabled=false;return toast(errMsg(error),true);}}
+    closeModal();toast("✔ സേവ് ചെയ്തു");load(true);
+  };
+  if($("#estage"))$("#estage").onclick=async()=>{closeModal();await setStage(v.id,$("#es").value);};
+  if($("#edel"))$("#edel").onclick=async()=>{if(!confirm("Delete ചെയ്യണോ?"))return;const fp=[v.yt_thumb_path,v.ig_thumb_path,v.fb_thumb_path].filter(Boolean);if(fp.length)await sb.storage.from(BUCKET).remove(fp).catch(()=>{});const cm=await sb.from("video_messages").select("media_path").eq("video_id",v.id).not("media_path","is",null);if(cm.data?.length)await sb.storage.from("vt-chat").remove(cm.data.map(m=>m.media_path)).catch(()=>{});const {error}=await sb.rpc("vt_delete_video",{p_id:v.id});if(error)return toast(errMsg(error),true);closeModal();openId=null;if(chatId===v.id)closeChat();load(true);};
+}
+function teamForm(){
+  const list=[...team].sort((a,b)=>(b.is_active-a.is_active)||a.role.localeCompare(b.role)||a.sort_order-b.sort_order);
+  modal(`<h3>Team & Logins</h3>
+    ${list.map(t=>`<div class="member ${t.is_active?"":"off"}"><div class="mi"><b>${esc(t.display_name)}</b><small>@${esc(t.username)}${t.is_active?"":" · Off"}</small></div><span class="rolechip">${ROLE_ML[t.role]}</span><button class="lnk" data-mem="${t.user_id}">മാറ്റുക</button></div>`).join("")}
+    <div class="lbl">പുതിയ ആൾ</div>
+    <label class="fld"><span>പേര്</span><input id="tn" placeholder="ഉദാ: Dr. Fathima Sahla"></label>
+    <label class="fld"><span>റോൾ</span><select id="tr"><option value="doctor">ഡോക്ടർ</option><option value="editor">എഡിറ്റർ</option><option value="uploader">അപ്‌ലോഡർ</option></select></label>
+    <label class="fld"><span>Username</span><input id="tu" autocapitalize="none"></label>
+    <label class="fld"><span>Password</span><input id="tp" autocapitalize="none"></label>
+    <div class="mrow"><button class="btn sec" data-close>Close</button><button class="btn" id="tadd">ചേർക്കുക</button></div>`);
+  $("#tadd").onclick=async()=>{$("#tadd").disabled=true;
+    try{await api("team-admin",{action:"create",display_name:$("#tn").value,role:$("#tr").value,username:$("#tu").value,password:$("#tp").value});toast("✔ ചേർത്തു");await load(true);teamForm();}
+    catch(e){toast(e.message,true);$("#tadd").disabled=false;}};
+  $("#mbox").querySelectorAll("[data-mem]").forEach(b=>b.onclick=()=>memberForm(team.find(t=>t.user_id===b.dataset.mem)));
+}
+function memberForm(t){
+  const self=t.user_id===me.user_id;
+  modal(`<h3>${esc(t.display_name)}</h3><div class="note">@${esc(t.username)} · ${ROLE_ML[t.role]}</div>
+    <label class="fld"><span>പേര്</span><input id="mn" value="${esc(t.display_name)}"></label>
+    ${self?"":`<label class="fld"><span>റോൾ</span><select id="mr">${["doctor","editor","uploader"].map(r=>`<option value="${r}" ${r===t.role?"selected":""}>${ROLE_ML[r]}</option>`).join("")}</select></label>`}
+    ${t.role==="doctor"?`<label class="fld"><span>ബട്ടൺ ക്രമം</span><input id="mo" type="number" value="${t.sort_order}"></label>`:""}
+    <div class="mrow"><button class="btn sec" id="mback">←</button><button class="btn" id="msave">Save</button></div>
+    <div class="lbl">പുതിയ Password</div><label class="fld"><input id="mp" autocapitalize="none"></label>
+    <button class="btn sec" id="mpw">Password മാറ്റുക</button>
+    ${self?"":`<button class="btn" id="mact" style="margin-top:10px;background:${t.is_active?"var(--red)":"var(--g3)"}">${t.is_active?"ലോഗിൻ ഓഫ് ആക്കുക":"വീണ്ടും ഓൺ ആക്കുക"}</button>`}`);
+  $("#mback").onclick=teamForm;
+  $("#msave").onclick=async()=>{try{await api("team-admin",{action:"update",user_id:t.user_id,display_name:$("#mn").value,role:$("#mr")?.value,sort_order:$("#mo")?.value});toast("Saved");await load(true);teamForm();}catch(e){toast(e.message,true);}};
+  $("#mpw").onclick=async()=>{try{await api("team-admin",{action:"password",user_id:t.user_id,password:$("#mp").value});toast("✔ Password മാറ്റി");$("#mp").value="";}catch(e){toast(e.message,true);}};
+  if($("#mact"))$("#mact").onclick=async()=>{if(!confirm("ഉറപ്പാണോ?"))return;try{await api("team-admin",{action:"update",user_id:t.user_id,is_active:!t.is_active});await load(true);teamForm();}catch(e){toast(e.message,true);}};
+}
+
+/* ---------- PUSH ---------- */
+let pushState="unknown"; // on | off | blocked | unsupported
+const b64=s=>{const p="=".repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)));};
+async function initPush(){
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)){pushState="unsupported";return updBell();}
+  try{
+    const reg=await navigator.serviceWorker.register("sw.js");
+    const sub=await reg.pushManager.getSubscription();
+    if(Notification.permission==="denied")pushState="blocked";
+    else if(sub&&Notification.permission==="granted"){pushState="on";api("vt-push",{action:"subscribe",subscription:sub.toJSON()}).catch(()=>{});}
+    else pushState="off";
+  }catch{pushState="unsupported";}
+  updBell();render();
+}
+function updBell(){$("#bellDot").classList.toggle("hide",pushState==="on"||pushState==="unsupported");}
+async function enablePush(){
+  if(pushState==="unsupported")return toast("ഈ ഫോണിൽ/ബ്രൗസറിൽ notification പറ്റില്ല. Chrome-ൽ തുറക്കൂ.",true);
+  if(pushState==="on"){try{await api("vt-push",{action:"test"});toast("Test notification അയച്ചു");}catch(e){toast(e.message,true);}return;}
+  const perm=await Notification.requestPermission();
+  if(perm!=="granted"){pushState="blocked";updBell();render();return toast("Notification ബ്ലോക്ക് ആണ്. Chrome settings-ൽ ഈ സൈറ്റിന് Allow കൊടുക്കൂ.",true);}
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    const {publicKey}=await api("vt-push",{action:"public_key"});
+    const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(publicKey)});
+    await api("vt-push",{action:"subscribe",subscription:sub.toJSON()});
+    pushState="on";updBell();render();
+    await api("vt-push",{action:"test"});toast("🔔 ഓൺ ആയി");
+  }catch(e){toast("Notification ഓൺ ആക്കാൻ പറ്റിയില്ല: "+e.message,true);}
+}
+
+/* ---------- MENU ---------- */
+const drawer=$("#drawer"),scrim=$("#scrim");
+async function loadNext(){
+  const el=$("#nextEdit");if(!el)return;
+  const {data,error}=await sb.from("vt_next_edit").select("*");if(error||!data){el.innerHTML="";return;}
+  const by={};data.forEach(r=>{(by[r.display_name]=by[r.display_name]||[]).push(r);});
+  const row=r=>{const k=r.kind==="reel"?"Reel":"Long";
+    if(r.waiting_stage)return `<div class="r w"><i>${k}</i><span>waiting: #${esc(r.waiting_on_video_no||"?")} (${esc(r.waiting_stage)})</span></div>`;
+    if(!r.video_id)return `<div class="r"><i>${k}</i><span>nothing pending</span></div>`;
+    return `<div class="r"><i>${k}</i><span>#${esc(r.video_no||"?")} ${esc(r.title)}</span></div>`;};
+  el.innerHTML="<b>Next to edit</b>"+Object.entries(by).map(([n,rs])=>`<div class="d">${esc(n)}</div>`+rs.sort((a,b)=>a.kind<b.kind?1:-1).map(row).join("")).join("");
+}
+const toggleDrawer=o=>{drawer.classList.toggle("open",o);scrim.classList.toggle("hide",!o);if(o)loadNext();};
+$("#menuBtn").onclick=()=>toggleDrawer(true);scrim.onclick=()=>toggleDrawer(false);
+drawer.addEventListener("click",async e=>{const g=e.target.closest("[data-go]")?.dataset.go;if(!g)return;toggleDrawer(false);
+  if(g==="jobs"){if(page!=="jobs")goPage("jobs");return;}if(g==="carousel"){if(page!=="carousel")goPage("carousel");return;}if(g==="bell")enablePush();if(g==="refresh"){await load();toast("Updated");}if(g==="diary")openDiary();if(g==="team")teamForm();
+  if(g==="logout"){if(!confirm("Logout ചെയ്യണോ?"))return;
+    try{const reg=await navigator.serviceWorker?.getRegistration();const sub=await reg?.pushManager.getSubscription();if(sub){await api("vt-push",{action:"unsubscribe",endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe();}}catch{}
+    await sb.auth.signOut();location.reload();}});
+$("#bellBtn").onclick=enablePush;$("#chatFab").onclick=()=>goPage("chat");
+$("#diaryBtn").onclick=()=>openDiary();$("#ideaBtn").onclick=()=>quickIdea();$("#fab").onclick=()=>addForm();
+start();
+</script>
+</body>
+</html>
