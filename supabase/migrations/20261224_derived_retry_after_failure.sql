@@ -1,0 +1,3 @@
+-- Applied via Supabase MCP (migration derived_retry_after_failure):
+-- trigger vt_release_derived_marker on video_messages: when a run posts 'Claude (ചെയ്യാൻ കഴിഞ്ഞില്ല)', the video's
+-- "FB ... തുടങ്ങി" marker gets the prefix 'മുടങ്ങിയ ശ്രമം: ', so the next hourly run retries instead of waiting 5 hours.
