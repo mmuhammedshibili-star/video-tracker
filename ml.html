@@ -446,6 +446,7 @@ function errMsg(e){const m=(e&&(e.message||e.error))||String(e);
   if(/not confirmed/.test(m))return "ഡോക്ടർ ഇതുവരെ കൺഫേം ചെയ്തിട്ടില്ല";
   if(/upload already/.test(m))return "അപ്‌ലോഡ് തുടങ്ങിക്കഴിഞ്ഞു";
   if(/not ready/.test(m))return "ഇത് അപ്‌ലോഡിന് റെഡിയായിട്ടില്ല";
+  if(/Waiting for player/.test(m))return LOCKMSG;
   if(/Not allowed/.test(m))return "ഇത് ചെയ്യാൻ പറ്റില്ല. Refresh ചെയ്യൂ.";
   if(/Failed to fetch|NetworkError/i.test(m))return "നെറ്റ് കണക്ഷൻ ഇല്ല";
   return m;}
@@ -535,7 +536,7 @@ async function checkForChanges(){
   if(data!==lastStamp)await load(true);
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me&&Date.now()-lastLoad>60000)checkForChanges();});
-const APP_VER="v3.32";
+const APP_VER="v3.33";
 async function chkVer(){try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const APP_VER="(v[\d.]+)"/);if(m&&m[1]!==APP_VER){toast("പുതിയ വേർഷൻ "+m[1]+" — റിഫ്രഷ് ചെയ്യുന്നു");setTimeout(()=>location.reload(),900);}}catch{}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkVer();});setTimeout(chkVer,4000);
 setInterval(()=>{if(!document.hidden)checkForChanges();},300000);
@@ -703,6 +704,9 @@ function bar(v){
   }
   return h+`</div>`;
 }
+/* a new version is made but not in the player yet: no confirming (the owner may after 2 hours) */
+const playLocked=v=>!!v.play_wait&&v.stage==="discussion"&&!(isAdmin()&&Date.now()-new Date(v.play_wait)>72e5);
+const LOCKMSG="🔒 പുതിയ വേർഷൻ പ്ലെയറിലേക്ക് വരുന്നു. ഇപ്പോൾ കാണുന്നത് പഴയതാണ്. എത്തിയാൽ കൺഫേം ചെയ്യാം.";
 const confirmBtn=(key,label,cls="")=>`<button class="big ${cls} ${armed===key?"armed":""}" data-arm="${key}">${armed===key?"✔ ഉറപ്പാണോ? ഒന്നുകൂടി അമർത്തുക":label}</button>`;
 const waitLine=t=>`<div class="wait">⏳ ${t}</div>`;
 const SRC={telegram:"📁 Google Drive",system:"💻 System",both:"📁 Google Drive + 💻 System"};
@@ -741,13 +745,13 @@ function bodyCore(v){
   }
   /* DOCTOR (incl. admin) */
   const mine=isDoctorOf(v);
-  const direct=(mine&&["new","editing","discussion","confirmed"].includes(st)&&writingFor!==v.id)?confirmBtn(`${v.id}:direct`,"⏩ നേരിട്ട് അപ്‌ലോഡർക്ക് അയക്കുക","skip"):"";
+  const direct=(mine&&!playLocked(v)&&["new","editing","discussion","confirmed"].includes(st)&&writingFor!==v.id)?confirmBtn(`${v.id}:direct`,"⏩ നേരിട്ട് അപ്‌ലോഡർക്ക് അയക്കുക","skip"):"";
   return doctorBody(v,st,mine)+direct;
 }
 function doctorBody(v,st,mine){
   if(st==="discussion"&&mine){
     if(writingFor===v.id)return changesList(v,false,true)+`<textarea class="cin" id="cin" placeholder="ഓരോ മാറ്റവും ഓരോ വരിയിൽ"></textarea><div class="row2"><button class="big warn" data-savechg="${v.id}">എഡിറ്റർക്ക് അയക്കുക</button><button class="big" style="background:#eef2f0;color:var(--ink);flex:0 0 90px" data-cancel>✕</button></div>`;
-    return changesList(v,false,true)+`<div class="row2">${confirmBtn(`${v.id}:confirmed`,"✅ കൺഫേം ചെയ്ത് അപ്‌ലോഡർക്ക് അയക്കുക")}<button class="big warn" data-write="${v.id}">✍️ മാറ്റം പറയുക</button></div>`;
+    return changesList(v,false,true)+`<div class="row2">${playLocked(v)?`<div class="wait">${LOCKMSG}</div>`:confirmBtn(`${v.id}:confirmed`,"✅ കൺഫേം ചെയ്ത് അപ്‌ലോഡർക്ക് അയക്കുക")}<button class="big warn" data-write="${v.id}">✍️ മാറ്റം പറയുക</button></div>`;
   }
   if(st==="confirmed"&&mine&&!(v.t_yt_thumb||v.t_fb_thumb||v.t_seo||v.t_fb_video))return waitLine("എഡിറ്റർ: തമ്പ്നെയിൽ, SEO, FB വീഡിയോ")+`<button class="undo" data-mv="${v.id}:discussion">↩ കൺഫേം തിരിച്ചെടുക്കുക</button>`;
   const who={new:"എഡിറ്റിംഗ് തുടങ്ങിയിട്ടില്ല",editing:"എഡിറ്റർ എഡിറ്റ് ചെയ്യുന്നു",discussion:"ഡിസ്കഷനിൽ",confirmed:"Full video തയ്യാറാകുന്നു",ready:`അപ്‌ലോഡർ: ${v.yt_at?"YouTube ✓ ":""}${v.fb_at?"FB ✓ ":""}${v.ig_at?"Insta ✓":""}`,done:"കഴിഞ്ഞു"}[st];
@@ -956,9 +960,10 @@ function chatView(v){
     <div class="cicons">
       ${isUploader()?"":b(v.raw_link?"on":"",`data-upl="${v.id}"`,icon("up"),"അപ്‌ലോഡ്")}
       ${link?`<a class="ci on" href="${esc(link)}" target="_blank" rel="noopener">${icon("play")}<small>കാണുക</small></a>`:b("","data-nolink",icon("play"),"കാണുക")}
-      ${canConfirm(v)?b(`${done?"ok":""} ${armed==="ok:"+v.id?"armed":""}`,`data-ok="${v.id}"`,icon("ok"),done?"ഓക്കെ":"കൺഫേം"):(done?`<span class="ci ok">${icon("ok")}<small>ഓക്കെ</small></span>`:"")}
+      ${canConfirm(v)&&playLocked(v)?b("lock",`data-ok="${v.id}"`,"<b>🔒</b>","കൺഫേം"):canConfirm(v)?b(`${done?"ok":""} ${armed==="ok:"+v.id?"armed":""}`,`data-ok="${v.id}"`,icon("ok"),done?"ഓക്കെ":"കൺഫേം"):(done?`<span class="ci ok">${icon("ok")}<small>ഓക്കെ</small></span>`:"")}
       ${canVno()||canName(v)?b("",`data-menu="${v.id}"`,"<b>✏️</b>","തിരുത്തുക"):""}
     </div>${armed==="ok:"+v.id?`<div class="chint">കൺഫേം ചെയ്യാൻ ✔ ഒന്നുകൂടി അമർത്തുക</div>`:""}
+    ${canConfirm(v)&&playLocked(v)?`<div class="chint">${LOCKMSG}</div>`:""}
     ${plSlot(v,link)}
     <div class="msgs" id="msgs-${v.id}">${msgsHtml(v.id)}</div>
     ${chatInput(v)}
@@ -980,7 +985,7 @@ const PLY={low:(()=>{try{return localStorage.getItem("vt_plow2")==="1"}catch{ret
 const tfmt=n=>{n=Math.max(0,Math.floor(n||0));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${m}:${String(s).padStart(2,"0")}`;};
 function plBuild(vid,src,drive,ver){
   const el=document.createElement("div");el.className="plr";
-  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.32</small></span><span style="display:flex;gap:4px"><button data-pl="dock">${PLY.low?"⬆ മുകളിലേക്ക്":"⬇ താഴേക്ക്"}</button><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></span></div>
+  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.33</small></span><span style="display:flex;gap:4px"><button data-pl="dock">${PLY.low?"⬆ മുകളിലേക്ക്":"⬇ താഴേക്ക്"}</button><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></span></div>
   <div class="plbody" ${PLY.hidden?"hidden":""}><div class="pv"><video playsinline preload="metadata"></video>${ver?`<span class="pver">v${esc(String(ver))}</span>`:""}<span class="ptime">0:00 / 0:00</span><span class="pmsg" hidden>ലോഡ് ആകുന്നു…</span></div>
   <input type="range" min="0" max="1000" value="0" step="1" aria-label="ടൈംലൈൻ">
   <div class="pctl"><button data-pl="back">−5s</button><button class="pp" data-pl="pp">▶︎</button><button data-pl="fwd">+5s</button>
@@ -1193,6 +1198,7 @@ async function confirmVideo(id){
   const v=videos.find(x=>x.id===id);if(!v)return;
   if(["confirmed","ready","done"].includes(v.stage))return toast("ഇത് കൺഫേം ചെയ്തതാണ്");
   if(v.stage!=="discussion")return toast("എഡിറ്റ് ചെയ്ത വീഡിയോ ഇതുവരെ വന്നിട്ടില്ല",true);
+  if(playLocked(v))return toast(LOCKMSG,true);
   if(armed!=="ok:"+id){armed="ok:"+id;render();setTimeout(()=>{if(armed==="ok:"+id){armed=null;render();}},3500);return;}
   armed=null;return setStage(id,"confirmed");
 }

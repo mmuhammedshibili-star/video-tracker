@@ -4,6 +4,7 @@ s=open('src/index.ml.html',encoding='utf8').read()
 sp=[
 ('"ഈ ഫോണിൽ/ബ്രൗസറിൽ notification പറ്റില്ല. Chrome-ൽ തുറക്കൂ."','"Notifications are not supported on this phone/browser. Open in Chrome."'),
 ('"Notification ബ്ലോക്ക് ആണ്. Chrome settings-ൽ ഈ സൈറ്റിന് Allow കൊടുക്കൂ."','"Notifications are blocked. Allow this site in Chrome settings."'),
+('🔒 പുതിയ വേർഷൻ പ്ലെയറിലേക്ക് വരുന്നു. ഇപ്പോൾ കാണുന്നത് പഴയതാണ്. എത്തിയാൽ കൺഫേം ചെയ്യാം.','🔒 The new version is on its way to the player. What you see now is the old one. You can confirm when it arrives.'),
 ('Full video തയ്യാറാകുന്നു','Full video is being prepared'),
 ('നിങ്ങൾ ചേർക്കേണ്ടവ (','You need to add ('),
 ('(വേണമെങ്കിൽ)','(optional)'),
