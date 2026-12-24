@@ -425,7 +425,7 @@ const LATE_HOURS = 48;
 
 let me=null, team=[], videos=[], changes={};
 let view={doctor:null,tab:"pending"};
-let chatF="review"; // all|video|reel|noraw|review
+let chatF="review",chatAuto=true; // all|video|reel|noraw|review
 let kindF="all"; // all | video | reel
 const isReel=v=>v.kind==="reel";
 let openId=null, writingFor=null, lastLoad=0, busy=false, lastStamp=null, armed=null;
@@ -537,7 +537,7 @@ async function checkForChanges(){
   if(data!==lastStamp)await load(true);
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me&&Date.now()-lastLoad>60000)checkForChanges();});
-const APP_VER="v3.33";
+const APP_VER="v3.34";
 async function chkVer(){try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const APP_VER="(v[\d.]+)"/);if(m&&m[1]!==APP_VER){toast("പുതിയ വേർഷൻ "+m[1]+" — റിഫ്രഷ് ചെയ്യുന്നു");setTimeout(()=>location.reload(),900);}}catch{}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkVer();});setTimeout(chkVer,4000);
 setInterval(()=>{if(!document.hidden)checkForChanges();},300000);
@@ -986,7 +986,7 @@ const PLY={low:(()=>{try{return localStorage.getItem("vt_plow2")==="1"}catch{ret
 const tfmt=n=>{n=Math.max(0,Math.floor(n||0));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${m}:${String(s).padStart(2,"0")}`;};
 function plBuild(vid,src,drive,ver){
   const el=document.createElement("div");el.className="plr";
-  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.33</small></span><span style="display:flex;gap:4px"><button data-pl="dock">${PLY.low?"⬆ മുകളിലേക്ക്":"⬇ താഴേക്ക്"}</button><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></span></div>
+  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.34</small></span><span style="display:flex;gap:4px"><button data-pl="dock">${PLY.low?"⬆ മുകളിലേക്ക്":"⬇ താഴേക്ക്"}</button><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></span></div>
   <div class="plbody" ${PLY.hidden?"hidden":""}><div class="pv"><video playsinline preload="metadata"></video>${ver?`<span class="pver">v${esc(String(ver))}</span>`:""}<span class="ptime">0:00 / 0:00</span><span class="pmsg" hidden>ലോഡ് ആകുന്നു…</span></div>
   <input type="range" min="0" max="1000" value="0" step="1" aria-label="ടൈംലൈൻ">
   <div class="pctl"><button data-pl="back">−5s</button><button class="pp" data-pl="pp">▶︎</button><button data-pl="fwd">+5s</button>
@@ -1144,6 +1144,7 @@ function chatPage(base){
   const t=v=>new Date(lastAny[v.id]?.created_at||v.created_at);
   const FM={video:v=>!isReel(v),reel:isReel,noraw:v=>!v.raw_link&&!["confirmed","ready","done"].includes(v.stage),review:v=>v.stage==="discussion"};
   const FL=[["review","👀 റിവ്യൂ"],["all","എല്ലാം"],["video","🎬 ലോങ്"],["reel","🎞️ ഷോർട്ട്"],["noraw","📁 റോ അയച്ചില്ല"]];
+  if(chatAuto&&base.length){chatAuto=false;if(chatF==="review"&&!base.some(v=>canChat(v)&&v.stage!=="done"&&FM.review(v)))chatF="all";}
   if(chatTab!=="done")h+=`<div class="cfil">${FL.map(([k,l])=>`<button data-cfil="${k}" class="${chatF===k?"on":""}">${l}</button>`).join("")}</div>`;
   const list=base.filter(v=>canChat(v)&&(chatTab==="done"?v.stage==="done":v.stage!=="done"&&(chatF==="all"||FM[chatF](v)))).sort((a,b)=>t(b)-t(a));
   const open=chatId&&videos.find(v=>v.id===chatId&&canChat(v));
