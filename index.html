@@ -493,6 +493,7 @@ async function start(){
   await load();
   initPush();
   diaryTodayCount();
+  if(qs.get("idea")&&canDiary()){history.replaceState(null,"",location.pathname);setTimeout(quickIdea,350);}
   const dq=qs.get("diary");if(dq&&canDiary()){dy.sel=dq;const dd=new Date(dq+"T00:00:00");dy.month=new Date(dd.getFullYear(),dd.getMonth(),1);openDiary();}
 }
 function showLogin(msg){$("#app").classList.add("hide");$("#login").classList.remove("hide");$("#lerr").textContent=msg||"";}
@@ -548,7 +549,7 @@ async function checkForChanges(){
   if(data!==lastStamp)await load(true);
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me&&Date.now()-lastLoad>60000)checkForChanges();});
-const APP_VER="v3.42";
+const APP_VER="v3.43";
 async function chkVer(){try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const APP_VER="(v[\d.]+)"/);if(m&&m[1]!==APP_VER){toast("New version "+m[1]+" — refreshing");setTimeout(()=>location.reload(),900);}}catch{}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkVer();});setTimeout(chkVer,4000);
 setInterval(()=>{if(!document.hidden)checkForChanges();},300000);
@@ -1030,7 +1031,7 @@ const PLY={low:(()=>{try{return localStorage.getItem("vt_plow2")==="1"}catch{ret
 const tfmt=n=>{n=Math.max(0,Math.floor(n||0));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${m}:${String(s).padStart(2,"0")}`;};
 function plBuild(vid,src,drive,ver){
   const el=document.createElement("div");el.className="plr";
-  el.innerHTML=`<div class="pbar"><span>Video <small style="opacity:.5;font-weight:600">v3.42</small></span><span style="display:flex;gap:4px"><button data-pl="dock">${PLY.low?"⬆ Move up":"⬇ Move down"}</button><button data-pl="hide">${PLY.hidden?"Show":"Minimize"}</button></span></div>
+  el.innerHTML=`<div class="pbar"><span>Video <small style="opacity:.5;font-weight:600">v3.43</small></span><span style="display:flex;gap:4px"><button data-pl="dock">${PLY.low?"⬆ Move up":"⬇ Move down"}</button><button data-pl="hide">${PLY.hidden?"Show":"Minimize"}</button></span></div>
   <div class="plbody" ${PLY.hidden?"hidden":""}><div class="pv"><video playsinline preload="metadata"></video>${ver?`<span class="pver">v${esc(String(ver))}</span>`:""}<span class="ptime">0:00 / 0:00</span><span class="pmsg" hidden>Loading…</span></div>
   <input type="range" min="0" max="1000" value="0" step="1" aria-label="Timeline">
   <div class="pctl"><button data-pl="back">−5s</button><button class="pp" data-pl="pp">▶︎</button><button data-pl="fwd">+5s</button>
