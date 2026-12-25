@@ -186,6 +186,8 @@ add('''
 സ്ക്രീൻഷോട്ട് => Screenshot
 ആയില്ല => failed
 ഐഡിയ => Idea
+കൺഫേം കാത്ത് 24 മണിക്കൂർ കഴിഞ്ഞു => Waiting for your confirmation for over 24 hours
+റെഡിയല്ല, പകരം => has none ready, used instead
 ഇതുവരെ കൺഫേം ആയിട്ടില്ല => Not confirmed yet
 FB വീഡിയോ => FB video
 📔 ഡയറിയിൽ തുറക്കുക => 📔 Open in diary

@@ -550,7 +550,7 @@ async function checkForChanges(){
   if(data!==lastStamp)await load(true);
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me&&Date.now()-lastLoad>60000)checkForChanges();});
-const APP_VER="v3.47";
+const APP_VER="v3.48";
 /* silent update: the host may keep serving the old page at the plain address for some minutes, so go to a fresh address; once per version, never while something is open or being typed */
 {const u=new URL(location.href);if(u.searchParams.has("_r")){u.searchParams.delete("_r");history.replaceState(history.state,"",u.pathname+u.search+u.hash);}}
 function verBusy(){const a=document.activeElement;return !!(pad||writingFor||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||[...document.querySelectorAll("video")].some(v=>!v.paused));}
@@ -587,6 +587,8 @@ function render(){
   if(writingFor&&document.getElementById("cin"))return;
   let h="";
   if(pushState==="off") h+=`<div class="nbar">🔔 പുതിയ പണി ഫോണിൽ അറിയാൻ<button data-bell>ഓൺ ആക്കുക</button></div>`;
+  if(me.role==="doctor"){const lt=videos.filter(v=>v.doctor_id===me.user_id&&v.stage==="discussion"&&!/^Reels:/.test(v.title||"")&&(v.review_link||v.final_link)&&needsMe(v)&&Date.now()-new Date(v.stage_at)>864e5).sort((a,b)=>new Date(a.stage_at)-new Date(b.stage_at));
+    if(lt.length&&page==="home")h+=`<div class="askcard"><b>⏰ കൺഫേം കാത്ത് 24 മണിക്കൂർ കഴിഞ്ഞു (${lt.length})</b>${lt.map(v=>`<button class="askrow" data-open="${v.id}"><span class="t">${vnoTag(v)}${esc(v.title)}</span></button>`).join("")}</div>`;}
   const pend=v=>isUploader()?v.stage==="ready":v.stage!=="done"&&!usedUp(v);
   // doctor buttons (tap again = all)
   const ownOnly=me.role==="doctor"&&!isAdmin();if(ownOnly)view.doctor=me.user_id;
@@ -1039,7 +1041,7 @@ const PLY={low:(()=>{try{return localStorage.getItem("vt_plow2")==="1"}catch{ret
 const tfmt=n=>{n=Math.max(0,Math.floor(n||0));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${m}:${String(s).padStart(2,"0")}`;};
 function plBuild(vid,src,drive,ver){
   const el=document.createElement("div");el.className="plr";
-  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.47</small></span><span style="display:flex;gap:4px"><button data-pl="dock">${PLY.low?"⬆ മുകളിലേക്ക്":"⬇ താഴേക്ക്"}</button><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></span></div>
+  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.48</small></span><span style="display:flex;gap:4px"><button data-pl="dock">${PLY.low?"⬆ മുകളിലേക്ക്":"⬇ താഴേക്ക്"}</button><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></span></div>
   <div class="plbody" ${PLY.hidden?"hidden":""}><div class="pv"><video playsinline preload="metadata"></video>${ver?`<span class="pver">v${esc(String(ver))}</span>`:""}<span class="ptime">0:00 / 0:00</span><span class="pmsg" hidden>ലോഡ് ആകുന്നു…</span></div>
   <input type="range" min="0" max="1000" value="0" step="1" aria-label="ടൈംലൈൻ">
   <div class="pctl"><button data-pl="back">−5s</button><button class="pp" data-pl="pp">▶︎</button><button data-pl="fwd">+5s</button>
@@ -1338,7 +1340,7 @@ function assetsForm(v){
   modal(`<h3>${esc(v.title)}</h3>
     ${thumb("yt","▶ YouTube തമ്പ്നെയിൽ")}${thumb("ig","◎ Instagram / Facebook തമ്പ്നെയിൽ")}${v.fb_thumb_path?thumb("fb","f Facebook തമ്പ്നെയിൽ"):""}
     <div class="sech">🔎 SEO</div>
-    ${fld("s1","YouTube Title",v.seo_title)}${fld("s2","Description",v.seo_desc,5)}${fld("s3","Tags",v.seo_tags,2)}${fld("s4","Facebook Caption",v.fb_caption,3)}
+    ${fld("s1","YouTube Title",v.seo_title)}${fld("s2","Description",v.seo_desc,5)}${fld("s3","Tags",v.seo_tags,2)}${fld("s4",isLongV(v)&&!isFbV(v)?"Facebook Caption":"Instagram / Facebook Caption",v.fb_caption,3)}
     ${!edit&&!(v.seo_title||v.seo_desc||v.seo_tags||v.fb_caption)?`<div class="note">SEO ഇട്ടിട്ടില്ല</div>`:""}
     ${v.stage==="done"?`<div class="note">അപ്‌ലോഡ് കഴിഞ്ഞ് 7 ദിവസം കഴിഞ്ഞാൽ ഇവ ഓട്ടോമാറ്റിക് ആയി മായും</div>`:""}
     <div class="mrow"><button class="btn sec" data-close>${edit?"Cancel":"Close"}</button>${edit?`<button class="btn" id="seosave">SEO സേവ് ചെയ്യുക</button>`:""}</div>`);
@@ -1592,16 +1594,18 @@ let tasks=[],duties=[],streak=0,tkOpen=null,plan=null;
 /* today's upload plan: one doctor's long video (YouTube + Facebook) + the other doctor's reel */
 /* which sites a video goes to: a long video with its own FB version = YouTube only; the FB version = Facebook + Instagram, the same day (owner, 2026-12-25) */
 const fbKid=v=>videos.find(f=>f.parent_id===v.id&&/^FB:/.test(f.title||""));
+const isLongV=v=>!isReel(v);
 const PFN={yt:"YouTube",fb:"Facebook",ig:"Instagram"};
 const pfOf=v=>isReel(v)?["yt","fb","ig"]:isFbV(v)?["fb","ig"]:fbKid(v)?["yt"]:["yt","fb"];
 function planCard(){
   if(!plan||!plan.day)return "";
-  const row=(vid,doc,reel,late)=>{
+  const row=(vid,doc,reel,late,sub)=>{
     const v=vid&&videos.find(x=>x.id===vid),lbl=(reel?"🎞️ റീൽ":v&&isFbV(v)?"📘 FB വീഡിയോ":"🎬 ലോങ് വീഡിയോ")+(late?" · വൈകി":"");
     if(!v)return `<div class="prow miss" style="--k:${reel?"#c13584":"#2f6fd6"}"><div class="pk">${lbl} · ${esc(nameOf(doc))}</div><div class="pt">⚠️ റെഡിയായത് ഇല്ല</div><small>ഡോക്ടറെ notification വഴി അറിയിക്കും (രാവിലെ 9 മണി)</small></div>`;
+    if(sub)doc=v.doctor_id;
     const pf=pfOf(v).map(k=>[k+"_at",PFN[k]]);
     const all=pf.every(([f])=>v[f]);
-    return `<button class="prow ${all?"ok":""}" style="--k:${reel?"#c13584":"#2f6fd6"}" data-open="${v.id}"><div class="pk">${lbl} · ${esc(nameOf(doc))}</div><div class="pt">${all?"✅ ":""}${vnoTag(v)}${esc(v.title)}</div><div class="pp">${pf.map(([f,l])=>`<span class="${v[f]?"on":""}">${v[f]?"✓":"○"} ${l}</span>`).join("")}</div></button>`;
+    return `<button class="prow ${all?"ok":""}" style="--k:${reel?"#c13584":"#2f6fd6"}" data-open="${v.id}"><div class="pk">${lbl} · ${esc(nameOf(doc))}${sub?` · ${esc(nameOf(plan.reel_doctor))} റെഡിയല്ല, പകരം`:""}</div><div class="pt">${all?"✅ ":""}${vnoTag(v)}${esc(v.title)}</div><div class="pp">${pf.map(([f,l])=>`<span class="${v[f]?"on":""}">${v[f]?"✓":"○"} ${l}</span>`).join("")}</div></button>`;
   };
   if(planOpen===null)planOpen=isUploader();
   const ownOnly=me.role==="doctor"&&!isAdmin(),show=d=>!ownOnly||d===me.user_id;
@@ -1612,7 +1616,9 @@ function planCard(){
   const lv=plan.long_video&&videos.find(x=>x.id===plan.long_video),kid=lv&&fbKid(lv);
   const fbRow=!lv?"":plan.fb_video?row(plan.fb_video,plan.long_doctor,false):!lv.fb_at&&(kid||lv.parent_id===null&&lv.raw_link)?`<div class="prow miss" style="--k:#1877f2"><div class="pk">📘 FB വീഡിയോ · ${esc(nameOf(plan.long_doctor))}</div><div class="pt">⚠️ ഇതുവരെ കൺഫേം ആയിട്ടില്ല</div></div>`:"";
   const lateFb=videos.filter(v=>isFbV(v)&&v.stage==="ready"&&v.id!==plan.fb_video&&videos.some(l=>l.id===v.parent_id&&l.yt_at)&&show(v.doctor_id)).map(v=>row(v.id,v.doctor_id,false,true)).join("");
-  const rows=(show(plan.long_doctor)?row(plan.long_video,plan.long_doctor,false)+fbRow:"")+lateFb+(show(plan.reel_doctor)?row(plan.reel_video,plan.reel_doctor,true):"")+(ownOnly?"":carRow);
+  const sv=!plan.reel_video&&plan.reel_sub&&videos.find(x=>x.id===plan.reel_sub);
+  const reelRow=sv&&show(sv.doctor_id)?row(sv.id,sv.doctor_id,true,false,true):show(plan.reel_doctor)?row(plan.reel_video,plan.reel_doctor,true):"";
+  const rows=(show(plan.long_doctor)?row(plan.long_video,plan.long_doctor,false)+fbRow:"")+lateFb+reelRow+(ownOnly?"":carRow);
   return `<div class="plan"><button class="planh" data-planfold><b>📅 ഇന്ന് അപ്‌ലോഡ് ചെയ്യാനുള്ളത് <small>${fmt(plan.day)}</small></b><span>${planOpen?"▲":"▼"}</span></button>${planOpen?rows||`<div class="cempty">ഒന്നുമില്ല</div>`:""}</div>`;
 }
 const SRC_ML={none:"പൊതുവായത് (വീഡിയോ ഇല്ല)",reel_edit:"പെൻഡിങ് റീൽ എഡിറ്റ്",long_edit:"പെൻഡിങ് ലോങ് വീഡിയോ എഡിറ്റ്",reel_assets:"റീൽ തമ്പ്നെയിൽ & SEO",long_assets:"ലോങ് വീഡിയോ തമ്പ്നെയിൽ & SEO"};
