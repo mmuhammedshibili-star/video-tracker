@@ -439,6 +439,7 @@ let view={doctor:null,tab:"pending"};
 let chatF="review",chatAuto=true; // all|video|reel|noraw|review
 let kindF="all"; // all | video | reel
 const isReel=v=>v.kind==="reel";
+const usedUp=v=>!!v.closed_at; // a "Reels: ..." choice chat whose reels are made: only under All, grey, for 7 days; writing in it opens it again
 let openId=null, writingFor=null, lastLoad=0, busy=false, lastStamp=null, armed=null;
 
 const $=s=>document.querySelector(s);
@@ -534,7 +535,7 @@ async function load(silent){
       sb.from("videos").select("*").or(`stage.neq.done,posted_at.gte.${since}`).order("created_at",{ascending:false}).limit(1000)
     ]);
     if(t.error)throw t.error;if(v.error)throw v.error;
-    team=t.data;videos=v.data;if(!s.error)lastStamp=s.data;
+    team=t.data;videos=v.data.filter(x=>!(x.closed_at&&Date.now()-new Date(x.closed_at)>7*864e5));if(!s.error)lastStamp=s.data;
     if(isUploader()||isAdmin()||isEditor()){const cr=await sb.from("carousels").select("*").order("created_at",{ascending:false}).limit(60);if(!cr.error)carousels=cr.data;}
     const ids=videos.filter(x=>x.stage==="discussion"||x.stage==="editing").map(x=>x.id);
     changes={};
@@ -549,7 +550,7 @@ async function checkForChanges(){
   if(data!==lastStamp)await load(true);
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me&&Date.now()-lastLoad>60000)checkForChanges();});
-const APP_VER="v3.45";
+const APP_VER="v3.46";
 /* silent update: the host may keep serving the old page at the plain address for some minutes, so go to a fresh address; once per version, never while something is open or being typed */
 {const u=new URL(location.href);if(u.searchParams.has("_r")){u.searchParams.delete("_r");history.replaceState(history.state,"",u.pathname+u.search+u.hash);}}
 function verBusy(){const a=document.activeElement;return !!(pad||writingFor||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||[...document.querySelectorAll("video")].some(v=>!v.paused));}
@@ -568,7 +569,7 @@ navigator.serviceWorker?.addEventListener("message",e=>{
 
 /* ---------- WHO NEEDS TO ACT ---------- */
 const pendingChanges=v=>(changes[v.id]||[]).filter(c=>!c.done).length;
-function needsMe(v){
+function needsMe(v){if(usedUp(v))return false;
   if(!me)return false;
   if(isEditor())return ["new","editing","confirmed"].includes(v.stage)||(v.stage==="discussion"&&pendingChanges(v)>0);
   if(isUploader())return v.stage==="ready";
@@ -586,7 +587,7 @@ function render(){
   if(writingFor&&document.getElementById("cin"))return;
   let h="";
   if(pushState==="off") h+=`<div class="nbar">🔔 പുതിയ പണി ഫോണിൽ അറിയാൻ<button data-bell>ഓൺ ആക്കുക</button></div>`;
-  const pend=v=>isUploader()?v.stage==="ready":v.stage!=="done";
+  const pend=v=>isUploader()?v.stage==="ready":v.stage!=="done"&&!usedUp(v);
   // doctor buttons (tap again = all)
   const ownOnly=me.role==="doctor"&&!isAdmin();if(ownOnly)view.doctor=me.user_id;
   if(!ownOnly)h+=`<div class="docs">`+doctors().map(d=>{
@@ -988,7 +989,7 @@ async function openClaude(id){
 }
 function chatRow(v){
   const s=STAGES[v.stage],m=lastAny[v.id],n=newMsgs[v.id]||0;
-  return `<button class="crow ${["confirmed","ready","done"].includes(v.stage)?"sent":isReel(v)?"reel":"long"}" style="--k:${isReel(v)?"#c13584":"#2f6fd6"};--c:${s.c}" data-chat="${v.id}">
+  return `<button class="crow ${usedUp(v)||["confirmed","ready","done"].includes(v.stage)?"sent":isReel(v)?"reel":"long"}" style="--k:${isReel(v)?"#c13584":"#2f6fd6"};--c:${s.c}" data-chat="${v.id}">
     <span class="cav ${cavCls(v)}">${v.video_no?esc(v.video_no):"–"}</span>
     <span class="cbm"><span class="ctop"><span class="cbt">${esc(v.title)}</span><time class="${n?"new":""}">${shortWhen(m?m.created_at:v.created_at)}</time></span>
       <span class="ctop"><span class="cprev">${m?`${m.sender===me.user_id?"നിങ്ങൾ":esc(m.sender_name)}: ${esc(m.body.slice(0,80))}`:`<b>${s.ml}</b>`}</span>${n?`<i class="ncnt">${n}</i>`:""}</span>
@@ -1038,7 +1039,7 @@ const PLY={low:(()=>{try{return localStorage.getItem("vt_plow2")==="1"}catch{ret
 const tfmt=n=>{n=Math.max(0,Math.floor(n||0));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${m}:${String(s).padStart(2,"0")}`;};
 function plBuild(vid,src,drive,ver){
   const el=document.createElement("div");el.className="plr";
-  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.45</small></span><span style="display:flex;gap:4px"><button data-pl="dock">${PLY.low?"⬆ മുകളിലേക്ക്":"⬇ താഴേക്ക്"}</button><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></span></div>
+  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.46</small></span><span style="display:flex;gap:4px"><button data-pl="dock">${PLY.low?"⬆ മുകളിലേക്ക്":"⬇ താഴേക്ക്"}</button><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></span></div>
   <div class="plbody" ${PLY.hidden?"hidden":""}><div class="pv"><video playsinline preload="metadata"></video>${ver?`<span class="pver">v${esc(String(ver))}</span>`:""}<span class="ptime">0:00 / 0:00</span><span class="pmsg" hidden>ലോഡ് ആകുന്നു…</span></div>
   <input type="range" min="0" max="1000" value="0" step="1" aria-label="ടൈംലൈൻ">
   <div class="pctl"><button data-pl="back">−5s</button><button class="pp" data-pl="pp">▶︎</button><button data-pl="fwd">+5s</button>
@@ -1191,10 +1192,10 @@ $("#main").addEventListener("change",async e=>{
 });
 
 function chatPage(base){
-  const nP=base.filter(v=>v.stage!=="done").length;
-  let h=`<div class="seg pu"><button data-ctab="pending" class="${chatTab==="pending"?"on":""}">💬 Pending <span>${nP}</span></button><button data-ctab="done" class="${chatTab==="done"?"on":""}">✅ Uploaded <span>${base.length-nP}</span></button></div>`;
+  const nD=base.filter(v=>v.stage==="done").length,nP=base.filter(v=>v.stage!=="done"&&!usedUp(v)).length;
+  let h=`<div class="seg pu"><button data-ctab="pending" class="${chatTab==="pending"?"on":""}">💬 Pending <span>${nP}</span></button><button data-ctab="done" class="${chatTab==="done"?"on":""}">✅ Uploaded <span>${nD}</span></button></div>`;
   const t=v=>new Date(lastAny[v.id]?.created_at||v.created_at);
-  const FM={video:v=>!isReel(v),reel:isReel,noraw:v=>!v.raw_link&&!["confirmed","ready","done"].includes(v.stage),review:v=>v.stage==="discussion"};
+  const FM={video:v=>!isReel(v),reel:isReel,noraw:v=>!usedUp(v)&&!v.raw_link&&!["confirmed","ready","done"].includes(v.stage),review:v=>v.stage==="discussion"&&!usedUp(v)};
   const FL=[["review","👀 റിവ്യൂ"],["all","എല്ലാം"],["video","🎬 ലോങ്"],["reel","🎞️ ഷോർട്ട്"],["noraw","📁 റോ അയച്ചില്ല"]];
   if(chatAuto&&base.length){chatAuto=false;if(chatF==="review"&&!base.some(v=>canChat(v)&&v.stage!=="done"&&FM.review(v)))chatF="all";}
   if(chatTab!=="done")h+=`<div class="cfil">${FL.map(([k,l])=>`<button data-cfil="${k}" class="${chatF===k?"on":""}">${l}</button>`).join("")}</div>`;
