@@ -186,6 +186,10 @@ add('''
 സ്ക്രീൻഷോട്ട് => Screenshot
 ആയില്ല => failed
 ഐഡിയ => Idea
+📋 ഡയറി ലിസ്റ്റ് => 📋 Diary list
+തിരയുക… => Search…
+ഇന്ന് വരെ => Until today
+ദിവസം ഒഴിഞ്ഞത് => days empty
 ഓണർ ചേർക്കും => Owner will add
 ഓണറോട് => Ask owner
 ഇനം => Type

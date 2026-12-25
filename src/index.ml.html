@@ -164,6 +164,12 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 .thb{display:flex;gap:6px;margin-top:8px}.thb .btn{width:auto;flex:1;padding:9px 8px;font-size:13.5px;text-align:center;cursor:pointer}
 .sech{font-weight:800;margin:6px 0 8px}
 .cp{border:1.5px solid var(--line);border-radius:12px;padding:9px 10px;margin-bottom:8px}.cpl{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--mut);margin-bottom:4px}.fld .cpl span{margin:0}.cbtn{background:var(--gl);color:var(--g);border:1.5px solid #cfe3d8;border-radius:9px;padding:5px 10px;font-size:12.5px;font-weight:800;flex:none}.cbtn.ok{background:var(--g);color:#fff;border-color:var(--g)}
+#dlist{position:fixed;inset:0;z-index:41;background:var(--bg,#f3f6f4);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.dl-s{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:0 0 10px;font:inherit}
+.dl-day{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}.dl-day summary{list-style:none;display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer;font-weight:700}.dl-day summary::-webkit-details-marker{display:none}
+.dl-day summary small{color:var(--mut);font-weight:600;margin-left:auto}.dl-day summary i{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:2px}.dl-day[open] summary{border-bottom:1px solid var(--line)}.dl-day.today summary b{color:var(--g)}
+.dl-e{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}.dl-e:last-child{border-bottom:0}.dl-e>span{flex:0 0 auto}.dl-e div{flex:1;min-width:0}.dl-e b{display:block;word-break:break-word}.dl-e small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mut);white-space:pre-wrap}.dl-e em{font-style:normal;color:var(--mut);font-size:18px}
+.dl-gap{text-align:center;color:#b24a3f;font-size:12px;font-weight:700;margin:2px 0 8px;opacity:.85}
 #diary{position:fixed;inset:0;z-index:40;background:var(--bg,#f3f6f4);overflow-y:auto;-webkit-overflow-scrolling:touch}
 .dy-wrap{max-width:640px;margin:0 auto;padding:0 14px 40px}
 .dy-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;background:var(--g);color:#fff;padding:12px 14px;margin:0 -14px 12px}
@@ -376,12 +382,14 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 </section>
 
 <div id="diary" class="hide"></div>
+<div id="dlist" class="hide"></div>
 <div id="pad" class="hide"></div>
 <section id="app" class="hide">
   <header>
     <button class="ib" id="menuBtn" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <div class="htitle"><b>Video Tracker</b><small id="hname"></small></div>
     <button class="ib hide" id="diaryBtn" aria-label="Diary"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v16H6.5A1.5 1.5 0 0 0 5 20.5z"/><path d="M5 20.5A1.5 1.5 0 0 0 6.5 22H19v-3"/><path d="M9 7.5h6M9 11h4"/></svg><span class="dot hide" id="diaryDot"></span></button>
+    <button class="ib hide" id="dlistBtn" aria-label="Diary list"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></button>
     <button class="ib hide" id="ideaBtn" aria-label="Idea"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-3.9 11.7c.6.5.9 1.1.9 1.8v.5h6V16c0-.7.3-1.3.9-1.8A6.5 6.5 0 0 0 12 2.5z"/></svg></button>
     <button class="ib" id="bellBtn" aria-label="Notifications"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot hide" id="bellDot"></span></button>
   </header>
@@ -477,7 +485,7 @@ async function start(){
   const roleTxt=ROLE_ML[me.role]+(me.is_admin?" · Admin":"");
   $("#hname").textContent=me.display_name;$("#dname").textContent=me.display_name;$("#drole").textContent=roleTxt;
   $("#teamItem").classList.toggle("hide",!me.is_admin);
-  $("#diaryItem").classList.toggle("hide",!canDiary());$("#diaryBtn").classList.toggle("hide",!canDiary());$("#ideaBtn").classList.toggle("hide",!canDiary());$("#fab").classList.toggle("hide",isUploader());
+  $("#diaryItem").classList.toggle("hide",!canDiary());$("#diaryBtn").classList.toggle("hide",!canDiary());$("#ideaBtn").classList.toggle("hide",!canDiary());$("#dlistBtn").classList.toggle("hide",!canDiary());$("#fab").classList.toggle("hide",isUploader());
   view={doctor:me.role==="doctor"?me.user_id:null,tab:"pending"};
   const qs=new URLSearchParams(location.search),v=qs.get("v"),c=qs.get("c"); if(v) openId=v; if(c){page="chat";chatId=c;}
   else if(mainPage()==="chat"){if(v){history.pushState({pg:1},"");page="home";}else page="chat";}
@@ -539,7 +547,7 @@ async function checkForChanges(){
   if(data!==lastStamp)await load(true);
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me&&Date.now()-lastLoad>60000)checkForChanges();});
-const APP_VER="v3.37";
+const APP_VER="v3.38";
 async function chkVer(){try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const APP_VER="(v[\d.]+)"/);if(m&&m[1]!==APP_VER){toast("പുതിയ വേർഷൻ "+m[1]+" — റിഫ്രഷ് ചെയ്യുന്നു");setTimeout(()=>location.reload(),900);}}catch{}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkVer();});setTimeout(chkVer,4000);
 setInterval(()=>{if(!document.hidden)checkForChanges();},300000);
@@ -1006,7 +1014,7 @@ const PLY={low:(()=>{try{return localStorage.getItem("vt_plow2")==="1"}catch{ret
 const tfmt=n=>{n=Math.max(0,Math.floor(n||0));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${m}:${String(s).padStart(2,"0")}`;};
 function plBuild(vid,src,drive,ver){
   const el=document.createElement("div");el.className="plr";
-  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.37</small></span><span style="display:flex;gap:4px"><button data-pl="dock">${PLY.low?"⬆ മുകളിലേക്ക്":"⬇ താഴേക്ക്"}</button><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></span></div>
+  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.38</small></span><span style="display:flex;gap:4px"><button data-pl="dock">${PLY.low?"⬆ മുകളിലേക്ക്":"⬇ താഴേക്ക്"}</button><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></span></div>
   <div class="plbody" ${PLY.hidden?"hidden":""}><div class="pv"><video playsinline preload="metadata"></video>${ver?`<span class="pver">v${esc(String(ver))}</span>`:""}<span class="ptime">0:00 / 0:00</span><span class="pmsg" hidden>ലോഡ് ആകുന്നു…</span></div>
   <input type="range" min="0" max="1000" value="0" step="1" aria-label="ടൈംലൈൻ">
   <div class="pctl"><button data-pl="back">−5s</button><button class="pp" data-pl="pp">▶︎</button><button data-pl="fwd">+5s</button>
@@ -1160,7 +1168,7 @@ $("#main").addEventListener("change",async e=>{
 
 function chatPage(base){
   const nP=base.filter(v=>v.stage!=="done").length;
-  let h=(isAdmin()?`<div class="clbar">${CLBTN}</div>`:"")+`<div class="seg pu"><button data-ctab="pending" class="${chatTab==="pending"?"on":""}">💬 Pending <span>${nP}</span></button><button data-ctab="done" class="${chatTab==="done"?"on":""}">✅ Uploaded <span>${base.length-nP}</span></button></div>`;
+  let h=`<div class="seg pu"><button data-ctab="pending" class="${chatTab==="pending"?"on":""}">💬 Pending <span>${nP}</span></button><button data-ctab="done" class="${chatTab==="done"?"on":""}">✅ Uploaded <span>${base.length-nP}</span></button></div>`;
   const t=v=>new Date(lastAny[v.id]?.created_at||v.created_at);
   const FM={video:v=>!isReel(v),reel:isReel,noraw:v=>!v.raw_link&&!["confirmed","ready","done"].includes(v.stage),review:v=>v.stage==="discussion"};
   const FL=[["review","👀 റിവ്യൂ"],["all","എല്ലാം"],["video","🎬 ലോങ്"],["reel","🎞️ ഷോർട്ട്"],["noraw","📁 റോ അയച്ചില്ല"]];
@@ -1379,7 +1387,7 @@ function openDiary(){
   history.pushState({diary:1},"");loadDiary();
 }
 function closeDiary(){$("#diary").classList.add("hide");document.body.style.overflow="";diaryTodayCount();}
-window.addEventListener("popstate",()=>{if(pad){savePad().then(ok=>{if(!ok)history.pushState({pad:1},"");});return;}if(!$("#diary").classList.contains("hide"))closeDiary();});
+window.addEventListener("popstate",()=>{if(!$("#dlist").classList.contains("hide")){closeDList();return;}if(pad){savePad().then(ok=>{if(!ok)history.pushState({pad:1},"");});return;}if(!$("#diary").classList.contains("hide"))closeDiary();});
 async function loadDiary(force){
   const y=dy.month.getFullYear(),m=dy.month.getMonth(),from=ymd(new Date(y,m,1)),to=ymd(new Date(y,m+1,0)),key=`${dy.doc}|${from}`;
   if(!force&&dy.key===key)return renderDiary();
@@ -1404,6 +1412,49 @@ function renderDiary(loading){
     <div class="dy-day"><h3>${selD.toLocaleDateString("ml-IN",{weekday:"long"})} · ${dmy(dy.sel)}${dy.sel===today?" · ഇന്ന്":""}</h3>
     ${loading?`<div class="empty">⏳</div>`:[1,2,3,4].map(slotHtml).join("")+(freeSlot(dy.sel)?`<button class="dy-empty" data-dynew>+ ചേർക്കുക (ഐഡിയ / ലിങ്ക്)</button>`:"")}</div></div>`;
 }
+/* ---------- DIARY LIST: every entry, one collapsible slab per day ---------- */
+let dlx={rows:null,q:""};
+const DLSEL="id,day,slot,link,topic,notes,status";
+async function dlLoad(){
+  const {data,error}=await sb.from("vt_diary").select(DLSEL).eq("doctor_id",dy.doc).order("day",{ascending:false}).order("slot").limit(1500);
+  if(error)return toast(errMsg(error),true);dlx.rows=data;renderDList();
+}
+function openDList(){
+  dy.doc=dy.doc||(me.role==="doctor"?me.user_id:doctors()[0]?.user_id);if(!dy.doc)return;
+  $("#dlist").classList.remove("hide");document.body.style.overflow="hidden";history.pushState({dlist:1},"");
+  dlx.rows=null;dlx.q="";renderDList();dlLoad();
+}
+function closeDList(){$("#dlist").classList.add("hide");if($("#diary").classList.contains("hide"))document.body.style.overflow="";}
+function renderDList(){
+  const docSel=isAdmin()&&doctors().length>1?`<select id="dldoc">${doctors().map(d=>`<option value="${d.user_id}" ${d.user_id===dy.doc?"selected":""}>${esc(d.display_name)}</option>`).join("")}</select>`:"";
+  let body=`<div class="empty">⏳</div>`;
+  if(dlx.rows){
+    const q=dlx.q.trim().toLowerCase(),today=ymd(new Date());
+    const rows=q?dlx.rows.filter(r=>((r.topic||"")+" "+(r.notes||"")).toLowerCase().includes(q)):dlx.rows;
+    const by={};rows.forEach(r=>(by[r.day]=by[r.day]||[]).push(r));
+    const days=Object.keys(by).sort().reverse(),dn=k=>Date.UTC(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10))/864e5;
+    const wd=["ഞാ","തി","ചൊ","ബു","വ്യാ","വെ","ശ"];
+    body="";let prev=null;
+    if(!q&&days.length&&days[0]<today){const g=dn(today)-dn(days[0]);if(g>0)body+=`<div class="dl-gap">ഇന്ന് വരെ ${g} ദിവസം ഒഴിഞ്ഞത്</div>`;}
+    for(const k of days){
+      if(!q&&prev){const g=dn(prev)-dn(k)-1;if(g>0)body+=`<div class="dl-gap">${g} ദിവസം ഒഴിഞ്ഞത്</div>`;}
+      prev=k;const L=by[k],wk=wd[new Date(k+"T00:00:00").getDay()];
+      body+=`<details class="dl-day ${k===today?"today":""}" ${q?"open":""}><summary><b>${dmy(k)}</b><span style="color:var(--mut);font-weight:600">${wk}${k===today?" · ഇന്ന്":""}</span><small>${L.map(r=>`<i style="background:${DST[r.status]?DST[r.status][2]:"#9aa8a1"}"></i>`).join("")}${L.length}</small></summary>
+        ${L.map(r=>{const ic=r.link?PL[platOf(r.link)][0]:"💡";return `<div class="dl-e" data-dlgo="${k}"><span>${ic}</span><div><b>${esc(r.topic||(r.link?"ലിങ്ക്":"—"))}</b>${r.notes?`<small>${esc(r.notes)}</small>`:""}</div><em>›</em></div>`;}).join("")}</details>`;
+    }
+    if(!days.length)body=`<div class="empty">ഒന്നുമില്ല</div>`;
+  }
+  const keep=$("#dlq")?.selectionStart,had=document.activeElement?.id==="dlq";
+  $("#dlist").innerHTML=`<div class="dy-wrap"><div class="dy-head"><button data-dlback aria-label="Back">←</button><b>📋 ഡയറി ലിസ്റ്റ്</b>${docSel}</div><input id="dlq" class="dl-s" type="search" placeholder="തിരയുക…" value="${esc(dlx.q)}">${body}</div>`;
+  if(had){const i=$("#dlq");i.focus();try{i.setSelectionRange(keep,keep)}catch{}}
+}
+$("#dlist").addEventListener("click",e=>{
+  if(e.target.closest("[data-dlback]")){history.back();return;}
+  const g=e.target.closest("[data-dlgo]");
+  if(g){const day=g.dataset.dlgo;dy.sel=day;const dd=new Date(day+"T00:00:00");dy.month=new Date(dd.getFullYear(),dd.getMonth(),1);dy.key=null;history.back();setTimeout(openDiary,90);}
+});
+$("#dlist").addEventListener("input",e=>{if(e.target.id==="dlq"){dlx.q=e.target.value;renderDList();}});
+$("#dlist").addEventListener("change",e=>{if(e.target.id==="dldoc"){dy.doc=e.target.value;dy.key=null;dlx.rows=null;renderDList();dlLoad();}});
 function slotHtml(sl){
   const r=dy.rows[`${dy.sel}|${sl}`];
   if(!r)return "";
@@ -1846,7 +1897,7 @@ drawer.addEventListener("click",async e=>{const g=e.target.closest("[data-go]")?
     try{const reg=await navigator.serviceWorker?.getRegistration();const sub=await reg?.pushManager.getSubscription();if(sub){await api("vt-push",{action:"unsubscribe",endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe();}}catch{}
     await sb.auth.signOut();location.reload();}});
 $("#bellBtn").onclick=enablePush;$("#chatFab").onclick=()=>goPage("chat");
-$("#diaryBtn").onclick=()=>openDiary();$("#ideaBtn").onclick=()=>quickIdea();$("#fab").onclick=()=>addForm();
+$("#diaryBtn").onclick=()=>openDiary();$("#dlistBtn").onclick=()=>openDList();$("#ideaBtn").onclick=()=>quickIdea();$("#fab").onclick=()=>addForm();
 start();
 </script>
 </body>
