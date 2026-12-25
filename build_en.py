@@ -186,6 +186,7 @@ add('''
 സ്ക്രീൻഷോട്ട് => Screenshot
 ആയില്ല => failed
 ഐഡിയ => Idea
+📔 ഡയറിയിൽ തുറക്കുക => 📔 Open in diary
 📋 ഡയറി ലിസ്റ്റ് => 📋 Diary list
 തിരയുക… => Search…
 ഇന്ന് വരെ => Until today

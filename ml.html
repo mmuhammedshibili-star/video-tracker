@@ -169,6 +169,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 .dl-day{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}.dl-day summary{list-style:none;display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer;font-weight:700}.dl-day summary::-webkit-details-marker{display:none}
 .dl-day summary small{color:var(--mut);font-weight:600;margin-left:auto}.dl-day summary i{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:2px}.dl-day[open] summary{border-bottom:1px solid var(--line)}.dl-day.today summary b{color:var(--g)}
 .dl-e{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}.dl-e:last-child{border-bottom:0}.dl-e>span{flex:0 0 auto}.dl-e div{flex:1;min-width:0}.dl-e b{display:block;word-break:break-word}.dl-e small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mut);white-space:pre-wrap}.dl-e em{font-style:normal;color:var(--mut);font-size:18px}
+.dl-body{padding:12px}.dl-note{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.5;margin-bottom:12px}.dl-act{display:flex;gap:8px;flex-wrap:wrap}.dl-b{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:8px 12px;font-size:14px;font-weight:600;text-decoration:none}.dl-b.pri{background:var(--g);color:#fff;border-color:var(--g)}.dl-day summary b{flex:1;font-weight:700;word-break:break-word}.dl-day summary span{flex:0 0 auto}.dl-day summary small{flex:0 0 auto}
 .dl-gap{text-align:center;color:#b24a3f;font-size:12px;font-weight:700;margin:2px 0 8px;opacity:.85}
 #diary{position:fixed;inset:0;z-index:40;background:var(--bg,#f3f6f4);overflow-y:auto;-webkit-overflow-scrolling:touch}
 .dy-wrap{max-width:640px;margin:0 auto;padding:0 14px 40px}
@@ -547,7 +548,7 @@ async function checkForChanges(){
   if(data!==lastStamp)await load(true);
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me&&Date.now()-lastLoad>60000)checkForChanges();});
-const APP_VER="v3.41";
+const APP_VER="v3.42";
 async function chkVer(){try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const APP_VER="(v[\d.]+)"/);if(m&&m[1]!==APP_VER){toast("പുതിയ വേർഷൻ "+m[1]+" — റിഫ്രഷ് ചെയ്യുന്നു");setTimeout(()=>location.reload(),900);}}catch{}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkVer();});setTimeout(chkVer,4000);
 setInterval(()=>{if(!document.hidden)checkForChanges();},300000);
@@ -1029,7 +1030,7 @@ const PLY={low:(()=>{try{return localStorage.getItem("vt_plow2")==="1"}catch{ret
 const tfmt=n=>{n=Math.max(0,Math.floor(n||0));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${m}:${String(s).padStart(2,"0")}`;};
 function plBuild(vid,src,drive,ver){
   const el=document.createElement("div");el.className="plr";
-  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.41</small></span><span style="display:flex;gap:4px"><button data-pl="dock">${PLY.low?"⬆ മുകളിലേക്ക്":"⬇ താഴേക്ക്"}</button><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></span></div>
+  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.42</small></span><span style="display:flex;gap:4px"><button data-pl="dock">${PLY.low?"⬆ മുകളിലേക്ക്":"⬇ താഴേക്ക്"}</button><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></span></div>
   <div class="plbody" ${PLY.hidden?"hidden":""}><div class="pv"><video playsinline preload="metadata"></video>${ver?`<span class="pver">v${esc(String(ver))}</span>`:""}<span class="ptime">0:00 / 0:00</span><span class="pmsg" hidden>ലോഡ് ആകുന്നു…</span></div>
   <input type="range" min="0" max="1000" value="0" step="1" aria-label="ടൈംലൈൻ">
   <div class="pctl"><button data-pl="back">−5s</button><button class="pp" data-pl="pp">▶︎</button><button data-pl="fwd">+5s</button>
@@ -1446,18 +1447,12 @@ function renderDList(){
   if(dlx.rows){
     const q=dlx.q.trim().toLowerCase(),today=ymd(new Date());
     const rows=q?dlx.rows.filter(r=>((r.topic||"")+" "+(r.notes||"")).toLowerCase().includes(q)):dlx.rows;
-    const by={};rows.forEach(r=>(by[r.day]=by[r.day]||[]).push(r));
-    const days=Object.keys(by).sort().reverse(),dn=k=>Date.UTC(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10))/864e5;
-    const wd=["ഞാ","തി","ചൊ","ബു","വ്യാ","വെ","ശ"];
-    body="";let prev=null;
-    if(!q&&days.length&&days[0]<today){const g=dn(today)-dn(days[0]);if(g>0)body+=`<div class="dl-gap">ഇന്ന് വരെ ${g} ദിവസം ഒഴിഞ്ഞത്</div>`;}
-    for(const k of days){
-      if(!q&&prev){const g=dn(prev)-dn(k)-1;if(g>0)body+=`<div class="dl-gap">${g} ദിവസം ഒഴിഞ്ഞത്</div>`;}
-      prev=k;const L=by[k],wk=wd[new Date(k+"T00:00:00").getDay()];
-      body+=`<details class="dl-day ${k===today?"today":""}" ${q?"open":""}><summary><b>${dmy(k)}</b><span style="color:var(--mut);font-weight:600">${wk}${k===today?" · ഇന്ന്":""}</span><small>${L.map(r=>`<i style="background:${DST[r.status]?DST[r.status][2]:"#9aa8a1"}"></i>`).join("")}${L.length}</small></summary>
-        ${L.map(r=>{const ic=r.link?PL[platOf(r.link)][0]:"💡";return `<div class="dl-e" data-dlgo="${k}"><span>${ic}</span><div><b>${esc(r.topic||(r.link?"ലിങ്ക്":"—"))}</b>${r.notes?`<small>${esc(r.notes)}</small>`:""}</div><em>›</em></div>`;}).join("")}</details>`;
-    }
-    if(!days.length)body=`<div class="empty">ഒന്നുമില്ല</div>`;
+    const host=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch{return "ലിങ്ക്"}};
+    body=rows.map(r=>{const ic=r.link?PL[platOf(r.link)][0]:"💡",ttl=r.topic||(r.link?host(r.link):"—");
+      return `<details class="dl-day"><summary><span>${ic}</span><b>${esc(ttl)}</b><small>${dmy(r.day).slice(0,5)}</small></summary>
+        <div class="dl-body">${r.notes?`<div class="dl-note">${esc(r.notes)}</div>`:`<div class="dl-note" style="color:var(--mut)">—</div>`}
+          <div class="dl-act">${r.link?`<a class="dl-b pri" href="${esc(r.link)}" target="_blank" rel="noopener">▶ വീഡിയോ കാണുക</a>`:""}<button class="dl-b" data-dlgo="${r.day}">📔 ഡയറിയിൽ തുറക്കുക</button></div></div></details>`;}).join("");
+    if(!rows.length)body=`<div class="empty">ഒന്നുമില്ല</div>`;
   }
   const keep=$("#dlq")?.selectionStart,had=document.activeElement?.id==="dlq";
   $("#dlist").innerHTML=`<div class="dy-wrap"><div class="dy-head"><button data-dlback aria-label="Back">←</button><b>📋 ഡയറി ലിസ്റ്റ്</b>${docSel}</div><input id="dlq" class="dl-s" type="search" placeholder="തിരയുക…" value="${esc(dlx.q)}">${body}</div>`;
