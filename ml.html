@@ -547,7 +547,7 @@ async function checkForChanges(){
   if(data!==lastStamp)await load(true);
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me&&Date.now()-lastLoad>60000)checkForChanges();});
-const APP_VER="v3.39";
+const APP_VER="v3.40";
 async function chkVer(){try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const APP_VER="(v[\d.]+)"/);if(m&&m[1]!==APP_VER){toast("പുതിയ വേർഷൻ "+m[1]+" — റിഫ്രഷ് ചെയ്യുന്നു");setTimeout(()=>location.reload(),900);}}catch{}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkVer();});setTimeout(chkVer,4000);
 setInterval(()=>{if(!document.hidden)checkForChanges();},300000);
@@ -1014,7 +1014,7 @@ const PLY={low:(()=>{try{return localStorage.getItem("vt_plow2")==="1"}catch{ret
 const tfmt=n=>{n=Math.max(0,Math.floor(n||0));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${m}:${String(s).padStart(2,"0")}`;};
 function plBuild(vid,src,drive,ver){
   const el=document.createElement("div");el.className="plr";
-  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.39</small></span><span style="display:flex;gap:4px"><button data-pl="dock">${PLY.low?"⬆ മുകളിലേക്ക്":"⬇ താഴേക്ക്"}</button><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></span></div>
+  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.40</small></span><span style="display:flex;gap:4px"><button data-pl="dock">${PLY.low?"⬆ മുകളിലേക്ക്":"⬇ താഴേക്ക്"}</button><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></span></div>
   <div class="plbody" ${PLY.hidden?"hidden":""}><div class="pv"><video playsinline preload="metadata"></video>${ver?`<span class="pver">v${esc(String(ver))}</span>`:""}<span class="ptime">0:00 / 0:00</span><span class="pmsg" hidden>ലോഡ് ആകുന്നു…</span></div>
   <input type="range" min="0" max="1000" value="0" step="1" aria-label="ടൈംലൈൻ">
   <div class="pctl"><button data-pl="back">−5s</button><button class="pp" data-pl="pp">▶︎</button><button data-pl="fwd">+5s</button>
@@ -1581,12 +1581,12 @@ function planCard(){
     return `<button class="prow ${all?"ok":""}" style="--k:${reel?"#c13584":"#2f6fd6"}" data-open="${v.id}"><div class="pk">${lbl} · ${esc(nameOf(doc))}</div><div class="pt">${all?"✅ ":""}${vnoTag(v)}${esc(v.title)}</div><div class="pp">${pf.map(([f,l])=>`<span class="${v[f]?"on":""}">${v[f]?"✓":"○"} ${l}</span>`).join("")}</div></button>`;
   };
   if(planOpen===null)planOpen=isUploader();
-  const show=d=>!view.doctor||d===view.doctor;
+  const ownOnly=me.role==="doctor"&&!isAdmin(),show=d=>!ownOnly||d===me.user_id;
   const todayI=new Date(Date.now()+5.5*36e5).toISOString().slice(0,10);
   const cqs=carousels.filter(c=>!carDone(c)&&c.day<=todayI).sort((a,b)=>a.day>b.day?1:a.day<b.day?-1:new Date(a.created_at)-new Date(b.created_at)).slice(0,2);
   const carOne=cq=>`<button class="prow" style="--k:#e08a00" data-cargo><div class="pk">📸 കാരൗസൽ${cq.day<todayI?" · വൈകി":""}</div><div class="pt">${esc(cq.title)}</div><div class="pp">${[["ig_at","Instagram"],["fb_at","Facebook"],["yt_at","YouTube Community"]].map(([f,l])=>`<span class="${cq[f]?"on":""}">${cq[f]?"✓":"○"} ${l}</span>`).join("")}</div></button>`;
   const carRow=cqs.map(carOne).join("")+Array.from({length:2-cqs.length},()=>`<div class="prow miss" style="--k:#e08a00"><div class="pk">📸 കാരൗസൽ</div><div class="pt">ഇന്നത്തേത് ഇല്ല</div></div>`).join("");
-  const rows=(show(plan.long_doctor)?row(plan.long_video,plan.long_doctor,false):"")+(show(plan.reel_doctor)?row(plan.reel_video,plan.reel_doctor,true):"")+(view.doctor?"":carRow);
+  const rows=(show(plan.long_doctor)?row(plan.long_video,plan.long_doctor,false):"")+(show(plan.reel_doctor)?row(plan.reel_video,plan.reel_doctor,true):"")+(ownOnly?"":carRow);
   return `<div class="plan"><button class="planh" data-planfold><b>📅 ഇന്ന് അപ്‌ലോഡ് ചെയ്യാനുള്ളത് <small>${fmt(plan.day)}</small></b><span>${planOpen?"▲":"▼"}</span></button>${planOpen?rows||`<div class="cempty">ഒന്നുമില്ല</div>`:""}</div>`;
 }
 const SRC_ML={none:"പൊതുവായത് (വീഡിയോ ഇല്ല)",reel_edit:"പെൻഡിങ് റീൽ എഡിറ്റ്",long_edit:"പെൻഡിങ് ലോങ് വീഡിയോ എഡിറ്റ്",reel_assets:"റീൽ തമ്പ്നെയിൽ & SEO",long_assets:"ലോങ് വീഡിയോ തമ്പ്നെയിൽ & SEO"};
