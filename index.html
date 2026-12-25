@@ -296,7 +296,8 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 .crow.long{background:rgba(70,160,255,.17)}.crow.long:active{background:rgba(70,160,255,.3)}.crow.sent{background:#e4e6e5;opacity:.62;filter:grayscale(.9)}.crow.sent:active{background:#d8dad9}
 .crow.reel{background:rgba(255,105,180,.2)}.crow.reel:active{background:rgba(255,105,180,.32)}
 .cfil{display:flex;gap:6px;overflow-x:auto;margin:0 0 8px;padding-bottom:2px;scrollbar-width:none}.cfil::-webkit-scrollbar{display:none}.cfil button{flex:none;background:#fff;border:1.5px solid var(--line);color:var(--ink);border-radius:16px;padding:6px 11px;font-weight:700;font-size:12.5px}.cfil button.on{background:var(--g);color:#fff;border-color:var(--g)}
-.carc{padding:12px;margin-bottom:12px;background:#fff;border:1px solid var(--line);border-radius:14px}.cart{display:flex;flex-direction:column;margin-bottom:8px}.cart small{color:var(--mut)}.cstrip{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.cstrip img{height:110px;width:110px;object-fit:cover;border-radius:8px;display:block}
+.carc{padding:12px;margin-bottom:12px;background:#fff;border:1px solid var(--line);border-radius:14px}.cart{display:flex;flex-direction:column;margin-bottom:8px}.cart small{color:var(--mut)}.cstrip{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.clight{position:fixed;inset:0;z-index:99999;background:#000}.clight .clx{position:absolute;top:12px;right:12px;z-index:2;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:20px}.clight .cln{position:absolute;top:20px;left:0;right:0;text-align:center;color:#fff;font-weight:700;z-index:1;pointer-events:none}.clight .cls{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}.clight .cli{flex:0 0 100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center}.clight .cli img{max-width:100%;max-height:100%;object-fit:contain}
+.cstrip img{cursor:pointer;height:110px;width:110px;object-fit:cover;border-radius:8px;display:block}
 .cplat{display:flex;gap:6px;margin-top:10px}.cplat button{flex:1;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 4px;font-weight:700;font-size:13px;color:var(--ink)}.cplat button.on{background:#12964f;border-color:#12964f;color:#fff}
 .clbtn{flex:none;background:#fff;color:var(--g);border-radius:18px;padding:7px 11px;font-weight:800;font-size:12.5px;display:flex;align-items:center;gap:5px}
 .clbar{display:flex;justify-content:flex-end;margin:0 0 8px}.clbar .clbtn{background:var(--g);color:#fff;padding:9px 14px}
@@ -477,7 +478,7 @@ async function start(){
   $("#hname").textContent=me.display_name;$("#dname").textContent=me.display_name;$("#drole").textContent=roleTxt;
   $("#teamItem").classList.toggle("hide",!me.is_admin);
   $("#diaryItem").classList.toggle("hide",!canDiary());$("#diaryBtn").classList.toggle("hide",!canDiary());$("#ideaBtn").classList.toggle("hide",!canDiary());$("#fab").classList.toggle("hide",isUploader());
-  view={doctor:me.role==="doctor"&&!isAdmin()?me.user_id:null,tab:"pending"};
+  view={doctor:me.role==="doctor"?me.user_id:null,tab:"pending"};
   const qs=new URLSearchParams(location.search),v=qs.get("v"),c=qs.get("c"); if(v) openId=v; if(c){page="chat";chatId=c;}
   else if(mainPage()==="chat"){if(v){history.pushState({pg:1},"");page="home";}else page="chat";}
   await load();
@@ -538,7 +539,7 @@ async function checkForChanges(){
   if(data!==lastStamp)await load(true);
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me&&Date.now()-lastLoad>60000)checkForChanges();});
-const APP_VER="v3.36";
+const APP_VER="v3.37";
 async function chkVer(){try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const APP_VER="(v[\d.]+)"/);if(m&&m[1]!==APP_VER){toast("New version "+m[1]+" — refreshing");setTimeout(()=>location.reload(),900);}}catch{}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkVer();});setTimeout(chkVer,4000);
 setInterval(()=>{if(!document.hidden)checkForChanges();},300000);
@@ -609,9 +610,17 @@ function carPage(){
   return `<div class="sechead"><h2>📸 Carousel</h2><button class="lnk" data-carback>← Home</button></div>${(isAdmin()||isEditor())?`<button class="btn" data-caradd style="margin-bottom:10px">➕ Add new carousel</button>`:""}
   <div class="seg pu"><button data-ctab2="pending" class="${carTab==="pending"?"on":""}">⏳ Pending <span>${nP}</span></button><button data-ctab2="done" class="${carTab==="done"?"on":""}">✅ Uploaded <span>${nD}</span></button></div>`+
   (list.length?list.map(c=>`<div class="card carc"><div class="cart"><b>${esc(c.title)}</b><small>${c.day===today?"<b style='color:#12964f'>Post today</b> · ":c.day<today&&!carDone(c)?"<b style='color:#d93636'>Late</b> · ":""}${fmt(c.day)} · ${esc(c.made_by||"Claude")}</small></div>
-    <div class="cstrip">${(c.images||[]).map((p,i)=>`<a href="${carUrl(p)}" target="_blank" rel="noopener"><img loading="lazy" src="${carUrl(p)}" alt="${i+1}"></a>`).join("")}</div>
+    <div class="cstrip">${(c.images||[]).map((p,i)=>`<img loading="lazy" src="${carUrl(p)}" alt="${i+1}" data-carimg="${c.id}:${i}">`).join("")}</div>
     <button class="btn" data-carshare="${c.id}">⬇ ${(c.images||[]).length} images: save / share</button>
     ${canMark?`<div class="cplat">${pl.map(([k,l])=>`<button data-carmark="${c.id}:${k}" class="${c[k+"_at"]?"on":""}">${c[k+"_at"]?"✓ ":""}${l}</button>`).join("")}</div>`:""}${canEd&&!c.ig_at&&!c.fb_at&&!c.yt_at?`<button class="lnk" data-cardel="${c.id}" style="margin-top:8px;color:#d93636">🗑 Delete</button>`:""}</div>`).join(""):`<div class="empty">Nothing here</div>`);
+}
+function carLight(c,start){
+  const imgs=c.images||[],o=document.createElement("div");o.className="clight";
+  o.innerHTML=`<button class="clx" aria-label="Close">✕</button><div class="cln">${start+1} / ${imgs.length}</div><div class="cls">${imgs.map(p=>`<div class="cli"><img src="${carUrl(p)}"></div>`).join("")}</div>`;
+  document.body.appendChild(o);const sc=o.querySelector(".cls"),n=o.querySelector(".cln");
+  sc.scrollLeft=start*sc.clientWidth;
+  sc.addEventListener("scroll",()=>{n.textContent=(Math.round(sc.scrollLeft/sc.clientWidth)+1)+" / "+imgs.length;},{passive:true});
+  o.querySelector(".clx").onclick=()=>o.remove();
 }
 function carAddForm(){
   const today=new Date(Date.now()+5.5*36e5).toISOString().slice(0,10);
@@ -793,7 +802,7 @@ async function sendStage(id,stage){
   notify(id,ready?"ready":"confirmed");
 }
 $("#main").addEventListener("click",async e=>{
-  const b=e.target.closest("button,input[type=checkbox],[data-tk]");if(!b)return;const d=b.dataset;
+  const b=e.target.closest("button,input[type=checkbox],[data-tk],[data-carimg]");if(!b)return;const d=b.dataset;
   if(d.bell!==undefined)return enablePush();
   if(d.add!==undefined)return addForm();
   if(d.doc){view.doctor=view.doctor===d.doc?null:d.doc;openId=null;return render();}
@@ -816,6 +825,7 @@ $("#main").addEventListener("click",async e=>{
   if(d.jobsback!==undefined)return goPage("home");
   if(d.carback!==undefined)return goPage("home");
   if(d.ctab2){carTab=d.ctab2;return render();}
+  if(d.carimg){const [id,i]=d.carimg.split(":"),c=carousels.find(x=>x.id===id);if(c)carLight(c,+i);return;}
   if(d.carshare)return carShare(d.carshare);
   if(d.caradd!==undefined)return carAddForm();
   if(d.cargo!==undefined)return goPage("carousel");
@@ -996,7 +1006,7 @@ const PLY={low:(()=>{try{return localStorage.getItem("vt_plow2")==="1"}catch{ret
 const tfmt=n=>{n=Math.max(0,Math.floor(n||0));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${m}:${String(s).padStart(2,"0")}`;};
 function plBuild(vid,src,drive,ver){
   const el=document.createElement("div");el.className="plr";
-  el.innerHTML=`<div class="pbar"><span>Video <small style="opacity:.5;font-weight:600">v3.36</small></span><span style="display:flex;gap:4px"><button data-pl="dock">${PLY.low?"⬆ Move up":"⬇ Move down"}</button><button data-pl="hide">${PLY.hidden?"Show":"Minimize"}</button></span></div>
+  el.innerHTML=`<div class="pbar"><span>Video <small style="opacity:.5;font-weight:600">v3.37</small></span><span style="display:flex;gap:4px"><button data-pl="dock">${PLY.low?"⬆ Move up":"⬇ Move down"}</button><button data-pl="hide">${PLY.hidden?"Show":"Minimize"}</button></span></div>
   <div class="plbody" ${PLY.hidden?"hidden":""}><div class="pv"><video playsinline preload="metadata"></video>${ver?`<span class="pver">v${esc(String(ver))}</span>`:""}<span class="ptime">0:00 / 0:00</span><span class="pmsg" hidden>Loading…</span></div>
   <input type="range" min="0" max="1000" value="0" step="1" aria-label="Timeline">
   <div class="pctl"><button data-pl="back">−5s</button><button class="pp" data-pl="pp">▶︎</button><button data-pl="fwd">+5s</button>
