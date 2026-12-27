@@ -33,7 +33,12 @@
       "url": "./?idea=1",
       "icons": [
         {
-          "src": "icon-192.png",
+          "src": "idea-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        },
+        {
+          "src": "idea-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }
