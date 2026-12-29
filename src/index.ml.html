@@ -562,7 +562,7 @@ async function checkForChanges(){
   if(data!==lastStamp)await load(true);
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me&&Date.now()-lastLoad>60000)checkForChanges();});
-const APP_VER="v3.49";
+const APP_VER="v3.50";
 /* silent update: the host may keep serving the old page at the plain address for some minutes, so go to a fresh address; once per version, never while something is open or being typed */
 {const u=new URL(location.href);if(u.searchParams.has("_r")){u.searchParams.delete("_r");history.replaceState(history.state,"",u.pathname+u.search+u.hash);}}
 function verBusy(){const a=document.activeElement;return !!(pad||writingFor||PLY.fs||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||[...document.querySelectorAll("video")].some(v=>!v.paused));}
@@ -1055,7 +1055,7 @@ const PLY={low:(()=>{try{return localStorage.getItem("vt_plow2")==="1"}catch{ret
 const tfmt=n=>{n=Math.max(0,Math.floor(n||0));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${m}:${String(s).padStart(2,"0")}`;};
 function plBuild(vid,src,drive,ver){
   const el=document.createElement("div");el.className="plr";
-  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.49</small></span><span style="display:flex;gap:4px"><button data-pl="dock">${PLY.low?"⬆ മുകളിലേക്ക്":"⬇ താഴേക്ക്"}</button><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></span></div>
+  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.50</small></span><span style="display:flex;gap:4px"><button data-pl="dock">${PLY.low?"⬆ മുകളിലേക്ക്":"⬇ താഴേക്ക്"}</button><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></span></div>
   <div class="plbody" ${PLY.hidden?"hidden":""}><div class="pv"><video playsinline preload="metadata"></video>${ver?`<span class="pver">v${esc(String(ver))}</span>`:""}<span class="ptime">0:00 / 0:00</span><span class="pmsg" hidden>ലോഡ് ആകുന്നു…</span><button class="pfs" data-pl="fs" aria-label="ഫുൾ സ്ക്രീൻ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="x" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div>
   <input type="range" min="0" max="1000" value="0" step="1" aria-label="ടൈംലൈൻ">
   <div class="pctl"><button data-pl="back">−5s</button><button class="pp" data-pl="pp">▶︎</button><button data-pl="fwd">+5s</button>
@@ -1645,9 +1645,9 @@ function planCard(){
   if(planOpen===null)planOpen=isUploader();
   const ownOnly=me.role==="doctor"&&!isAdmin(),show=d=>!ownOnly||d===me.user_id;
   const todayI=new Date(Date.now()+5.5*36e5).toISOString().slice(0,10);
-  const cqs=carousels.filter(c=>!carDone(c)&&c.day<=todayI).sort((a,b)=>a.day>b.day?1:a.day<b.day?-1:new Date(a.created_at)-new Date(b.created_at)).slice(0,2);
+  const cqs=carousels.filter(c=>!carDone(c)&&c.day<=todayI).sort((a,b)=>a.day>b.day?1:a.day<b.day?-1:new Date(a.created_at)-new Date(b.created_at)).slice(0,3);
   const carOne=cq=>`<button class="prow" style="--k:#e08a00" data-cargo><div class="pk">📸 കാരൗസൽ${cq.day<todayI?" · വൈകി":""}</div><div class="pt">${esc(cq.title)}</div><div class="pp">${[["ig_at","Instagram"],["fb_at","Facebook"],["yt_at","YouTube Community"]].map(([f,l])=>`<span class="${cq[f]?"on":""}">${cq[f]?"✓":"○"} ${l}</span>`).join("")}</div></button>`;
-  const carRow=cqs.map(carOne).join("")+Array.from({length:2-cqs.length},()=>`<div class="prow miss" style="--k:#e08a00"><div class="pk">📸 കാരൗസൽ</div><div class="pt">ഇന്നത്തേത് ഇല്ല</div></div>`).join("");
+  const carRow=cqs.map(carOne).join("")+Array.from({length:3-cqs.length},()=>`<div class="prow miss" style="--k:#e08a00"><div class="pk">📸 കാരൗസൽ</div><div class="pt">ഇന്നത്തേത് ഇല്ല</div></div>`).join("");
   const lv=plan.long_video&&videos.find(x=>x.id===plan.long_video),kid=lv&&fbKid(lv);
   const fbRow=!lv?"":plan.fb_video?row(plan.fb_video,plan.long_doctor,false):!lv.fb_at&&(kid||lv.parent_id===null&&lv.raw_link)?`<div class="prow miss" style="--k:#1877f2"><div class="pk">📘 FB വീഡിയോ · ${esc(nameOf(plan.long_doctor))}</div><div class="pt">⚠️ ഇതുവരെ കൺഫേം ആയിട്ടില്ല</div></div>`:"";
   const lateFb=videos.filter(v=>isFbV(v)&&v.stage==="ready"&&v.id!==plan.fb_video&&videos.some(l=>l.id===v.parent_id&&l.yt_at)&&show(v.doctor_id)).map(v=>row(v.id,v.doctor_id,false,true)).join("");
