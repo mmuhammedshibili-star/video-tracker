@@ -318,6 +318,25 @@ Claude ചാറ്റ് ലിങ്ക് ഒട്ടിക്കൂ => Past
 ചേർക്കുക => Add
 ഒരു ദിവസം => a day
 ''')
+add('''
+👀 ചെക്ക് ചെയ്യാനുള്ള കാരൗസൽ => 👀 Carousels to check
+കാരൗസൽ ചെക്ക് => Carousel check
+ചെക്ക് ചെയ്യാൻ ഒന്നുമില്ല => Nothing to check
+← ചാറ്റ് => ← Chats
+സ്ലൈഡ് · => slides ·
+ടിക്ക്</span> => ticked</span>
+👀 തുറന്ന് ടിക്ക് ഇടുക => 👀 Open and tick
+സ്ലൈഡ് ഇതുവരെ വന്നിട്ടില്ല => The slides have not arrived yet
+ഈ കാരൗസൽ മുഴുവൻ ഒഴിവാക്കുക => Discard this whole carousel
+✓ ടിക്ക് ഇട്ടു => ✓ Ticked
+○ ഈ സ്ലൈഡിന് ടിക്ക് ഇടുക => ○ Tick this slide
+⬆️ അപ്‌ലോഡർക്ക് അയക്കുക => ⬆️ Send to uploader
+ടിക്ക് ഇട്ട ${keep.length} സ്ലൈഡ് അപ്‌ലോഡർക്ക് അയക്കട്ടെ? => Send the ${keep.length} ticked slide(s) to the uploader?
+ബാക്കി ${left} ഒഴിവാക്കും. => The other ${left} will be left out.
+✔ അപ്‌ലോഡർക്ക് അയച്ചു => ✔ Sent to the uploader
+ഈ കാരൗസൽ മുഴുവൻ ഒഴിവാക്കണോ? => Discard this whole carousel?
+✔ ഒഴിവാക്കി => ✔ Discarded
+''')
 keys=sorted(D,key=len,reverse=True)
 for k in keys: s=s.replace(k,D[k])
 open('index.html','w',encoding='utf8').write(s)

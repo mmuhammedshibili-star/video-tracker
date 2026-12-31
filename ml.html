@@ -305,6 +305,12 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
 .cfil{display:flex;gap:6px;overflow-x:auto;margin:0 0 8px;padding-bottom:2px;scrollbar-width:none}.cfil::-webkit-scrollbar{display:none}.cfil button{flex:none;background:#fff;border:1.5px solid var(--line);color:var(--ink);border-radius:16px;padding:6px 11px;font-weight:700;font-size:12.5px}.cfil button.on{background:var(--g);color:#fff;border-color:var(--g)}
 .carc{padding:12px;margin-bottom:12px;background:#fff;border:1px solid var(--line);border-radius:14px}.cart{display:flex;flex-direction:column;margin-bottom:8px}.cart small{color:var(--mut)}.cstrip{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.clight{position:fixed;inset:0;z-index:99999;background:#000}.clight .clx{position:absolute;top:12px;right:12px;z-index:2;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:20px}.clight .cln{position:absolute;top:20px;left:0;right:0;text-align:center;color:#fff;font-weight:700;z-index:1;pointer-events:none}.clight .cls{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}.clight .cli{flex:0 0 100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center}.clight .cli img{max-width:100%;max-height:100%;object-fit:contain}
 .cstrip img{cursor:pointer;height:110px;width:110px;object-fit:cover;border-radius:8px;display:block}
+.cmsg{background:#fff;border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:10px;margin:0 12px 14px 0}.cmsg>b{display:block;margin-bottom:8px}
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.cgrid button{position:relative;padding:0;background:#000;border:2.5px solid transparent;border-radius:8px;overflow:hidden;aspect-ratio:1}.cgrid img{width:100%;height:100%;object-fit:cover;display:block}.cgrid button.on{border-color:#1fae5b}.cgrid i{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#1fae5b;color:#fff;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center}
+.cmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin:6px 0 8px}
+.clight.crv .cls{top:62px;bottom:200px}.crv .cbot{position:absolute;left:0;right:0;bottom:0;padding:8px 14px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;max-width:560px;margin:0 auto}
+.crv .cdots{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}.crv .cdots i{width:9px;height:9px;border-radius:50%;background:#555}.crv .cdots i.on{background:#1fae5b}.crv .cdots i.cur{outline:2px solid #fff}
+.crv .ctick{background:#222;border:2px solid #fff;color:#fff;border-radius:14px;padding:14px;font-weight:800;font-size:16px}.crv .ctick.on{background:#1fae5b;border-color:#1fae5b}.crv .csend:disabled{opacity:.4}.crv .cdrop{background:transparent;color:#ff8a80;font-size:13px;padding:4px}
 .cplat{display:flex;gap:6px;margin-top:10px}.cplat button{flex:1;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 4px;font-weight:700;font-size:13px;color:var(--ink)}.cplat button.on{background:#12964f;border-color:#12964f;color:#fff}
 .clbtn{flex:none;background:#fff;color:var(--g);border-radius:18px;padding:7px 11px;font-weight:800;font-size:12.5px;display:flex;align-items:center;gap:5px}
 .clbar{display:flex;justify-content:flex-end;margin:0 0 8px}.clbar .clbtn{background:var(--g);color:#fff;padding:9px 14px}
@@ -424,7 +430,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.51</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.52</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -549,7 +555,7 @@ async function load(silent){
     ]);
     if(t.error)throw t.error;if(v.error)throw v.error;
     team=t.data;videos=v.data.filter(x=>!(x.closed_at&&Date.now()-new Date(x.closed_at)>7*864e5));if(!s.error)lastStamp=s.data;
-    if(isUploader()||isAdmin()||isEditor()){const cr=await sb.from("carousels").select("*").order("created_at",{ascending:false}).limit(60);if(!cr.error)carousels=cr.data;}
+    if(isUploader()||isAdmin()||isEditor()){const cr=await sb.from("carousels").select("*").order("created_at",{ascending:false}).limit(120);if(!cr.error){const live=cr.data.filter(c=>!c.rejected_at);carousels=live.filter(c=>!c.review);carQ=isAdmin()?live.filter(c=>c.review).reverse():[];}}
     const ids=videos.filter(x=>x.stage==="discussion"||x.stage==="editing").map(x=>x.id);
     changes={};
     if(ids.length){const c=await sb.from("video_changes").select("id,video_id,body,done").in("video_id",ids).order("created_at");if(!c.error)c.data.forEach(r=>(changes[r.video_id]||=[]).push(r));}
@@ -563,10 +569,10 @@ async function checkForChanges(){
   if(data!==lastStamp)await load(true);
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me&&Date.now()-lastLoad>60000)checkForChanges();});
-const APP_VER="v3.51";
+const APP_VER="v3.52";
 /* silent update: the host may keep serving the old page at the plain address for some minutes, so go to a fresh address; once per version, never while something is open or being typed */
 {const u=new URL(location.href);if(u.searchParams.has("_r")){u.searchParams.delete("_r");history.replaceState(history.state,"",u.pathname+u.search+u.hash);}}
-function verBusy(){const a=document.activeElement;return !!(pad||writingFor||PLY.fs||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||[...document.querySelectorAll("video")].some(v=>!v.paused));}
+function verBusy(){const a=document.activeElement;return !!(pad||writingFor||PLY.fs||document.getElementById("crv")||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||[...document.querySelectorAll("video")].some(v=>!v.paused));}
 async function chkVer(){try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const APP_VER="(v[\d.]+)"/);
   const n=v=>+v.split(".")[1];
   if(!m||n(m[1])<=n(APP_VER)||verBusy())return;
@@ -620,9 +626,10 @@ function render(){
   let list=base.filter(v=>view.tab==="pending"?pend(v):v.stage==="done");
   list=view.tab==="done"?list.sort((a,b)=>new Date(b.posted_at||b.updated_at)-new Date(a.posted_at||a.updated_at)):sortList(list);
   const fab=$("#chatFab");fab.classList.remove("hide");fab.classList.toggle("on",page==="chat");fab.classList.toggle("tohome",page==="chat"&&mainPage()==="chat");
-  $("#chatDot").classList.toggle("hide",!videos.some(v=>canChat(v)&&unread(v)));
+  $("#chatDot").classList.toggle("hide",!(carQ.length||videos.some(v=>canChat(v)&&unread(v))));
   $("#jobsItem").classList.toggle("hide",!isAdmin());$("#carItem").classList.toggle("hide",!(isAdmin()||isUploader()||isEditor()));$("#fbpItem").classList.toggle("hide",!isAdmin());
   if(page==="carousel")return paint(carPage());
+  if(page==="carcheck"&&isAdmin())return paint(carCheckPage());
   if(page==="fbpost"&&isAdmin()){paint(fbpPage());return fbpDraw();}
   if(page==="chat")return paint(h+chatPage(base));
   if(page==="jobs"){
@@ -643,11 +650,53 @@ function carPage(){
   const list=carousels.filter(c=>carTab==="done"?carDone(c):!carDone(c)).sort((a,b)=>carTab==="done"?(b.day>a.day?1:-1):(a.day>b.day?1:a.day<b.day?-1:new Date(a.created_at)-new Date(b.created_at)));
   const pl=[["ig","Instagram"],["fb","Facebook"],["yt","YouTube"]];
   return `<div class="sechead"><h2>📸 കാരൗസൽ</h2><button class="lnk" data-carback>← ഹോം</button></div>${(isAdmin()||isEditor())?`<button class="btn" data-caradd style="margin-bottom:10px">➕ പുതിയ കാരൗസൽ ചേർക്കുക</button>`:""}
+  ${isAdmin()&&carQ.length?`<button class="btn" data-carchk style="margin-bottom:10px">👀 ചെക്ക് ചെയ്യാനുള്ള കാരൗസൽ (${carQ.length})</button>`:""}
   <div class="seg pu"><button data-ctab2="pending" class="${carTab==="pending"?"on":""}">⏳ Pending <span>${nP}</span></button><button data-ctab2="done" class="${carTab==="done"?"on":""}">✅ Uploaded <span>${nD}</span></button></div>`+
   (list.length?list.map(c=>`<div class="card carc"><div class="cart"><b>${esc(c.title)}</b><small>${c.day===today?"<b style='color:#12964f'>ഇന്ന് പോസ്റ്റ് ചെയ്യാൻ</b> · ":c.day<today&&!carDone(c)?"<b style='color:#d93636'>വൈകി</b> · ":""}${fmt(c.day)} · ${esc(c.made_by||"Claude")}</small></div>
     <div class="cstrip">${(c.images||[]).map((p,i)=>`<img loading="lazy" src="${carUrl(p)}" alt="${i+1}" data-carimg="${c.id}:${i}">`).join("")}</div>
     <button class="btn" data-carshare="${c.id}">⬇ ${(c.images||[]).length} ചിത്രങ്ങളും സേവ് / ഷെയർ ചെയ്യുക</button>
     ${canMark?`<div class="cplat">${pl.map(([k,l])=>`<button data-carmark="${c.id}:${k}" class="${c[k+"_at"]?"on":""}">${c[k+"_at"]?"✓ ":""}${l}</button>`).join("")}</div>`:""}${canEd&&!c.ig_at&&!c.fb_at&&!c.yt_at?`<button class="lnk" data-cardel="${c.id}" style="margin-top:8px;color:#d93636">🗑 ഡിലീറ്റ്</button>`:""}</div>`).join(""):`<div class="empty">ഒന്നുമില്ല</div>`);
+}
+/* ---------- CAROUSEL CHECK (owner): Claude's carousels wait here; only the ticked slides go to the uploader ---------- */
+const ctKey=id=>"vt_ct_"+id;
+function ctGet(c){try{const a=JSON.parse(localStorage.getItem(ctKey(c.id))||"[]");return new Set(a.filter(p=>(c.images||[]).includes(p)));}catch{return new Set();}}
+function ctSet(c,set){try{localStorage.setItem(ctKey(c.id),JSON.stringify([...set]));}catch{}}
+function carRowChat(){
+  const n=carQ.length,last=carQ[n-1];
+  return `<div class="clist" style="margin-bottom:8px"><button class="crow" data-carchk><span class="cav" style="--k:#e08a00;font-size:22px">📸</span><span class="cbm"><span class="ctop"><span class="cbt">കാരൗസൽ ചെക്ക്</span>${last?`<time class="new">${shortWhen(last.created_at)}</time>`:""}</span><span class="ctop"><span class="cprev">${last?esc(last.title):"ചെക്ക് ചെയ്യാൻ ഒന്നുമില്ല"}</span>${n?`<i class="ncnt">${n}</i>`:""}</span></span></button></div>`;
+}
+function carCheckPage(){
+  return `<div class="sechead"><h2>📸 കാരൗസൽ ചെക്ക്</h2><button class="lnk" data-carchkback>← ചാറ്റ്</button></div>`+
+  (carQ.length?carQ.map(c=>{const t=ctGet(c),imgs=c.images||[];
+    return `<div class="cmsg"><b>${esc(c.title)}</b><div class="cgrid">${imgs.map((p,i)=>`<button data-carsl="${c.id}:${i}" class="${t.has(p)?"on":""}"><img loading="lazy" src="${carUrl(p)}" alt="${i+1}">${t.has(p)?"<i>✓</i>":""}</button>`).join("")}</div>
+    <div class="cmeta"><span>${imgs.length} സ്ലൈഡ് · ${t.size} ടിക്ക്</span><time>${msgTime(c.created_at)}</time></div>
+    <button class="btn" data-carsl="${c.id}:0">👀 തുറന്ന് ടിക്ക് ഇടുക</button></div>`;}).join(""):`<div class="empty">ചെക്ക് ചെയ്യാൻ ഒന്നുമില്ല</div>`);
+}
+function carReview(c,start){
+  const imgs=c.images||[];if(!imgs.length)return toast("സ്ലൈഡ് ഇതുവരെ വന്നിട്ടില്ല");
+  const t=ctGet(c),o=document.createElement("div");o.className="clight crv";o.id="crv";
+  o.innerHTML=`<button class="clx" aria-label="Close">✕</button><div class="cln"></div><div class="cls">${imgs.map(p=>`<div class="cli"><img src="${carUrl(p)}"></div>`).join("")}</div>
+    <div class="cbot"><div class="cdots">${imgs.map(()=>"<i></i>").join("")}</div><button class="ctick"></button><button class="btn csend"></button><button class="cdrop">ഈ കാരൗസൽ മുഴുവൻ ഒഴിവാക്കുക</button></div>`;
+  history.pushState({...(history.state||{}),lb:1},"");document.body.appendChild(o);
+  const q=x=>o.querySelector(x),sc=q(".cls");let cur=start,busy=false;
+  const draw=()=>{const on=t.has(imgs[cur]);q(".cln").textContent=(cur+1)+" / "+imgs.length;
+    q(".ctick").textContent=on?"✓ ടിക്ക് ഇട്ടു":"○ ഈ സ്ലൈഡിന് ടിക്ക് ഇടുക";q(".ctick").classList.toggle("on",on);
+    q(".csend").textContent=`⬆️ അപ്‌ലോഡർക്ക് അയക്കുക (${t.size})`;q(".csend").disabled=!t.size;
+    o.querySelectorAll(".cdots i").forEach((d,i)=>d.className=(t.has(imgs[i])?"on":"")+(i===cur?" cur":""));};
+  sc.scrollLeft=start*sc.clientWidth;draw();
+  sc.addEventListener("scroll",()=>{const i=Math.max(0,Math.min(imgs.length-1,Math.round(sc.scrollLeft/sc.clientWidth)));if(i!==cur){cur=i;draw();}},{passive:true});
+  const close=()=>history.back();
+  q(".clx").onclick=close;
+  q(".ctick").onclick=()=>{const p=imgs[cur],on=!t.has(p);on?t.add(p):t.delete(p);ctSet(c,t);draw();
+    if(on&&cur<imgs.length-1){const at=cur;setTimeout(()=>{if(cur===at)sc.scrollTo({left:(at+1)*sc.clientWidth,behavior:"smooth"});},250);}};
+  const done=(msg)=>{carQ=carQ.filter(x=>x.id!==c.id);try{localStorage.removeItem(ctKey(c.id));}catch{}close();toast(msg);load(true);};
+  q(".csend").onclick=async()=>{const keep=imgs.filter(p=>t.has(p)),left=imgs.length-keep.length;
+    if(busy||!keep.length||!confirm(`ടിക്ക് ഇട്ട ${keep.length} സ്ലൈഡ് അപ്‌ലോഡർക്ക് അയക്കട്ടെ?`+(left?` ബാക്കി ${left} ഒഴിവാക്കും.`:"")))return;
+    busy=true;const {error}=await sb.rpc("vt_carousel_approve",{p_id:c.id,p_paths:keep});busy=false;
+    if(error)return toast(errMsg(error),true);done("✔ അപ്‌ലോഡർക്ക് അയച്ചു");};
+  q(".cdrop").onclick=async()=>{if(busy||!confirm("ഈ കാരൗസൽ മുഴുവൻ ഒഴിവാക്കണോ?"))return;
+    busy=true;const {error}=await sb.rpc("vt_carousel_reject",{p_id:c.id});busy=false;
+    if(error)return toast(errMsg(error),true);done("✔ ഒഴിവാക്കി");};
 }
 function carLight(c,start){
   const imgs=c.images||[],o=document.createElement("div");o.className="clight";
@@ -917,6 +966,9 @@ $("#main").addEventListener("click",async e=>{
   if(d.fbmark){const [id,what,on]=d.fbmark.split(":");if(what==="delete"&&!confirm("ഈ പോസ്റ്റ് ഡിലീറ്റ് ചെയ്യണോ?"))return;
     const {error}=await sb.rpc("vt_fbpost_mark",{p_id:id,p_what:what,p_on:on==="1"});if(error)return toast(errMsg(error),true);return fbpLoad();}
   if(d.ctab2){carTab=d.ctab2;return render();}
+  if(d.carchk!==undefined){goPage("carcheck");window.scrollTo(0,document.body.scrollHeight);return load(true);}
+  if(d.carchkback!==undefined)return goPage("chat");
+  if(d.carsl){const [id,i]=d.carsl.split(":"),c=carQ.find(x=>x.id===id);if(c)carReview(c,+i);return;}
   if(d.carimg){const [id,i]=d.carimg.split(":"),c=carousels.find(x=>x.id===id);if(c)carLight(c,+i);return;}
   if(d.carshare)return carShare(d.carshare);
   if(d.caradd!==undefined)return carAddForm();
@@ -1026,6 +1078,7 @@ function goPage(p){
   },{passive:true});
 })();
 window.addEventListener("popstate",()=>{
+  const rv=document.getElementById("crv");if(rv){rv.remove();render();return;}
   if(PLY.fs){plFs(false);history.pushState({pg:1,ch:1},"");return;}
   if(!$("#modal").classList.contains("hide")){hideModal();return;}
   if(pad||(page===mainPage()&&!chatId))return;
@@ -1297,7 +1350,8 @@ function chatPage(base){
   if(chatTab!=="done")h+=`<div class="cfil">${FL.map(([k,l])=>`<button data-cfil="${k}" class="${chatF===k?"on":""}">${l}</button>`).join("")}</div>`;
   const list=base.filter(v=>canChat(v)&&(chatTab==="done"?v.stage==="done":v.stage!=="done"&&(chatF==="all"||FM[chatF](v)))).sort((a,b)=>t(b)-t(a));
   const open=chatId&&videos.find(v=>v.id===chatId&&canChat(v));
-  return h+(list.length?`<div class="clist">${list.map(chatRow).join("")}</div>`:`<div class="empty">ഒന്നുമില്ല</div>`)+(open?chatView(open):"");
+  const pin=isAdmin()&&chatTab!=="done"?carRowChat():"";
+  return h+pin+(list.length?`<div class="clist">${list.map(chatRow).join("")}</div>`:pin?"":`<div class="empty">ഒന്നുമില്ല</div>`)+(open?chatView(open):"");
 }
 function uploadForm(v){
   const rv=isAdmin()||isEditor();
@@ -1683,7 +1737,7 @@ $("#diary").addEventListener("click",async e=>{
 $("#diary").addEventListener("change",e=>{if(e.target.id==="dydoc"){dy.doc=e.target.value;dy.key=null;loadDiary();}});
 
 /* ---------- EDITOR DAILY TASKS ---------- */
-let carousels=[],carTab="pending";
+let carousels=[],carQ=[],carTab="pending"; // carQ = owner's carousels waiting for his ticks
 let tasks=[],duties=[],streak=0,tkOpen=null,plan=null;
 /* today's upload plan: one doctor's long video (YouTube + Facebook) + the other doctor's reel */
 /* which sites a video goes to: a long video with its own FB version = YouTube only; the FB version = Facebook + Instagram, the same day (owner, 2026-12-25) */
