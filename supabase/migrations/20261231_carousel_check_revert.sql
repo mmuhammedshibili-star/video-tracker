@@ -1,0 +1,3 @@
+-- The owner-only carousel check (v3.52) was dropped the same day at the owner's request; carousels go straight to the uploader again.
+-- Applied as migration "carousel_check_revert": removed its trigger and functions, restored carousels_read and vt_last_change.
+-- The added columns stay unused.

@@ -1,3 +1,0 @@
--- Claude's carousels wait for the owner's ticks; only the ticked slides reach the uploader/editor (2026-12-31).
--- Applied to the project as migration "carousel_owner_check": columns review/approved_at/rejected_at/dropped/updated_at,
--- trigger vt_carousel_guard, policy carousels_read, functions vt_carousel_approve / vt_carousel_reject, vt_last_change.
