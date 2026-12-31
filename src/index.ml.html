@@ -417,13 +417,14 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <div id="nextEdit" class="nxt"></div>
   <button class="ditem hide" data-go="jobs" id="jobsItem">📋 ജോലികൾ</button>
   <button class="ditem hide" data-go="carousel" id="carItem">📸 കാരൗസൽ</button>
+  <button class="ditem hide" data-go="fbpost" id="fbpItem">📘 FB പോസ്റ്റ്</button>
   <button class="ditem hide" data-go="diary" id="diaryItem">📔 ഡയറി</button>
   <button class="ditem" data-go="bell">🔔 Notification</button>
   <button class="ditem" data-go="refresh">🔄 പുതുക്കുക</button>
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.29</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.51</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -562,7 +563,7 @@ async function checkForChanges(){
   if(data!==lastStamp)await load(true);
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me&&Date.now()-lastLoad>60000)checkForChanges();});
-const APP_VER="v3.50";
+const APP_VER="v3.51";
 /* silent update: the host may keep serving the old page at the plain address for some minutes, so go to a fresh address; once per version, never while something is open or being typed */
 {const u=new URL(location.href);if(u.searchParams.has("_r")){u.searchParams.delete("_r");history.replaceState(history.state,"",u.pathname+u.search+u.hash);}}
 function verBusy(){const a=document.activeElement;return !!(pad||writingFor||PLY.fs||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||[...document.querySelectorAll("video")].some(v=>!v.paused));}
@@ -620,8 +621,9 @@ function render(){
   list=view.tab==="done"?list.sort((a,b)=>new Date(b.posted_at||b.updated_at)-new Date(a.posted_at||a.updated_at)):sortList(list);
   const fab=$("#chatFab");fab.classList.remove("hide");fab.classList.toggle("on",page==="chat");fab.classList.toggle("tohome",page==="chat"&&mainPage()==="chat");
   $("#chatDot").classList.toggle("hide",!videos.some(v=>canChat(v)&&unread(v)));
-  $("#jobsItem").classList.toggle("hide",!isAdmin());$("#carItem").classList.toggle("hide",!(isAdmin()||isUploader()||isEditor()));
+  $("#jobsItem").classList.toggle("hide",!isAdmin());$("#carItem").classList.toggle("hide",!(isAdmin()||isUploader()||isEditor()));$("#fbpItem").classList.toggle("hide",!isAdmin());
   if(page==="carousel")return paint(carPage());
+  if(page==="fbpost"&&isAdmin()){paint(fbpPage());return fbpDraw();}
   if(page==="chat")return paint(h+chatPage(base));
   if(page==="jobs"){
     const jobs=(tasks.length?tasksCard():`<div class="empty">ഇന്ന് എഡിറ്റർക്ക് ജോലി ഇല്ല<br><button class="lnk" data-duties>ഡ്യൂട്ടികൾ സെറ്റ് ചെയ്യുക</button></div>`)+askCard()+stuckCard();
@@ -692,6 +694,58 @@ async function carShare(id){
     if(navigator.canShare&&navigator.canShare({files}))return await navigator.share({files,title:c.title});
   }catch(e){if(e&&e.name==="AbortError")return;}
   (c.images||[]).forEach((p,i)=>{const a=document.createElement("a");a.href=carUrl(p);a.download=`carousel_${c.day}_${i+1}.jpg`;a.target="_blank";document.body.appendChild(a);a.click();a.remove();});
+}
+/* ---------- FB POSTS (two a day, written by a scheduled task; the poster is drawn here) ---------- */
+let fbps=[],fbpTab="pending",fbpAssets=null;
+async function fbpLoad(){const r=await sb.from("fb_posts").select("*").order("day",{ascending:false}).order("slot",{ascending:false}).limit(60);if(r.error)return toast(errMsg(r.error),true);fbps=r.data;if(page==="fbpost")render();}
+function fbpPage(){
+  const nP=fbps.filter(x=>!x.posted_at).length,list=fbps.filter(x=>fbpTab==="done"?x.posted_at:!x.posted_at);
+  const mk=(x,what,on,label,cls)=>`<button data-fbmark="${x.id}:${what}:${on?1:0}" class="${cls}">${label}</button>`;
+  return `<div class="sechead"><h2>📘 FB പോസ്റ്റ്</h2><button class="lnk" data-carback>← ഹോം</button></div>
+  <div class="seg pu"><button data-fbtab="pending" class="${fbpTab==="pending"?"on":""}">⏳ Pending <span>${nP}</span></button><button data-fbtab="done" class="${fbpTab==="done"?"on":""}">✅ Uploaded <span>${fbps.length-nP}</span></button></div>`+
+  (list.length?list.map(x=>`<div class="card carc"><div class="cart"><b>${esc(x.title)}</b><small>${fmt(x.day)} · ${x.slot==="am"?"🌅 രാവിലെ":"🌙 രാത്രി"}</small></div>
+    <canvas data-fbcv="${x.id}" width="1080" height="1080" style="width:100%;border-radius:12px;display:block;margin:8px 0"></canvas>
+    <button class="btn" data-fbimg="${x.id}">⬇ ചിത്രം സേവ് / ഷെയർ ചെയ്യുക</button>
+    <div style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;font-size:14px;line-height:1.6;margin:10px 0;padding:10px;border:1px solid #8884;border-radius:10px">${esc(x.body)}</div>
+    <button class="btn" data-fbcopy="${x.id}">📋 ടെക്സ്റ്റ് കോപ്പി ചെയ്യുക</button>
+    <div class="cplat">${mk(x,"posted",!x.posted_at,(x.posted_at?"✓ ":"")+"Facebook",x.posted_at?"on":"")}</div>
+    ${!x.posted_at?mk(x,"delete",true,"🗑 ഡിലീറ്റ്","lnk"):""}</div>`).join(""):`<div class="empty">ഒന്നുമില്ല</div>`);
+}
+function fbpLoadAssets(){
+  return fbpAssets||(fbpAssets=(async()=>{
+    for(const w of ["600","800"])for(const k of ["ml","latin"]){const f=new FontFace("FBP",`url(fbpost/${k}-${w}.woff2)`,{weight:w,unicodeRange:k==="ml"?"U+0307,U+0323,U+0951-0952,U+0964-0965,U+0D00-0D7F,U+1CDA,U+1CF2,U+200C-200D,U+20B9,U+25CC":"U+0000-00FF,U+2000-206F,U+20AC,U+2122"});await f.load();document.fonts.add(f);}
+    const img=new Image();img.src="fbpost/doctor.webp";await img.decode();return img;
+  })().catch(e=>{fbpAssets=null;throw e;}));
+}
+async function fbpPaint(cv,x){
+  const img=await fbpLoadAssets(),c=cv.getContext("2d");
+  const g=c.createRadialGradient(820,500,0,820,500,1000);g.addColorStop(0,"#2a5f9e");g.addColorStop(.45,"#10294d");g.addColorStop(1,"#07101f");c.fillStyle=g;c.fillRect(0,0,1080,1080);
+  const h=840,w=img.width*h/img.height;c.drawImage(img,1165-w,1080-h,w,h);
+  c.textBaseline="alphabetic";c.shadowColor="rgba(0,0,0,.6)";c.shadowBlur=14;c.shadowOffsetY=4;
+  const fit=(t,size,max,wt=800)=>{do c.font=`${wt} ${size}px FBP`;while(c.measureText(t).width>max&&--size>30);return size;};
+  c.fillStyle="#ffd428";fit(x.h1,112,968);c.fillText(x.h1,56,205);
+  c.fillStyle="#fff";if(x.h2){fit(x.h2,78,560);c.fillText(x.h2,56,318);}
+  if(x.h3){const s=fit(x.h3,70,490),tw=c.measureText(x.h3).width;c.fillStyle="#d92d20";c.beginPath();c.roundRect?c.roundRect(56,350,tw+52,100,14):c.rect(56,350,tw+52,100);c.fill();c.shadowBlur=0;c.shadowOffsetY=0;c.fillStyle="#fff";c.fillText(x.h3,82,400+s*.33);}
+  c.fillStyle="#fff";c.font="600 44px FBP";const lines=[];let line="";
+  for(const word of (x.sub||"").split(/\s+/)){const t=line?line+" "+word:word;if(line&&c.measureText(t).width>450){lines.push(line);line=word;}else line=t;}
+  if(line)lines.push(line);lines.slice(0,3).forEach((l,i)=>{fit(l,44,450,600);c.fillText(l,56,560+i*62);});
+  c.shadowBlur=0;c.shadowOffsetY=0;c.fillStyle="rgba(5,12,24,.85)";c.fillRect(40,928,420,122);c.fillStyle="#fff";
+  ["Dr. Muhammed Shibili","Misriyya Healthcare, Pookkottur","7034 474 636"].forEach((t,i)=>{fit(t,26,390,600);c.fillText(t,56,964+i*36);});
+}
+function fbpDraw(){document.querySelectorAll("canvas[data-fbcv]").forEach(cv=>{const x=fbps.find(y=>y.id===cv.dataset.fbcv);if(x)fbpPaint(cv,x).catch(()=>toast("ചിത്രം വരയ്ക്കാൻ പറ്റിയില്ല. പുതുക്കി നോക്കൂ",true));});}
+async function fbpShare(id){
+  const x=fbps.find(y=>y.id===id);if(!x)return;
+  try{
+    const cv=document.createElement("canvas");cv.width=cv.height=1080;await fbpPaint(cv,x);
+    const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",.92)),file=new File([blob],`fb_post_${x.day}_${x.slot}.jpg`,{type:"image/jpeg"});
+    if(navigator.canShare&&navigator.canShare({files:[file]}))return await navigator.share({files:[file]});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();
+  }catch(e){if(e&&e.name==="AbortError")return;toast(errMsg(e),true);}
+}
+async function fbpCopy(t){
+  try{await navigator.clipboard.writeText(t);}
+  catch{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();const ok=document.execCommand("copy");a.remove();if(!ok)return toast("കോപ്പി ആയില്ല",true);}
+  toast("✔ കോപ്പി ചെയ്തു");
 }
 function paint(h){
   const typing=document.activeElement?.dataset?.draft, pos=typing?document.activeElement.selectionStart:0;
@@ -857,6 +911,11 @@ $("#main").addEventListener("click",async e=>{
   if(d.planfold!==undefined){planOpen=!planOpen;return render();}
   if(d.jobsback!==undefined)return goPage("home");
   if(d.carback!==undefined)return goPage("home");
+  if(d.fbtab){fbpTab=d.fbtab;return render();}
+  if(d.fbcopy){const x=fbps.find(y=>y.id===d.fbcopy);if(x)return fbpCopy(x.body);return;}
+  if(d.fbimg)return fbpShare(d.fbimg);
+  if(d.fbmark){const [id,what,on]=d.fbmark.split(":");if(what==="delete"&&!confirm("ഈ പോസ്റ്റ് ഡിലീറ്റ് ചെയ്യണോ?"))return;
+    const {error}=await sb.rpc("vt_fbpost_mark",{p_id:id,p_what:what,p_on:on==="1"});if(error)return toast(errMsg(error),true);return fbpLoad();}
   if(d.ctab2){carTab=d.ctab2;return render();}
   if(d.carimg){const [id,i]=d.carimg.split(":"),c=carousels.find(x=>x.id===id);if(c)carLight(c,+i);return;}
   if(d.carshare)return carShare(d.carshare);
@@ -1055,7 +1114,7 @@ const PLY={low:(()=>{try{return localStorage.getItem("vt_plow2")==="1"}catch{ret
 const tfmt=n=>{n=Math.max(0,Math.floor(n||0));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${m}:${String(s).padStart(2,"0")}`;};
 function plBuild(vid,src,drive,ver){
   const el=document.createElement("div");el.className="plr";
-  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.50</small></span><span style="display:flex;gap:4px"><button data-pl="dock">${PLY.low?"⬆ മുകളിലേക്ക്":"⬇ താഴേക്ക്"}</button><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></span></div>
+  el.innerHTML=`<div class="pbar"><span>വീഡിയോ <small style="opacity:.5;font-weight:600">v3.51</small></span><span style="display:flex;gap:4px"><button data-pl="dock">${PLY.low?"⬆ മുകളിലേക്ക്":"⬇ താഴേക്ക്"}</button><button data-pl="hide">${PLY.hidden?"കാണിക്കുക":"ചെറുതാക്കുക"}</button></span></div>
   <div class="plbody" ${PLY.hidden?"hidden":""}><div class="pv"><video playsinline preload="metadata"></video>${ver?`<span class="pver">v${esc(String(ver))}</span>`:""}<span class="ptime">0:00 / 0:00</span><span class="pmsg" hidden>ലോഡ് ആകുന്നു…</span><button class="pfs" data-pl="fs" aria-label="ഫുൾ സ്ക്രീൻ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="x" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div>
   <input type="range" min="0" max="1000" value="0" step="1" aria-label="ടൈംലൈൻ">
   <div class="pctl"><button data-pl="back">−5s</button><button class="pp" data-pl="pp">▶︎</button><button data-pl="fwd">+5s</button>
@@ -1960,7 +2019,7 @@ async function loadNext(){
 const toggleDrawer=o=>{drawer.classList.toggle("open",o);scrim.classList.toggle("hide",!o);if(o)loadNext();};
 $("#menuBtn").onclick=()=>toggleDrawer(true);scrim.onclick=()=>toggleDrawer(false);
 drawer.addEventListener("click",async e=>{const g=e.target.closest("[data-go]")?.dataset.go;if(!g)return;toggleDrawer(false);
-  if(g==="jobs"){if(page!=="jobs")goPage("jobs");return;}if(g==="carousel"){if(page!=="carousel")goPage("carousel");return;}if(g==="bell")enablePush();if(g==="refresh"){await load();toast("Updated");}if(g==="diary")openDiary();if(g==="team")teamForm();
+  if(g==="jobs"){if(page!=="jobs")goPage("jobs");return;}if(g==="fbpost"){if(page!=="fbpost")goPage("fbpost");return fbpLoad();}if(g==="carousel"){if(page!=="carousel")goPage("carousel");return;}if(g==="bell")enablePush();if(g==="refresh"){await load();toast("Updated");}if(g==="diary")openDiary();if(g==="team")teamForm();
   if(g==="logout"){if(!confirm("Logout ചെയ്യണോ?"))return;
     try{const reg=await navigator.serviceWorker?.getRegistration();const sub=await reg?.pushManager.getSubscription();if(sub){await api("vt-push",{action:"unsubscribe",endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe();}}catch{}
     await sb.auth.signOut();location.reload();}});

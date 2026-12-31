@@ -88,6 +88,15 @@ add('''
 പുതിയ കാരൗസൽ ചേർക്കുക => Add new carousel
 പുതിയ കാരൗസൽ => New carousel
 ഈ കാരൗസൽ ഡിലീറ്റ് ചെയ്യണോ? => Delete this carousel?
+ഈ പോസ്റ്റ് ഡിലീറ്റ് ചെയ്യണോ? => Delete this post?
+ചിത്രം സേവ് / ഷെയർ ചെയ്യുക => Save / share image
+ടെക്സ്റ്റ് കോപ്പി ചെയ്യുക => Copy text
+ചിത്രം വരയ്ക്കാൻ പറ്റിയില്ല. പുതുക്കി നോക്കൂ => Could not draw the image. Please refresh
+കോപ്പി ആയില്ല => Copy failed
+കോപ്പി ചെയ്തു => Copied
+FB പോസ്റ്റ് => FB Post
+രാവിലെ => Morning
+രാത്രി => Night
 കാരൗസൽ => Carousel
 ഡോക്ടറുടെ നിർദ്ദേശം => Doctor's instructions
 ഡോക്ടറുടെ കൺഫേം => Doctor's confirmation
