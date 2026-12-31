@@ -318,6 +318,12 @@ Claude ചാറ്റ് ലിങ്ക് ഒട്ടിക്കൂ => Past
 ചേർക്കുക => Add
 ഒരു ദിവസം => a day
 ''')
+add('''
+മാറ്റുക / ഡിലീറ്റ് => Change / Delete
+🗑 ഈ സ്റ്റാഫിനെ ഡിലീറ്റ് ചെയ്യുക => 🗑 Delete this staff member
+ഈ സ്റ്റാഫിനെ ഡിലീറ്റ് ചെയ്യണോ? പിന്നെ login പറ്റില്ല. ഇത് തിരിച്ചെടുക്കാൻ പറ്റില്ല. => Delete this staff member? They will no longer be able to log in. This cannot be undone.
+✔ ഡിലീറ്റ് ചെയ്തു => ✔ Deleted
+''')
 keys=sorted(D,key=len,reverse=True)
 for k in keys: s=s.replace(k,D[k])
 open('index.html','w',encoding='utf8').write(s)

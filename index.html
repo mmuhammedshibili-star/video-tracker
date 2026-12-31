@@ -424,7 +424,7 @@ textarea.cin{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--am
   <button class="ditem hide" data-go="team" id="teamItem">👥 Team & Logins</button>
   <button class="ditem" data-go="logout">🚪 Logout</button>
   <div style="flex:1"></div>
-  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.53</div>
+  <div style="padding:0 18px;color:var(--mut);font-size:11px">Misriyya Healthcare · Video Tracker v3.54</div>
 </nav>
 <div class="modal hide" id="modal"><div class="scrim" style="z-index:1" data-close></div><div class="mbox" id="mbox"></div></div>
 
@@ -544,7 +544,7 @@ async function load(silent){
     }
     const [s,t,v]=await Promise.all([
       sb.rpc("vt_last_change"),
-      sb.from("video_team").select("user_id,username,display_name,role,is_admin,is_active,sort_order"),
+      sb.from("video_team").select("user_id,username,display_name,role,is_admin,is_active,sort_order,removed_at"),
       sb.from("videos").select("*").or(`stage.neq.done,posted_at.gte.${since}`).order("created_at",{ascending:false}).limit(1000)
     ]);
     if(t.error)throw t.error;if(v.error)throw v.error;
@@ -563,10 +563,10 @@ async function checkForChanges(){
   if(data!==lastStamp)await load(true);
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me&&Date.now()-lastLoad>60000)checkForChanges();});
-const APP_VER="v3.53";
+const APP_VER="v3.54";
 /* silent update: the host may keep serving the old page at the plain address for some minutes, so go to a fresh address; once per version, never while something is open or being typed */
 {const u=new URL(location.href);if(u.searchParams.has("_r")){u.searchParams.delete("_r");history.replaceState(history.state,"",u.pathname+u.search+u.hash);}}
-function verBusy(){const a=document.activeElement;return !!(pad||writingFor||PLY.fs||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||[...document.querySelectorAll("video")].some(v=>!v.paused));}
+function verBusy(){const a=document.activeElement;return !!(pad||writingFor||PLY.fs||document.querySelector(".clight")||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||[...document.querySelectorAll("video")].some(v=>!v.paused));}
 async function chkVer(){try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const APP_VER="(v[\d.]+)"/);
   const n=v=>+v.split(".")[1];
   if(!m||n(m[1])<=n(APP_VER)||verBusy())return;
@@ -652,10 +652,10 @@ function carPage(){
 function carLight(c,start){
   const imgs=c.images||[],o=document.createElement("div");o.className="clight";
   o.innerHTML=`<button class="clx" aria-label="Close">✕</button><div class="cln">${start+1} / ${imgs.length}</div><div class="cls">${imgs.map(p=>`<div class="cli"><img src="${carUrl(p)}"></div>`).join("")}</div>`;
-  document.body.appendChild(o);const sc=o.querySelector(".cls"),n=o.querySelector(".cln");
+  history.pushState({...(history.state||{}),lb:1},"");document.body.appendChild(o);const sc=o.querySelector(".cls"),n=o.querySelector(".cln");
   sc.scrollLeft=start*sc.clientWidth;
   sc.addEventListener("scroll",()=>{n.textContent=(Math.round(sc.scrollLeft/sc.clientWidth)+1)+" / "+imgs.length;},{passive:true});
-  o.querySelector(".clx").onclick=()=>o.remove();
+  o.querySelector(".clx").onclick=()=>history.back();
 }
 function carAddForm(){
   const today=new Date(Date.now()+5.5*36e5).toISOString().slice(0,10);
@@ -1026,6 +1026,7 @@ function goPage(p){
   },{passive:true});
 })();
 window.addEventListener("popstate",()=>{
+  const lb=document.querySelector(".clight");if(lb){lb.remove();return;}
   if(PLY.fs){plFs(false);history.pushState({pg:1,ch:1},"");return;}
   if(!$("#modal").classList.contains("hide")){hideModal();return;}
   if(pad||(page===mainPage()&&!chatId))return;
@@ -1944,9 +1945,9 @@ function videoMenu(v){
   if($("#edel"))$("#edel").onclick=async()=>{if(!confirm("Delete ?"))return;const fp=[v.yt_thumb_path,v.ig_thumb_path,v.fb_thumb_path].filter(Boolean);if(fp.length)await sb.storage.from(BUCKET).remove(fp).catch(()=>{});const cm=await sb.from("video_messages").select("media_path").eq("video_id",v.id).not("media_path","is",null);if(cm.data?.length)await sb.storage.from("vt-chat").remove(cm.data.map(m=>m.media_path)).catch(()=>{});const {error}=await sb.rpc("vt_delete_video",{p_id:v.id});if(error)return toast(errMsg(error),true);closeModal();openId=null;if(chatId===v.id)closeChat();load(true);};
 }
 function teamForm(){
-  const list=[...team].sort((a,b)=>(b.is_active-a.is_active)||a.role.localeCompare(b.role)||a.sort_order-b.sort_order);
+  const list=team.filter(t=>!t.removed_at).sort((a,b)=>(b.is_active-a.is_active)||a.role.localeCompare(b.role)||a.sort_order-b.sort_order);
   modal(`<h3>Team & Logins</h3>
-    ${list.map(t=>`<div class="member ${t.is_active?"":"off"}"><div class="mi"><b>${esc(t.display_name)}</b><small>@${esc(t.username)}${t.is_active?"":" · Off"}</small></div><span class="rolechip">${ROLE_ML[t.role]}</span><button class="lnk" data-mem="${t.user_id}">Change</button></div>`).join("")}
+    ${list.map(t=>`<div class="member ${t.is_active?"":"off"}"><div class="mi"><b>${esc(t.display_name)}</b><small>@${esc(t.username)}${t.is_active?"":" · Off"}</small></div><span class="rolechip">${ROLE_ML[t.role]}</span><button class="lnk" data-mem="${t.user_id}">Change / Delete</button></div>`).join("")}
     <div class="lbl">New member</div>
     <label class="fld"><span>Name</span><input id="tn" placeholder="e.g. Dr. Fathima Sahla"></label>
     <label class="fld"><span>Role</span><select id="tr"><option value="doctor">Doctor</option><option value="editor">Editor</option><option value="uploader">Uploader</option></select></label>
@@ -1967,7 +1968,10 @@ function memberForm(t){
     <div class="mrow"><button class="btn sec" id="mback">←</button><button class="btn" id="msave">Save</button></div>
     <div class="lbl">New password</div><label class="fld"><input id="mp" autocapitalize="none"></label>
     <button class="btn sec" id="mpw">Password Change</button>
-    ${self?"":`<button class="btn" id="mact" style="margin-top:10px;background:${t.is_active?"var(--red)":"var(--g3)"}">${t.is_active?"Disable login":"Enable again"}</button>`}`);
+    ${self?"":`<button class="btn" id="mact" style="margin-top:10px;background:${t.is_active?"var(--red)":"var(--g3)"}">${t.is_active?"Disable login":"Enable again"}</button>`}
+    ${self||t.is_admin?"":`<button class="btn sec" id="mdel" style="margin-top:10px;color:#d93636">🗑 Delete this staff member</button>`}`);
+  if($("#mdel"))$("#mdel").onclick=async()=>{if(!confirm(`${t.display_name}: Delete this staff member? They will no longer be able to log in. This cannot be undone.`))return;
+    $("#mdel").disabled=true;try{await api("team-admin",{action:"delete",user_id:t.user_id});toast("✔ Deleted");await load(true);teamForm();}catch(e){toast(e.message,true);$("#mdel").disabled=false;}};
   $("#mback").onclick=teamForm;
   $("#msave").onclick=async()=>{try{await api("team-admin",{action:"update",user_id:t.user_id,display_name:$("#mn").value,role:$("#mr")?.value,sort_order:$("#mo")?.value});toast("Saved");await load(true);teamForm();}catch(e){toast(e.message,true);}};
   $("#mpw").onclick=async()=>{try{await api("team-admin",{action:"password",user_id:t.user_id,password:$("#mp").value});toast("✔ Password changed");$("#mp").value="";}catch(e){toast(e.message,true);}};
