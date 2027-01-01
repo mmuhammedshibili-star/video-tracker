@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Upload അനുമതി</title>
+<style>body{font-family:system-ui,sans-serif;max-width:380px;margin:32px auto;padding:0 16px}input,button{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;font-size:16px}button{cursor:pointer}#msg{color:#b00020}[hidden]{display:none}</style></head>
+<body>
+<h2>Carousel upload അനുമതി</h2>
+<form id="login" hidden>
+  <p>Upload-ന് മാത്രമുള്ള account-ൽ sign in ചെയ്യുക (owner account അല്ല).</p>
+  <input id="email" type="email" placeholder="Email" autocomplete="username" required>
+  <input id="pw" type="password" placeholder="Password" autocomplete="current-password" required>
+  <button>Sign in</button>
+</form>
+<div id="consent" hidden>
+  <p><b id="app"></b> എന്ന app, <b id="who"></b> account വഴി carousel upload ചെയ്യാൻ അനുമതി ചോദിക്കുന്നു.</p>
+  <p>അനുമതി പോകുന്ന വിലാസം: <b id="host"></b></p>
+  <button id="yes">അനുവദിക്കുക</button><button id="no">വേണ്ട</button>
+</div>
+<p id="msg"></p>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+// publishable key: public by design, the same one the app uses
+const sb = createClient("https://ypthrftjqppthmdnisxf.supabase.co", "sb_publishable_W8lBQVw1nF_xjOqH9_ctNQ_4DSwvAVh", {auth:{storageKey:"misriyya-gpt-upload-auth"}});
+const $ = id => document.getElementById(id);
+const authId = new URLSearchParams(location.search).get("authorization_id");
+const say = t => $("msg").textContent = t;
+const chatgpt = u => { try { const x = new URL(u); return x.protocol === "https:" && x.hostname === "chatgpt.com"; } catch { return false; } };
+const go = u => chatgpt(u) ? location.assign(u) : say("ഈ വിലാസം ChatGPT അല്ല. അനുമതി കൊടുത്തിട്ടില്ല.");
+
+async function show() {
+  const { data: { session } } = await sb.auth.getSession();
+  $("login").hidden = !!session;
+  if (!session) return;
+  const { data, error } = await sb.auth.oauth.getAuthorizationDetails(authId);
+  if (error) return say(error.message);
+  if (!data.authorization_id) return go(data.redirect_url);
+  if (!chatgpt(data.redirect_uri)) return say("ഈ അപേക്ഷ ChatGPT-ൽ നിന്നല്ല. അനുമതി കൊടുക്കരുത്.");
+  $("app").textContent = data.client.name;
+  $("who").textContent = session.user.email;
+  $("host").textContent = new URL(data.redirect_uri).hostname;
+  $("consent").hidden = false;
+}
+async function decide(yes) {
+  $("yes").disabled = $("no").disabled = true;
+  const fn = yes ? "approveAuthorization" : "denyAuthorization";
+  const { data, error } = await sb.auth.oauth[fn](authId, { skipBrowserRedirect: true });
+  if (error) return say(error.message);
+  go(data.redirect_url);
+}
+$("yes").onclick = () => decide(true);
+$("no").onclick = () => decide(false);
+$("login").onsubmit = async e => {
+  e.preventDefault(); say("");
+  const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("pw").value });
+  if (error) return say("Sign in നടന്നില്ല: " + error.message);
+  show();
+};
+if (authId) show(); else say("ChatGPT-ൽ നിന്ന് ഈ പേജ് തുറക്കണം.");
+</script></body></html>
